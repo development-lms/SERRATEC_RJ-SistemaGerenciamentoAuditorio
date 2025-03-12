@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y openjdk-17-jdk maven
 
 WORKDIR /app
 
-COPY ..
+COPY . .
 
 RUN mvn clean package -DskibTests
 
