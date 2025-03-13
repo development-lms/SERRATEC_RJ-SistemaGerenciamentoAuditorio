@@ -1,9 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipament;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.Scheduling;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.UUID;
@@ -27,5 +25,10 @@ public class Equipament {
 
     @Column(name = "available", nullable = false)
     private Boolean available;
+
+    @ManyToOne
+    @JoinColumn(name = "id_scheduling")
+    private Scheduling scheduling;
+
 
 }
