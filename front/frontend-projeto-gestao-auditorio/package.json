@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.0.14",
+    "frontend-projeto-gestao-auditorio": "file:",
     "next": "15.2.2",
     "postcss": "^8.5.3",
     "react": "^19.0.0",

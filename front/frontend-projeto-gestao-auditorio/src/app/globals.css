@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+@theme {
+    --color-*: initial;
+    --color-luiza: #DB2777; /*criado apenas para teste */
+    --color-rodrigo: #111827; /*criado apenas para teste */
+    --color-white: #FFFFFF;
+}
