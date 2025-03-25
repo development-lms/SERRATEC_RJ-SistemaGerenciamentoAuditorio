@@ -17,9 +17,9 @@ public class Company {
     @Column(name="email", nullable = false, unique = true)
     private String email; //TODO criar mascara email.
 
-    @Column(name="collaborators", nullable = false)
-    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Collaborator> collaborator;
+//    @Column(name="collaborators", nullable = false)
+//    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<Collaborator> collaborator;
 
     @Column(name="cnpj", nullable = false, unique = true)
     private String cnpj; //TODO criar mascara cnpj.

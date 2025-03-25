@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipament;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.Scheduling;
 import jakarta.persistence.*;
@@ -7,12 +7,12 @@ import lombok.Data;
 import java.util.UUID;
 
 @Data
-@Entity(name="equipaments")
-public class Equipament {
+@Entity(name="equipments")
+public class Equipment {
 
     @Id
     @GeneratedValue(generator = "UUID")
-    private UUID equipamentId;
+    private UUID equipmentId;
 
     @Column(name = "serial_numbers", nullable = false, unique = true)
     private String serialNumber;
