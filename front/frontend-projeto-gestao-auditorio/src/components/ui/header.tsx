@@ -13,7 +13,7 @@ export default function Header({ logoUrl }: HeaderProps) {
 
     return (
         <header className="w-full border-b py-3 px-4 md:px-6">
-            <div className="container mx-auto flex items-center justify-between">
+            <div className="container mx-auto flex items-center flex w-full justify-between">
                 <div className="flex-shrink-0 mr-4">
                     <Link href="/">
                     <Image
@@ -27,27 +27,27 @@ export default function Header({ logoUrl }: HeaderProps) {
             </div>
 
             <div className="hidden md:flex items-center gap-4 lg:gap-6">
-                <Button variant="ghost" className="flex items-center gap-2">
+                <Button variant="white">
                     <User size={18} />
                     <span>Atendimento ao cliente</span>
                 </Button>
 
-                <Button variant="ghost" className="flex items-center gap-2 text-base">
+                <Button variant="t2m" className="flex items-center text-base border bg-verde-t2m text-white">
                     <PhoneCall size={18} className="text-teal-500" />
                     <span>+55 24 XXXXX-XXXX</span>
                 </Button>
 
-                <Button className="bg-teal-500 hover:bg-teal-600 text-white flex items-center gap-2">
-                    Fale conosco
+                <Button variant="t2m" className="bg-verde-t2m text-white">
+                    <span>Fale conosco</span>
                     <ChevronRight size={16} />
                 </Button>
 
-                <Button variant="outline" className="flex items-center gap-2">
+                <Button variant="white" className="flex items-center gap-2">
                     <User size={18} />
                     <span>Login</span>
                 </Button>
 
-                <Button variant="ghost" size="icon" onClick={console.log('clicou no botão')} aria-label="Pesquisar">
+                <Button variant="white" size="icon" onClick={console.log('clicou no botão')} aria-label="Pesquisar">
                     <Search size={20} />
                 </Button>
             </div>
