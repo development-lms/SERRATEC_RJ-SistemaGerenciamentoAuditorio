@@ -28,15 +28,15 @@ public class CollaboratorController {
     }
 
     @PostMapping
-    public ResponseEntity<Collaborator> createCollaborator(@RequestBody CreateCollaboratorDTO createCollaboratorDTO){
-        Collaborator collaborator = collaboratorService.createCollaborator(createCollaboratorDTO);
+    public ResponseEntity<Collaborator> createCollaborator(@RequestBody CollaboratorDTO collaboratorDTO){
+        Collaborator collaborator = collaboratorService.createCollaborator(collaboratorDTO);
         return new ResponseEntity<>(collaborator, HttpStatus.CREATED);
     }
 
     @PutMapping("/{collaboratorId}")
     public ResponseEntity<Collaborator> updateCollaborator(@PathVariable UUID collaboratorId,
-                                                           @RequestBody UpdateCollaboratorDTO updateCollaboratorDTO){
-        Collaborator collaborator = collaboratorService.updateCollaborator(collaboratorId, updateCollaboratorDTO);
+                                                           @RequestBody CollaboratorDTO collaboratorDTO){
+        Collaborator collaborator = collaboratorService.updateCollaborator(collaboratorId, collaboratorDTO);
         return new ResponseEntity<>(collaborator, HttpStatus.OK);
     }
 

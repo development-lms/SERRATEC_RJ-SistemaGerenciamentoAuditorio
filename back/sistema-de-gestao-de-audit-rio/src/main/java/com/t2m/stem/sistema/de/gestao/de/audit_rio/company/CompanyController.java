@@ -30,8 +30,14 @@ public class CompanyController {
         return new ResponseEntity<>(company, HttpStatus.OK);
     }
 
+    @GetMapping("/name/{companyName}")
+    public ResponseEntity<Optional<List<Company>>> getCompanyByName(@PathVariable String companyName){
+        Optional<List<Company>> company = companyService.getCompanyByName(companyName);
+        return new ResponseEntity<>(company, HttpStatus.OK);
+    }
+
     @PostMapping
-    public ResponseEntity<Company> createCompany(@RequestBody CreateCompanyDTO createCompanyDTO){
+    public ResponseEntity<Company> createCompany(@RequestBody CompanyDTO createCompanyDTO){
         Company  company = companyService.createCompany(createCompanyDTO);
 
         return new ResponseEntity<>(company, HttpStatus.CREATED);
@@ -39,8 +45,8 @@ public class CompanyController {
 
     @PutMapping("/{companyId}")
     public ResponseEntity<Optional<Company>> updateCompany(@PathVariable UUID companyId,
-                                                           @RequestBody UpdateCompanyDTO updateCompanyDTO){
-        Optional<Company> company = companyService.updateCompany(companyId, updateCompanyDTO);
+                                                           @RequestBody CompanyDTO companyDTO){
+        Optional<Company> company = companyService.updateCompany(companyId, companyDTO);
         return new ResponseEntity<>(company, HttpStatus.OK);
     }
 

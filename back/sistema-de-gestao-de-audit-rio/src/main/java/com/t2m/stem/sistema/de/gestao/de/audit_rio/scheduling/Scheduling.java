@@ -6,6 +6,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.Venue;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Set;
@@ -29,6 +30,9 @@ public class Scheduling {
 
     @Column(name = "end_at", nullable = false)
     private LocalDateTime endAt;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
 
 //    @ManyToOne
 //    @JoinColumn(name = "id_company", nullable = false)

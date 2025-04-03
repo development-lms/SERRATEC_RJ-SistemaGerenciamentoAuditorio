@@ -1,7 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.NoRegisteredCompanyException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.UpdateCompanyDTO;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,32 +24,32 @@ public class EquipmentService {
     }
 
     @Transactional
-    public Equipment createEquipment(CreateEquipmentDTO createEquipmentDTO){
+    public Equipment createEquipment(EquipmentDTO equipmentDTO){
         Equipment equipment = new Equipment();
 
-        equipment.setSerialNumber(createEquipmentDTO.getSerialNumber());
-        equipment.setName(createEquipmentDTO.getName());
-        equipment.setConservationStatus(createEquipmentDTO.getConservationStatus());
-        equipment.setAvailable(createEquipmentDTO.getAvailable());
+        equipment.setSerialNumber(equipmentDTO.serialNumber());
+        equipment.setName(equipmentDTO.name());
+        equipment.setConservationStatus(equipmentDTO.conservationStatus());
+        equipment.setAvailable(equipmentDTO.available());
 
         return equipmentRepository.save(equipment);
     }
 
     @Transactional
-    public Optional<Equipment> updateEquipment(UUID equipmentId, UpdateEquipmentDTO updateEquipmentDTO){
+    public Optional<Equipment> updateEquipment(UUID equipmentId, EquipmentDTO equipmentDTO){
         Equipment equipment = equipmentRepository.findById(equipmentId).orElseThrow();
 
-        if (updateEquipmentDTO.getSerialNumber() != null){
-            equipment.setSerialNumber(updateEquipmentDTO.getSerialNumber());
+        if (equipmentDTO.serialNumber() != null){
+            equipment.setSerialNumber(equipmentDTO.serialNumber());
         }
-        if (updateEquipmentDTO.getName() != null){
-            equipment.setName(updateEquipmentDTO.getName());
+        if (equipmentDTO.name() != null){
+            equipment.setName(equipmentDTO.name());
         }
-        if (updateEquipmentDTO.getConservationStatus() != null){
-            equipment.setConservationStatus(updateEquipmentDTO.getConservationStatus());
+        if (equipmentDTO.conservationStatus() != null){
+            equipment.setConservationStatus(equipmentDTO.conservationStatus());
         }
-        if (updateEquipmentDTO.getAvailable() != null){
-            equipment.setAvailable(updateEquipmentDTO.getAvailable());
+        if (equipmentDTO.available() != null){
+            equipment.setAvailable(equipmentDTO.available());
         }
 
         return Optional.of(equipmentRepository.save(equipment));

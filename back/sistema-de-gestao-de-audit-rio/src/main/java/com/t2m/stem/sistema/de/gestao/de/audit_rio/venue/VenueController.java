@@ -30,16 +30,16 @@ public class VenueController {
     }
 
     @PostMapping
-    public ResponseEntity<Venue> createVenue(@RequestBody CreateVenueDTO createVenueDTO){
-        Venue venue = venueService.createVenue(createVenueDTO);
+    public ResponseEntity<Venue> createVenue(@RequestBody VenueDTO venueDTO){
+        Venue venue = venueService.createVenue(venueDTO);
 
         return new ResponseEntity<>(venue ,HttpStatus.CREATED);
     }
 
     @PutMapping("/{venueId}")
     public ResponseEntity<Optional<Venue>> updateVenue(@PathVariable UUID venueId,
-                                                       @RequestBody UpdateVenueDTO updateVenueDTO){
-        Optional<Venue> venue = venueService.updateVenue(venueId, updateVenueDTO);
+                                                       @RequestBody VenueDTO venueDTO){
+        Optional<Venue> venue = venueService.updateVenue(venueId, venueDTO);
 
         return new ResponseEntity<>(venue, HttpStatus.OK);
     }

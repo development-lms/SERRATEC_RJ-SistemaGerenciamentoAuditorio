@@ -30,16 +30,16 @@ public class SchedulingController {
     }
 
     @PostMapping
-    public ResponseEntity<Scheduling> createScheduling(@RequestBody CreateSchedulingDTO createSchedulingDTO){
-        Scheduling scheduling = schedulingService.createScheduling(createSchedulingDTO);
+    public ResponseEntity<Scheduling> createScheduling(@RequestBody SchedulingDTO schedulingDTO){
+        Scheduling scheduling = schedulingService.createScheduling(schedulingDTO);
 
         return new ResponseEntity<>(scheduling, HttpStatus.CREATED);
     }
 
     @PutMapping("/{schedulingId}")
     public ResponseEntity<Optional<Scheduling>> updateScheduling(@PathVariable UUID schedulingId,
-                                 @RequestBody UpdateSchedulingDTO updateSchedulingDTO){
-        Optional<Scheduling> scheduling = schedulingService.updateScheduling(schedulingId, updateSchedulingDTO);
+                                 @RequestBody SchedulingDTO schedulingDTO){
+        Optional<Scheduling> scheduling = schedulingService.updateScheduling(schedulingId, schedulingDTO);
 
         return new ResponseEntity<>(scheduling, HttpStatus.OK);
     }

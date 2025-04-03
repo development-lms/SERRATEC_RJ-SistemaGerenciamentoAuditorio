@@ -1,6 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.collaborator.NoRegisteredCollaboratorException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.NoRegisteredSchedulingException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,28 +21,38 @@ public class CompanyService {
 
     public Optional<Company> getCompanyById(UUID companyId){
         return Optional.ofNullable(companyRepository.findById(companyId).orElseThrow(() ->
-                new NoRegisteredCollaboratorException("Company not found")));
+                new NoRegisteredCollaboratorException("Company not found.")));
+    }
+
+    public Optional<List<Company>> getCompanyByName(String companyName){
+        return Optional.ofNullable(companyRepository.findByName(companyName).orElseThrow(() ->
+                new NoRegisteredSchedulingException("Company not found.")));
     }
 
     @Transactional
-    public Company createCompany(CreateCompanyDTO createCompanyDTO){
+    public Company createCompany(CompanyDTO companyDTO){
         Company company = new Company();
 
-        company.setEmail(createCompanyDTO.getEmail());
-        company.setCnpj(createCompanyDTO.getCnpj());
+        company.setName(companyDTO.name());
+        company.setEmail(companyDTO.email());
+        company.setCnpj(companyDTO.cnpj());
 
         return companyRepository.save(company);
     }
 
     @Transactional
-    public Optional<Company> updateCompany(UUID companyId, UpdateCompanyDTO updateCompanyDTO){
+    public Optional<Company> updateCompany(UUID companyId, CompanyDTO companyDTO){
         Company company = companyRepository.findById(companyId).orElseThrow();
 
-        if(updateCompanyDTO.getEmail() != null){
-            company.setEmail(updateCompanyDTO.getEmail());
+        if(companyDTO.name() != null){
+            company.setName(companyDTO.name());
         }
-        if(updateCompanyDTO.getCnpj() != null){
-            company.setCnpj(updateCompanyDTO.getCnpj());
+
+        if(companyDTO.email() != null){
+            company.setEmail(companyDTO.email());
+        }
+        if(companyDTO.cnpj() != null){
+            company.setCnpj(companyDTO.cnpj());
         }
 
         return Optional.of(companyRepository.save(company));

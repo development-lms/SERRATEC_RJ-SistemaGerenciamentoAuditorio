@@ -25,26 +25,27 @@ public class SchedulingService {
     }
 
     @Transactional
-    public Scheduling createScheduling(CreateSchedulingDTO createSchedulingDTO){
+    public Scheduling createScheduling(SchedulingDTO schedulingDTO){
         Scheduling scheduling = new Scheduling();
 
-        scheduling.setName(createSchedulingDTO.getName());
-        scheduling.setDescription(createSchedulingDTO.getDescription());
+        scheduling.setName(schedulingDTO.name());
+        scheduling.setDescription(schedulingDTO.description());
         scheduling.setStartAt(LocalDateTime.now());//ver se vai dar certo.
-        scheduling.setEndAt(LocalDateTime.now());
+        scheduling.setEndAt(LocalDateTime.now());//
+        scheduling.setCreatedAt(LocalDateTime.now());
 
         return schedulingRepository.save(scheduling);
     }
 
     @Transactional
-    public Optional<Scheduling> updateScheduling(UUID schedulingId, UpdateSchedulingDTO updateSchedulingDTO){
+    public Optional<Scheduling> updateScheduling(UUID schedulingId, SchedulingDTO schedulingDTO){
         Scheduling scheduling = schedulingRepository.findById(schedulingId).orElseThrow();
 
-        if (updateSchedulingDTO.getName() != null){
-            scheduling.setName(updateSchedulingDTO.getName());
+        if (schedulingDTO.name() != null){
+            scheduling.setName(schedulingDTO.name());
         }
-        if (updateSchedulingDTO.getDescription() != null){
-            scheduling.setDescription(updateSchedulingDTO.getDescription());
+        if (schedulingDTO.description() != null){
+            scheduling.setDescription(schedulingDTO.description());
         }
 
         return Optional.of(schedulingRepository.save(scheduling));

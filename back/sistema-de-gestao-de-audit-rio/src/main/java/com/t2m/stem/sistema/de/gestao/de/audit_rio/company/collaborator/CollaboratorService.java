@@ -24,33 +24,33 @@ public class CollaboratorService {
     }
 
     @Transactional
-    public Collaborator createCollaborator(CreateCollaboratorDTO createCollaboratorDTO){
+    public Collaborator createCollaborator(CollaboratorDTO CollaboratorDTO){
         Collaborator collaborator = new Collaborator();
-        collaborator.setName(createCollaboratorDTO.getName());
-        collaborator.setEmail(createCollaboratorDTO.getEmail());
-        collaborator.setCpf(createCollaboratorDTO.getCpf());
+        collaborator.setName(CollaboratorDTO.name());
+        collaborator.setEmail(CollaboratorDTO.email());
+        collaborator.setCpf(CollaboratorDTO.cpf());
 
         return collaboratorRepository.save(collaborator);
     }
 
     @Transactional
-    public Collaborator updateCollaborator(UUID collaboratorId, UpdateCollaboratorDTO updateCollaboratorDTO){
+    public Collaborator updateCollaborator(UUID collaboratorId, CollaboratorDTO collaboratorDTO){
         Collaborator collaborator = collaboratorRepository.findById(collaboratorId).orElseThrow();
 
         //Atualiza os campos se eles forem fornecidos.
-        if (updateCollaboratorDTO.getName() != null){
-            collaborator.setName(updateCollaboratorDTO.getName());
+        if (collaboratorDTO.name() != null){
+            collaborator.setName(collaboratorDTO.name());
         }
-        if (updateCollaboratorDTO.getEmail() != null){
-            collaborator.setEmail(updateCollaboratorDTO.getEmail());
+        if (collaboratorDTO.email() != null){
+            collaborator.setEmail(collaboratorDTO.email());
         }
-        if (updateCollaboratorDTO.getCpf() != null){
-            collaborator.setCpf(updateCollaboratorDTO.getCpf());
+        if (collaboratorDTO.cpf() != null){
+            collaborator.setCpf(collaboratorDTO.cpf());
         }
         //Esses aqui precisa?
-        if (updateCollaboratorDTO.getCompanyId() != null){
+        if (collaboratorDTO.companyId() != null){
             Company company = new Company();
-            company.setCompanyId(updateCollaboratorDTO.getCompanyId());
+            company.setCompanyId(collaboratorDTO.companyId());
             collaborator.setCompany(company);
         }
 

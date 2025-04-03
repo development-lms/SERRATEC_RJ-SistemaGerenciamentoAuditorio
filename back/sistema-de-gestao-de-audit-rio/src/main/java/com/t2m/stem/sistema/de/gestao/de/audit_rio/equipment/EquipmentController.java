@@ -30,16 +30,16 @@ public class EquipmentController {
     }
 
     @PostMapping
-    public ResponseEntity<Equipment> createEquipment(@RequestBody CreateEquipmentDTO createEquipmentDTO){
-        Equipment equipment = equipmentService.createEquipment(createEquipmentDTO);
+    public ResponseEntity<Equipment> createEquipment(@RequestBody EquipmentDTO equipmentDTO){
+        Equipment equipment = equipmentService.createEquipment(equipmentDTO);
 
         return new ResponseEntity<>(equipment, HttpStatus.CREATED);
     }
 
     @PutMapping("/{equipmentId}")
     public ResponseEntity<Optional<Equipment>> updateEquipment(@PathVariable UUID equipmentId,
-                                                               @RequestBody UpdateEquipmentDTO updateEquipmentDTO){
-        Optional<Equipment> equipment = equipmentService.updateEquipment(equipmentId, updateEquipmentDTO);
+                                                               @RequestBody EquipmentDTO equipmentDTO){
+        Optional<Equipment> equipment = equipmentService.updateEquipment(equipmentId, equipmentDTO);
 
         return new ResponseEntity<>(equipment, HttpStatus.OK);
     }

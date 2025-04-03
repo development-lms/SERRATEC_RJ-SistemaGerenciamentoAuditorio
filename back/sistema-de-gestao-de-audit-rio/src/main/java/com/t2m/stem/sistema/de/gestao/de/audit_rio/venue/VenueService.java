@@ -24,40 +24,40 @@ public class VenueService {
     }
 
     @Transactional
-    public Venue createVenue(CreateVenueDTO createVenueDTO){
+    public Venue createVenue(VenueDTO venueDTO){
         Venue venue = new Venue();
 
-        venue.setName(createVenueDTO.getName());
-        venue.setCapacity(createVenueDTO.getCapacity());
-        venue.setSize(createVenueDTO.getSize());
-        venue.setImage(createVenueDTO.getImage());
-        venue.setParking(createVenueDTO.getParking());
-        venue.setAccessibility(createVenueDTO.getAccessibility());
+        venue.setName(venueDTO.name());
+        venue.setCapacity(venueDTO.capacity());
+        venue.setSize(venueDTO.size());
+        venue.setImage(venueDTO.image());
+        venue.setParking(venueDTO.parking());
+        venue.setAccessibility(venueDTO.accessibility());
 
         return venueRepository.save(venue);
     }
 
     @Transactional
-    public Optional<Venue> updateVenue(UUID venueId, UpdateVenueDTO updateVenueDTO){
+    public Optional<Venue> updateVenue(UUID venueId, VenueDTO venueDTO){
         Venue venue = venueRepository.findById(venueId).orElseThrow();
 
-        if (updateVenueDTO.getName() != null){
-            venue.setName(updateVenueDTO.getName());
+        if (venueDTO.name() != null){
+            venue.setName(venueDTO.name());
         }
-        if (updateVenueDTO.getCapacity() != null){
-            venue.setCapacity(updateVenueDTO.getCapacity());
+        if (venueDTO.capacity() != null){
+            venue.setCapacity(venueDTO.capacity());
         }
-        if (updateVenueDTO.getSize() != null){
-            venue.setSize(updateVenueDTO.getSize());
+        if (venueDTO.size() != null){
+            venue.setSize(venueDTO.size());
         }
-        if (updateVenueDTO.getImage() != null){
-            venue.setImage(updateVenueDTO.getImage());
+        if (venueDTO.image() != null){
+            venue.setImage(venueDTO.image());
         }
-        if (updateVenueDTO.getParking() != null){
-            venue.setParking(updateVenueDTO.getParking());
+        if (venueDTO.parking() != null){
+            venue.setParking(venueDTO.parking());
         }
-        if (updateVenueDTO.getAccessibility() != null){
-            venue.setAccessibility(updateVenueDTO.getAccessibility());
+        if (venueDTO.accessibility() != null){
+            venue.setAccessibility(venueDTO.accessibility());
         }
 
         return Optional.of(venueRepository.save(venue));
