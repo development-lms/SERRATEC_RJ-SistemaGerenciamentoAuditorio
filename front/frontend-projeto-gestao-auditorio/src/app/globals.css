@@ -1,15 +1,15 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 /*---break--- */
 @custom-variant dark (&:is(.dark *));
 
 @theme {
     --color-*: initial;
-    --color-luiza: #DB2777; /*criado apenas para teste */
+    --color-luiza: #db2777; /*criado apenas para teste */
     --color-rodrigo: #111827; /*criado apenas para teste */
-    --color-white: #FFFFFF;
-    --color-verde-t2m: #01A998;
-    --color-verde-hover: #019F8F;
+    --color-white: #ffffff;
+    --color-verde-t2m: #01a998;
+    --color-verde-hover: #019f8f;
 }
 
 /*---break--- */
@@ -128,10 +128,10 @@
 /*---break--- */
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    body {
+        @apply bg-background text-foreground;
     }
 }
