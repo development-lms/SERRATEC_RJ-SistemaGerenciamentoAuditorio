@@ -11,7 +11,7 @@ import {
     IdCard,
     Calendar,
     Sparkles,
-    Smartphone
+    Smartphone,
 } from 'lucide-react';
 
 interface NavItem {

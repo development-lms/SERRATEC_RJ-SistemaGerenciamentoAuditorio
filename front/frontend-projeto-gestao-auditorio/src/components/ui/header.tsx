@@ -43,9 +43,12 @@ export default function Header({ logoUrl }: HeaderProps) {
                         <span>Fale conosco</span>
                         <ChevronRight size={16} />
                     </Button>
-                    
+
                     <Link href={'/login'}>
-                        <Button variant="white" className="flex items-center gap-2">
+                        <Button
+                            variant="white"
+                            className="flex items-center gap-2"
+                        >
                             <User size={18} />
                             <span>Login</span>
                         </Button>

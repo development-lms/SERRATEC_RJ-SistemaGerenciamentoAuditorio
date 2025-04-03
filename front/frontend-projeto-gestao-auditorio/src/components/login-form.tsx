@@ -18,8 +18,10 @@ export function LoginForm({
         <div className={cn('flex flex-col gap-6', className)} {...props}>
             <Card>
                 <CardHeader className="text-center">
-                    <CardTitle className="text-xl text-verde-t2m">Bem vindo</CardTitle>
-                    <CardDescription >
+                    <CardTitle className="text-xl text-verde-t2m">
+                        Bem vindo
+                    </CardTitle>
+                    <CardDescription>
                         Entre com sua conta Apple ou Google
                     </CardDescription>
                 </CardHeader>
@@ -27,7 +29,10 @@ export function LoginForm({
                     <form>
                         <div className="grid gap-6">
                             <div className="flex flex-col gap-4">
-                                <Button variant="outline" className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white">
+                                <Button
+                                    variant="outline"
+                                    className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white"
+                                >
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         viewBox="0 0 24 24"
@@ -39,7 +44,10 @@ export function LoginForm({
                                     </svg>
                                     Entrar com Apple
                                 </Button>
-                                <Button variant="outline" className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white">
+                                <Button
+                                    variant="outline"
+                                    className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white"
+                                >
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         viewBox="0 0 24 24"
@@ -69,9 +77,7 @@ export function LoginForm({
                                 </div>
                                 <div className="grid gap-3 text-verde-t2m">
                                     <div className="flex items-center">
-                                        <Label htmlFor="password">
-                                            Senha
-                                        </Label>
+                                        <Label htmlFor="password">Senha</Label>
                                         <a
                                             href="#"
                                             className="ml-auto text-sm underline-offset-4 hover:underline"
@@ -85,7 +91,10 @@ export function LoginForm({
                                         required
                                     />
                                 </div>
-                                <Button type="submit" className="w-full bg-verde-t2m hover:bg-verde-hover">
+                                <Button
+                                    type="submit"
+                                    className="w-full bg-verde-t2m hover:bg-verde-hover"
+                                >
                                     Entrar
                                 </Button>
                             </div>
@@ -103,7 +112,7 @@ export function LoginForm({
                 </CardContent>
             </Card>
             <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-            Ao selecionar 'Entrar', o usuário concorda com os{' '}
+                Ao selecionar 'Entrar', o usuário concorda com os{' '}
                 <a href="#">Termos de Uso</a> e{' '}
                 <a href="#">Política de Privacidade</a>.
             </div>
