@@ -18,16 +18,16 @@ export function LoginForm({
         <div className={cn('flex flex-col gap-6', className)} {...props}>
             <Card>
                 <CardHeader className="text-center">
-                    <CardTitle className="text-xl">Welcome</CardTitle>
-                    <CardDescription>
-                        Login with your Apple or Google account
+                    <CardTitle className="text-xl text-verde-t2m">Bem vindo</CardTitle>
+                    <CardDescription >
+                        Entre com sua conta Apple ou Google
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form>
                         <div className="grid gap-6">
                             <div className="flex flex-col gap-4">
-                                <Button variant="outline" className="w-full">
+                                <Button variant="outline" className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         viewBox="0 0 24 24"
@@ -37,9 +37,9 @@ export function LoginForm({
                                             fill="currentColor"
                                         />
                                     </svg>
-                                    Login with Apple
+                                    Entrar com Apple
                                 </Button>
-                                <Button variant="outline" className="w-full">
+                                <Button variant="outline" className="w-full text-white bg-verde-t2m hover:bg-verde-hover hover:text-white">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         viewBox="0 0 24 24"
@@ -49,34 +49,34 @@ export function LoginForm({
                                             fill="currentColor"
                                         />
                                     </svg>
-                                    Login with Google
+                                    Entrar com Google
                                 </Button>
                             </div>
                             <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
                                 {/* <span className="bg-card text-muted-foreground relative z-10 px-2">
-                  Or continue with
+                Or continue with
                 </span> */}
                             </div>
                             <div className="grid gap-6">
-                                <div className="grid gap-3">
-                                    <Label htmlFor="email">Email</Label>
+                                <div className="grid gap-3 text-verde-t2m">
+                                    <Label htmlFor="email ">E-mail</Label>
                                     <Input
                                         id="email"
                                         type="email"
-                                        placeholder="m@example.com"
+                                        placeholder="Luiza@email.com"
                                         required
                                     />
                                 </div>
-                                <div className="grid gap-3">
+                                <div className="grid gap-3 text-verde-t2m">
                                     <div className="flex items-center">
                                         <Label htmlFor="password">
-                                            Password
+                                            Senha
                                         </Label>
                                         <a
                                             href="#"
                                             className="ml-auto text-sm underline-offset-4 hover:underline"
                                         >
-                                            Forgot your password?
+                                            Esqueceu sua senha?
                                         </a>
                                     </div>
                                     <Input
@@ -85,17 +85,17 @@ export function LoginForm({
                                         required
                                     />
                                 </div>
-                                <Button type="submit" className="w-full">
-                                    Login
+                                <Button type="submit" className="w-full bg-verde-t2m hover:bg-verde-hover">
+                                    Entrar
                                 </Button>
                             </div>
-                            <div className="text-center text-sm">
-                                Don&apos;t have an account?{' '}
+                            <div className="text-center text-sm text-verde-t2m">
+                                Não possui uma conta?{' '}
                                 <a
                                     href="#"
                                     className="underline underline-offset-4"
                                 >
-                                    Sign up
+                                    Crie uma conta
                                 </a>
                             </div>
                         </div>
@@ -103,9 +103,9 @@ export function LoginForm({
                 </CardContent>
             </Card>
             <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-                By clicking continue, you agree to our{' '}
-                <a href="#">Terms of Service</a> and{' '}
-                <a href="#">Privacy Policy</a>.
+            Ao selecionar 'Entrar', o usuário concorda com os{' '}
+                <a href="#">Termos de Uso</a> e{' '}
+                <a href="#">Política de Privacidade</a>.
             </div>
         </div>
     );
