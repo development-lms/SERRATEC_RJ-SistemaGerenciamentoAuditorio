@@ -18,7 +18,13 @@ type ProfileCardProps = {
     githubUrl: string;
 };
 
-export function ProfileCard({ imageUrl, name, role, linkedinUrl, githubUrl }: ProfileCardProps) {
+export function ProfileCard({
+    imageUrl,
+    name,
+    role,
+    linkedinUrl,
+    githubUrl,
+}: ProfileCardProps) {
     return (
         <Card className="w-96 border border-gray-200 rounded-xl hover:shadow-lg transition-shadow duration-300">
             <CardHeader floated={false} className="h-96 rounded-t-xl p-4">
@@ -51,8 +57,8 @@ export function ProfileCard({ imageUrl, name, role, linkedinUrl, githubUrl }: Pr
                         className="group relative p-2 rounded-full transition-all duration-300 hover:bg-blue-100/50"
                     >
                         <div className="absolute inset-0 bg-blue-500/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
-                        <Linkedin 
-                            className="w-6 h-6 text-blue-600 hover:text-blue-800 transition-colors duration-300 hover:scale-110" 
+                        <Linkedin
+                            className="w-6 h-6 text-blue-600 hover:text-blue-800 transition-colors duration-300 hover:scale-110"
                             strokeWidth={1.5}
                         />
                     </a>
@@ -65,8 +71,8 @@ export function ProfileCard({ imageUrl, name, role, linkedinUrl, githubUrl }: Pr
                         className="group relative p-2 rounded-full transition-all duration-300 hover:bg-gray-100/50"
                     >
                         <div className="absolute inset-0 bg-gray-500/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
-                        <Github 
-                            className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors duration-300 hover:scale-110" 
+                        <Github
+                            className="w-6 h-6 text-gray-600 hover:text-gray-800 transition-colors duration-300 hover:scale-110"
                             strokeWidth={1.5}
                         />
                     </a>

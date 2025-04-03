@@ -1,15 +1,15 @@
-import { ProfileCard } from "@/components/ui/profileCard";
+import { ProfileCard } from '@/components/ui/profileCard';
 
 export default function AboutUsPage() {
+    // TODO adicionar fotos e informações dos outros integrantes da equipe
     return (
         <div className="min-h-screen p-8 bg-gray-50">
             <div className="max-w-7xl mx-auto">
                 <h2 className="text-4xl font-bold text-center mb-12 text-gray-800">
                     Equipe de Desenvolvimento
                 </h2>
-                
-                <div className="flex flex-wrap justify-center gap-8">
 
+                <div className="flex flex-wrap justify-center gap-8">
                     <ProfileCard
                         imageUrl="/images/team2.jpg"
                         name="Luiza Assis"
@@ -18,7 +18,7 @@ export default function AboutUsPage() {
                         githubUrl="https://github.com/#"
                     />
                     <ProfileCard
-                        imageUrl="/images/team4.jpg"
+                        imageUrl="/team/joão.jpg"
                         name="João Winter"
                         role="Product Owner"
                         linkedinUrl="https://www.linkedin.com/in/jo%C3%A3o-victor-winter-do-valle-queiroz-86bb0b206/"
