@@ -1,40 +1,37 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
+import jakarta.persistence.*;
+import lombok.Data;
 
 import java.util.UUID;
 
+@Data
 @Entity(name = "users")
 public class User {
+
     @Id
     @GeneratedValue(generator = "UUID")
     private UUID userId;
+
+    @Column(name = "username", nullable = false)
     private String username;
+
+    @Column(name = "email", unique = true)
+    private String email;
+
+    @Column(name = "password", nullable = false)
     private String password;
 
-    public UUID getUserId() {
-        return userId;
-    }
+    @Column(name = "cpf", unique = true)
+    private String cpf;
 
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
+    @ManyToOne
+    @JoinColumn(name = "company_id", nullable = true)
+    private Company company;
 
-    public String getUsername() {
-        return username;
-    }
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private UserRole role;
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
 }

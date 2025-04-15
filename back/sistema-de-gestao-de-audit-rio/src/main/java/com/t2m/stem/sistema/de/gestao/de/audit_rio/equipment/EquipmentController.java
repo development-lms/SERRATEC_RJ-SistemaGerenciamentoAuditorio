@@ -15,27 +15,6 @@ import java.util.UUID;
 public class EquipmentController {
     private EquipmentService equipmentService;
 
-    @GetMapping
-    public ResponseEntity<List<Equipment>> getAllEquipment(){
-        List<Equipment> equipment = equipmentService.getAllEquipment();
-
-        return new ResponseEntity<>(equipment, HttpStatus.OK);
-    }
-
-    @GetMapping("/{equipmentId}")
-    public ResponseEntity<Optional<Equipment>> getEquipmentById(@PathVariable UUID equipmentId){
-        Optional<Equipment> equipment = equipmentService.getEquipmentById(equipmentId);
-
-        return new ResponseEntity<>(equipment, HttpStatus.OK);
-    }
-
-    @PostMapping
-    public ResponseEntity<Equipment> createEquipment(@RequestBody EquipmentDTO equipmentDTO){
-        Equipment equipment = equipmentService.createEquipment(equipmentDTO);
-
-        return new ResponseEntity<>(equipment, HttpStatus.CREATED);
-    }
-
     @PutMapping("/{equipmentId}")
     public ResponseEntity<Optional<Equipment>> updateEquipment(@PathVariable UUID equipmentId,
                                                                @RequestBody EquipmentDTO equipmentDTO){

@@ -2,6 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.security;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.AuthRequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;

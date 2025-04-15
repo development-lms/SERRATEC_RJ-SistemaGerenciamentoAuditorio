@@ -1,7 +1,9 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -10,4 +12,36 @@ import java.util.UUID;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByUsername(String username);
+
+    @Query("""
+        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO(
+            u.username,
+            u.company.name,
+            u.role
+        )
+        FROM users u
+    """)
+    Page<UsersDTO> findAllAsUserDto(Pageable pageable);
+
+    @Query("""
+        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO(
+            u.username,
+            u.company.name,
+            u.role
+        )
+        FROM users u
+        WHERE u.userId = :userId
+    """)
+    Optional<UsersDTO> findByIdAsUserDto(UUID userId);
+
+    @Query("""
+        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO(
+            u.username,
+            u.company.name,
+            u.role
+        )
+        FROM users u
+        WHERE u.username = :username
+    """)
+    Optional<UsersDTO> findByUsernameAsUserDto(String username);
 }

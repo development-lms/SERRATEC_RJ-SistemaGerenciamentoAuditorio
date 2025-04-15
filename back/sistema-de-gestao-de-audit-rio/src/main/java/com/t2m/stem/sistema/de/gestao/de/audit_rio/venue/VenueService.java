@@ -1,11 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.NoRegisteredCompanyException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,17 +15,17 @@ import java.util.UUID;
 public class VenueService {
     private VenueRepository venueRepository;
 
-    public List<Venue> getAllVenues(){
-        return venueRepository.findAll();
+    public Page<VenuesDTO> getAllVenues(Pageable pageable){
+        return venueRepository.findAllAsVenueDto(pageable);
     }
 
-    public Optional<Venue> getVenueById(UUID venueId){
-        return Optional.ofNullable(venueRepository.findById(venueId).orElseThrow(() ->
-                new NoRegisteredVenueException("Venue not found")));
+    public Optional<VenuesDTO> getVenueById(UUID venueId){
+        return Optional.ofNullable(venueRepository.findByIdAsVenueDto(venueId).orElseThrow(() ->
+                new NotFoundException("Venue not found")));
     }
 
     @Transactional
-    public Venue createVenue(VenueDTO venueDTO){
+    public String createVenue(VenueDTO venueDTO){
         Venue venue = new Venue();
 
         venue.setName(venueDTO.name());
@@ -32,14 +33,16 @@ public class VenueService {
         venue.setSize(venueDTO.size());
         venue.setImage(venueDTO.image());
         venue.setParking(venueDTO.parking());
-        venue.setAccessibility(venueDTO.accessibility());
+        venue.setAccessibilityy(venueDTO.accessibility());
 
-        return venueRepository.save(venue);
+        venueRepository.save(venue);
+        return "Venue created successfully";
     }
 
     @Transactional
-    public Optional<Venue> updateVenue(UUID venueId, VenueDTO venueDTO){
-        Venue venue = venueRepository.findById(venueId).orElseThrow();
+    public String updateVenue(UUID venueId, VenueDTO venueDTO){
+        Venue venue = venueRepository.findById(venueId).orElseThrow(() ->
+                new NotFoundException("Venue not found"));
 
         if (venueDTO.name() != null){
             venue.setName(venueDTO.name());
@@ -57,10 +60,11 @@ public class VenueService {
             venue.setParking(venueDTO.parking());
         }
         if (venueDTO.accessibility() != null){
-            venue.setAccessibility(venueDTO.accessibility());
+            venue.setAccessibilityy(venueDTO.accessibility());
         }
 
-        return Optional.of(venueRepository.save(venue));
+        venueRepository.save(venue);
+        return "Venue updated successfully";
     }
 
     @Transactional
@@ -68,7 +72,7 @@ public class VenueService {
         Optional<Venue> venue = venueRepository.findById(venueId);
 
         if (venue.isEmpty()){
-            throw new NoRegisteredCompanyException("Venue not found");
+            throw new NotFoundException("Venue not found");
         }
         venueRepository.deleteById(venueId);
     }

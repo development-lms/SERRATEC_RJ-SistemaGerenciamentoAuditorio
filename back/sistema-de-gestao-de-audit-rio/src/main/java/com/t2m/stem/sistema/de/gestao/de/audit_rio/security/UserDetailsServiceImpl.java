@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.security;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.collaborator.Collaborator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -23,3 +22,4 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                         () -> new UsernameNotFoundException("User Not Found with username: " + username));
     }
 }
+

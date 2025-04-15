@@ -1,6 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.NoRegisteredCompanyException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ public class SchedulingService {
 
     public Optional<Scheduling> getSchedulingById(UUID schedulingId){
         return Optional.ofNullable(schedulingRepository.findById(schedulingId).orElseThrow(() ->
-                new NoRegisteredSchedulingException("Scheduling not found")));
+                new NotFoundException("Scheduling not found")));
     }
 
     @Transactional
@@ -30,7 +30,7 @@ public class SchedulingService {
 
         scheduling.setName(schedulingDTO.name());
         scheduling.setDescription(schedulingDTO.description());
-        scheduling.setStartAt(LocalDateTime.now());//ver se vai dar certo.
+        scheduling.setStartAt(LocalDateTime.now());
         scheduling.setEndAt(LocalDateTime.now());//
         scheduling.setCreatedAt(LocalDateTime.now());
 
@@ -39,7 +39,8 @@ public class SchedulingService {
 
     @Transactional
     public Optional<Scheduling> updateScheduling(UUID schedulingId, SchedulingDTO schedulingDTO){
-        Scheduling scheduling = schedulingRepository.findById(schedulingId).orElseThrow();
+        Scheduling scheduling = schedulingRepository.findById(schedulingId).orElseThrow(() ->
+                new NotFoundException("Scheduling not found"));
 
         if (schedulingDTO.name() != null){
             scheduling.setName(schedulingDTO.name());
@@ -56,7 +57,7 @@ public class SchedulingService {
         Optional<Scheduling> scheduling = schedulingRepository.findById(schedulingId);
 
         if (scheduling.isEmpty())
-            throw new NoRegisteredCompanyException("Scheduling not found");
+            throw new NotFoundException("Scheduling not found");
         schedulingRepository.deleteById(schedulingId);
 
     }

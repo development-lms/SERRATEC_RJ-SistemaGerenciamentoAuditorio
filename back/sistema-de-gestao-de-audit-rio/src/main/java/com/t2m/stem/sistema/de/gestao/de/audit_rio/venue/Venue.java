@@ -1,19 +1,18 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.UUID;
 
 @Data
-@Entity(name="venue")
+@Entity(name="venues")
 public class Venue {
     @Id
     @GeneratedValue(generator = "UUID")
-    private UUID venue;
+    private UUID venueId;
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -31,5 +30,9 @@ public class Venue {
     private Boolean parking;
 
     @Column(name = "accessibility", nullable = false)
-    private  String accessibility;
+    private  String accessibilityy;
+
+    @ManyToOne
+    @JoinColumn(name = "accessibility_id")
+    private Accessibility accessibility;
 }

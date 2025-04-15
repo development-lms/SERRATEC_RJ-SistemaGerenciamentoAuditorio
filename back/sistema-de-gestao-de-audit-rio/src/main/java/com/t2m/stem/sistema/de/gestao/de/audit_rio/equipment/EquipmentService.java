@@ -1,11 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.NoRegisteredCompanyException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,17 +15,22 @@ import java.util.UUID;
 public class EquipmentService {
     private EquipmentRepository equipmentRepository;
 
-    public List<Equipment> getAllEquipment(){
-        return equipmentRepository.findAll();
+    public Page<EquipmentsDTO> getAllEquipment(Pageable pageable){
+        return equipmentRepository.findAllAsEquipmentsDto(pageable);
     }
 
-    public Optional<Equipment> getEquipmentById(UUID equipmentId){
-        return Optional.of(equipmentRepository.findById(equipmentId).orElseThrow(() ->
-        new NoRegisteredEquipmentException("Equipment not found.")));
+    public Optional<EquipmentsDTO> getEquipmentById(UUID equipmentId){
+        return Optional.of(equipmentRepository.findByIdAsEquipmentDto(equipmentId).orElseThrow(() ->
+        new NotFoundException("Equipment not found.")));
+    }
+
+    public Optional<EquipmentsDTO> getEquipmentBySerialNumber(String serialNumber){
+        return Optional.of(equipmentRepository.findBySerialNumberAsEquipmentDto(serialNumber).orElseThrow(() ->
+                new NotFoundException("Equipment not found.")));
     }
 
     @Transactional
-    public Equipment createEquipment(EquipmentDTO equipmentDTO){
+    public String createEquipment(EquipmentDTO equipmentDTO){
         Equipment equipment = new Equipment();
 
         equipment.setSerialNumber(equipmentDTO.serialNumber());
@@ -32,12 +38,14 @@ public class EquipmentService {
         equipment.setConservationStatus(equipmentDTO.conservationStatus());
         equipment.setAvailable(equipmentDTO.available());
 
-        return equipmentRepository.save(equipment);
+        equipmentRepository.save(equipment);
+        return "Equipment created successfully.";
     }
 
     @Transactional
     public Optional<Equipment> updateEquipment(UUID equipmentId, EquipmentDTO equipmentDTO){
-        Equipment equipment = equipmentRepository.findById(equipmentId).orElseThrow();
+        Equipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
+                new NotFoundException("Equipment not found."));
 
         if (equipmentDTO.serialNumber() != null){
             equipment.setSerialNumber(equipmentDTO.serialNumber());
@@ -60,7 +68,7 @@ public class EquipmentService {
         Optional<Equipment> equipment = equipmentRepository.findById(equipmentId);
 
         if (equipment.isEmpty())
-            throw new NoRegisteredCompanyException("Equipment not found.");
+            throw new NotFoundException("Equipment not found.");
         equipmentRepository.deleteById(equipmentId);
     }
 }
