@@ -26,9 +26,9 @@ public class UserRegistrationRequest {
     @Column(name = "cpf", unique = true)
     private String cpf;
 
-//    @ManyToOne
-//    @JoinColumn(name = "company_id", nullable = true)
-//    private Company company;
+    @ManyToOne
+    @JoinColumn(name = "company_id", nullable = true)
+    private Company company;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)

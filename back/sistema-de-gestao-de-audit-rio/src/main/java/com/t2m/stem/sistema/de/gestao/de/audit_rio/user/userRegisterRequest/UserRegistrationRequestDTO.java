@@ -19,9 +19,9 @@ public record UserRegistrationRequestDTO(
         @Column(name = "cpf", unique = true)
         String cpf,
 
-//        @ManyToOne
-//        @JoinColumn(name = "company_id", nullable = true)
-//        Company company,
+        @ManyToOne
+        @JoinColumn(name = "company_id", nullable = true)
+        Company company,
 
         @Enumerated(EnumType.STRING)
         @Column(nullable = false)

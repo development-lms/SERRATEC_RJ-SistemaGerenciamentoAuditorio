@@ -44,7 +44,7 @@ public class UserService {
         userRegistrationRequest.setEmail(userRegistrationRequestDTO.email());
         userRegistrationRequest.setPassword(encryptedPassword);
         userRegistrationRequest.setCpf(userRegistrationRequestDTO.cpf());
-//        userRegistrationRequest.setCompany();
+        userRegistrationRequest.setCompany(userRegistrationRequestDTO.company());
         userRegistrationRequest.setStatus(RequestStatus.PENDING);
         userRegistrationRequest.setManagerId(userRegistrationRequestDTO.managerId());
         userRegistrationRequest.setDecidedAt(userRegistrationRequestDTO.decidedAt());

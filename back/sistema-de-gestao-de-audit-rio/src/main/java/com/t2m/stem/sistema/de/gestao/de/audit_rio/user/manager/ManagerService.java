@@ -40,7 +40,7 @@ public class ManagerService {
 //        user.setCompany(userRegistrationRequest.getCompany());
         userRegistrationRequest.setStatus(RequestStatus.APPROVED);
         user.setRole(UserRole.COLLABORATOR);
-//        userRegistrationRequest.setManagerId();
+//        userRegistrationRequest.setManagerId();  TODO: fazer isso aqui
 //        userRegistrationRequest.setDecidedAt(Instant.now());
 
         userRepository.save(user);
