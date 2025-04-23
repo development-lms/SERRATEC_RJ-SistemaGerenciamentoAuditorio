@@ -34,14 +34,14 @@ public class Scheduling {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-//    @ManyToOne
-//    @JoinColumn(name = "id_company", nullable = false)
-//    private Company company;
-//
-//    @ManyToOne
-//    @JoinColumn(name = "id_venue", nullable = false)
-//    private Venue venue;
-//
-//    @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private Set<Equipment> equipments;
+    @ManyToOne
+    @JoinColumn(name = "id_company", nullable = true)
+    private Company company;
+
+    @ManyToOne
+    @JoinColumn(name = "id_venue", nullable = true)
+    private Venue venue;
+
+    @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Equipment> equipments;
 }
