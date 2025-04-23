@@ -5,10 +5,21 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
 @Entity(name = "users_registration_request")
+@Table(
+        name = "users_registration_request",
+        uniqueConstraints = {
+                // Garante que CPF não se repita na mesma empresa.
+                @UniqueConstraint(
+                        name = "uk_cpf_company",
+                        columnNames = {"cpf", "company_id"}
+                )
+        }
+)
 public class UserRegistrationRequest {
     @Id
     @GeneratedValue(generator = "UUID")
@@ -38,7 +49,7 @@ public class UserRegistrationRequest {
     private UUID managerId;
 
     @Column(name = "decided_at", nullable = true)
-    private Instant decidedAt;
+    private LocalDateTime decidedAt;
 
     @Column(name = "rejection_reason")
     private String rejectionReason;

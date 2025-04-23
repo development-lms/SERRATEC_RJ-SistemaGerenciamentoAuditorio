@@ -4,6 +4,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record UserRegistrationRequestDTO(
@@ -16,12 +17,10 @@ public record UserRegistrationRequestDTO(
         @Column(name = "password", nullable = false)
         String password,
 
-        @Column(name = "cpf", unique = true)
+        @Column(name = "cpf")
         String cpf,
 
-        @ManyToOne
-        @JoinColumn(name = "company_id", nullable = true)
-        Company company,
+        UUID companyId,
 
         @Enumerated(EnumType.STRING)
         @Column(nullable = false)
@@ -31,7 +30,7 @@ public record UserRegistrationRequestDTO(
         UUID managerId,
 
         @Column(name = "decided_at", nullable = false)
-        Instant decidedAt,
+        LocalDateTime decidedAt,
 
         @Column(name = "rejection_reason")
         String rejectionReason

@@ -1,5 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.AccessibilityRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -14,6 +16,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class VenueService {
     private VenueRepository venueRepository;
+    private AccessibilityRepository accessibilityRepository;
 
     public Page<VenuesDTO> getAllVenues(Pageable pageable){
         return venueRepository.findAllAsVenueDto(pageable);
@@ -26,6 +29,9 @@ public class VenueService {
 
     @Transactional
     public String createVenue(VenueDTO venueDTO){
+        Accessibility accessibility = accessibilityRepository.findById(venueDTO.accessibilityId())
+                .orElseThrow(() -> new NotFoundException("Company not found."));
+
         Venue venue = new Venue();
 
         venue.setName(venueDTO.name());
@@ -33,7 +39,8 @@ public class VenueService {
         venue.setSize(venueDTO.size());
         venue.setImage(venueDTO.image());
         venue.setParking(venueDTO.parking());
-        venue.setAccessibilityy(venueDTO.accessibility());
+        venue.setAccessibility(accessibility);
+        venue.setVenueType(venueDTO.venueType());
 
         venueRepository.save(venue);
         return "Venue created successfully";
@@ -58,9 +65,6 @@ public class VenueService {
         }
         if (venueDTO.parking() != null){
             venue.setParking(venueDTO.parking());
-        }
-        if (venueDTO.accessibility() != null){
-            venue.setAccessibilityy(venueDTO.accessibility());
         }
 
         venueRepository.save(venue);

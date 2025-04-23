@@ -8,6 +8,16 @@ import java.util.UUID;
 
 @Data
 @Entity(name = "users")
+@Table(
+        name = "users",
+        uniqueConstraints = {
+                // Garante que CPF não se repita na mesma empresa.
+                @UniqueConstraint(
+                        name = "uk_cpf_company",
+                        columnNames = {"cpf", "company_id"}
+                )
+        }
+)
 public class User {
 
     @Id
@@ -23,7 +33,7 @@ public class User {
     @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name = "cpf", unique = true)
+    @Column(name = "cpf")
     private String cpf;
 
     @ManyToOne

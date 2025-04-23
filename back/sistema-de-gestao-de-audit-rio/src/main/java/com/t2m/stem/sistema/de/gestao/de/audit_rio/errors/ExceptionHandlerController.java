@@ -1,10 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.errors;
 
 import org.apache.coyote.BadRequestException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ControllerAdvice
 public class ExceptionHandlerController {
@@ -28,4 +30,13 @@ public class ExceptionHandlerController {
     public ResponseEntity<?> hadleNotFoundException(NotFoundException e){
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<?> handleDuplicateCpf(DataIntegrityViolationException e) {
+        if (e.getMessage() != null && e.getMessage().contains("uk_cpf_company")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("CPF already registered with this company");
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Unexpected error.");
+    }
 }
+

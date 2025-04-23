@@ -1,6 +1,9 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.Scheduling;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest.SchedulingRegisterRequest;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -20,6 +23,7 @@ public class Equipment {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "conservation_status", nullable = false)
     private ConservationStatus conservationStatus;
 
@@ -30,5 +34,7 @@ public class Equipment {
     @JoinColumn(name = "id_scheduling")
     private Scheduling scheduling;
 
-
+    @ManyToOne
+    @JoinColumn(name = "id_scheduling_register_request")
+    private SchedulingRegisterRequest schedulingRegisterRequest;
 }

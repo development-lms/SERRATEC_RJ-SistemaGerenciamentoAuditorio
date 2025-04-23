@@ -15,8 +15,8 @@ public class UserController {
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
     @PostMapping
-    public ResponseEntity<String> userRegistration(@RequestBody UserRegistrationRequestDTO userRegistrationRequestDTO) {
-        var user = userService.userRegistration(userRegistrationRequestDTO);
+    public ResponseEntity<String> userRegistrationRequest(@RequestBody UserRegistrationRequestDTO userRegistrationRequestDTO) {
+        var user = userService.userRegistrationRequest(userRegistrationRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 }

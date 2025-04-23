@@ -1,0 +1,56 @@
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest;
+
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.Venue;
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Entity
+public class SchedulingRegisterRequest {
+    @Id
+    @GeneratedValue(generator = "UUID")
+    private UUID SchedulingId;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "description", length = 255)
+    private String description;
+
+    @Column(name = "start_at", nullable = false)
+    private LocalDateTime startAt;
+
+    @Column(name = "end_at", nullable = false)
+    private LocalDateTime endAt;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    @ManyToOne
+    @JoinColumn(name = "id_company", nullable = true)
+    private Company company;
+
+    @ManyToOne
+    @JoinColumn(name = "id_venue", nullable = true)
+    private Venue venue;
+
+//    @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private Set<Equipment> equipments;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private SchedulingRequestStatus status;
+
+    @Column(name = "decided_by", nullable = true)
+    private UUID managerId;
+
+    @Column(name = "decided_at", nullable = true)
+    private LocalDateTime decidedAt;
+
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
+}

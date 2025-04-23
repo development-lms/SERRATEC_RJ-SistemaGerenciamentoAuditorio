@@ -11,6 +11,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.Equipment;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.EquipmentDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.EquipmentService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.EquipmentsDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.VenueDTO;
@@ -46,6 +47,13 @@ public class AdminController {
     public ResponseEntity<String> promoteToManager(@PathVariable UUID managerId) {
         var manager = adminService.promoteToManager(managerId);
         return ResponseEntity.ok(manager);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PostMapping({"/user"})
+    public ResponseEntity<String> adminCreateUser(@RequestBody UserDTO userDTO) {
+        var user = adminService.adminCreateUser(userDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")

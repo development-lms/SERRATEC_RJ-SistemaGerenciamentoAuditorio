@@ -1,7 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -29,10 +28,11 @@ public class Venue {
     @Column(name = "parking", nullable = false)
     private Boolean parking;
 
-    @Column(name = "accessibility", nullable = false)
-    private  String accessibilityy;
-
     @ManyToOne
     @JoinColumn(name = "accessibility_id")
     private Accessibility accessibility;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "venue_type", nullable = true)
+    private VenueType venueType;
 }

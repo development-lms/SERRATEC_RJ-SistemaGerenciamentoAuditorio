@@ -1,6 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.RequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.UserRegistrationRequest;
@@ -20,6 +21,7 @@ public class UserService {
     private UserRepository userRepository;
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
     private PasswordEncoder passwordEncoder;
+    private CompanyRepository companyRepository;
 
     public Page<UsersDTO> getAllUsers(Pageable pageable) {
         return userRepository.findAllAsUserDto(pageable);
@@ -35,20 +37,32 @@ public class UserService {
                 new NotFoundException("User not found."));
     }
 
-    public String userRegistration(UserRegistrationRequestDTO userRegistrationRequestDTO){
-        UserRegistrationRequest userRegistrationRequest = new UserRegistrationRequest();
+    public String userRegistrationRequest(UserRegistrationRequestDTO userRegistrationRequestDTO){
+       UserRegistrationRequest userRegistrationRequest = new UserRegistrationRequest();
+       String encryptedPassword = passwordEncoder.encode(userRegistrationRequestDTO.password());
 
-        String encryptedPassword = passwordEncoder.encode(userRegistrationRequestDTO.password());
+        Company company = companyRepository.findById(userRegistrationRequestDTO.companyId())
+                .orElseThrow(() -> new NotFoundException("Company not found."));
+
+
+        boolean cpfExists = userRepository.existsByCpfAndCompany(
+                userRegistrationRequest.getCpf(),
+                userRegistrationRequest.getCompany()
+        );
+
+        if (cpfExists) {
+            throw new IllegalArgumentException("CPF already registered with this company");
+        }
 
         userRegistrationRequest.setUsername(userRegistrationRequestDTO.username());
         userRegistrationRequest.setEmail(userRegistrationRequestDTO.email());
         userRegistrationRequest.setPassword(encryptedPassword);
         userRegistrationRequest.setCpf(userRegistrationRequestDTO.cpf());
-        userRegistrationRequest.setCompany(userRegistrationRequestDTO.company());
+        userRegistrationRequest.setCompany(company);
         userRegistrationRequest.setStatus(RequestStatus.PENDING);
         userRegistrationRequest.setManagerId(userRegistrationRequestDTO.managerId());
         userRegistrationRequest.setDecidedAt(userRegistrationRequestDTO.decidedAt());
-        userRegistrationRequest.setRejectionReason(userRegistrationRequestDTO.rejectionReason());
+//        userRegistrationRequest.setRejectionReason(userRegistrationRequestDTO.rejectionReason());
 
           userRegistrationRequestRepository.save(userRegistrationRequest);
 

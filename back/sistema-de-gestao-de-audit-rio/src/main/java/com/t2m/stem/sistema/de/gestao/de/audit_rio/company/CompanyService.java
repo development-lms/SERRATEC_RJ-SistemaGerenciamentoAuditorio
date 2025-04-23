@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.ExceptionHandlerController;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -16,7 +15,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CompanyService {
     private CompanyRepository companyRepository;
-    private ExceptionHandlerController exceptionHandlerController;
 
     public Page<CompaniesDTO> getAllCompanies(Pageable pageable) {
         return companyRepository.findAllAsCompanyDto(pageable);

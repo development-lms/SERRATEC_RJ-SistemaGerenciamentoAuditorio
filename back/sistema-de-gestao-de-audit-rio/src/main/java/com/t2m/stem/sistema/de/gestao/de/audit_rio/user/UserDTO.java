@@ -3,6 +3,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
 import jakarta.persistence.*;
 
+import java.util.UUID;
+
 public record UserDTO(
         @Column(name = "username", nullable = false)
         String username,
@@ -16,9 +18,7 @@ public record UserDTO(
         @Column(name = "cpf", unique = true)
         String cpf,
 
-        @ManyToOne
-        @JoinColumn(name = "company_id", nullable = true)
-        Company company,
+        UUID companyId,
 
         @Enumerated(EnumType.STRING)
         @Column(name = "role", nullable = false)

@@ -19,8 +19,7 @@ public interface VenueRepository extends JpaRepository<Venue, UUID> {
             v.capacity,
             v.size,
             v.image,
-            v.parking,
-            v.accessibilityy
+            v.parking
         )
         FROM venues v
     """)
@@ -32,8 +31,7 @@ public interface VenueRepository extends JpaRepository<Venue, UUID> {
             v.capacity,
             v.size,
             v.image,
-            v.parking,
-            v.accessibilityy
+            v.parking
         )
         FROM venues v
         WHERE v.venueId = :venueId

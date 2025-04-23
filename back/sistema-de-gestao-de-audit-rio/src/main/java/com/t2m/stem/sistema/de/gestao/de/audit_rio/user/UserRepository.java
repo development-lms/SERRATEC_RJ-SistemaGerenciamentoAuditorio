@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,7 @@ import java.util.UUID;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByUsername(String username);
+    boolean existsByCpfAndCompany(String cpf, Company company);
 
     @Query("""
         SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO(

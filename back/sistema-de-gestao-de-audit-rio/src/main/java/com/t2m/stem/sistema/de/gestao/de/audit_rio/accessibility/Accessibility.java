@@ -35,6 +35,6 @@ public class Accessibility {
     @Column(name="audio_guidance_system")
     private Boolean audioGuidanceSystem;
 
-    @OneToMany(mappedBy = "accessibility", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Venue> venues;
+//    @OneToMany(mappedBy = "accessibility", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<Venue> venues;
 }
