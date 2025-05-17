@@ -1,3 +1,6 @@
+import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useRouter } from 'next/router';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,11 +12,35 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import axios from "axios";
 
 export function LoginForm({
     className,
     ...props
 }: React.ComponentProps<'div'>) {
+    const { register, handleSubmit, formState: { isSubmitting } } = useForm<FormData>();
+    const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
+
+    const onSubmit = async (data: FormData) => {
+        setError(null);
+        try {
+            const response = await axios.post('http://localhost:8080/authenticate',
+                data,
+                {
+                headers: { 'Content-Type': 'application/json' }
+                }
+            );
+
+            const { token } = response.data;
+            localStorage.setItem('token', token);
+            await router.push('/');
+        } catch (error: any) {
+            const msg = error.response?.data?.message;
+            setError(typeof msg === 'string' ? msg : String(msg)|| 'Erro ao fazer login');
+        }
+    }
+
     return (
         <div className={cn('flex flex-col gap-6', className)} {...props}>
             <Card>
@@ -26,7 +53,10 @@ export function LoginForm({
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        {error && (
+                            <p className="text-sm text-red-500- text-center">{error}</p>
+                        )}
                         <div className="grid gap-6">
                             <div className="flex flex-col gap-4">
                                 <Button
