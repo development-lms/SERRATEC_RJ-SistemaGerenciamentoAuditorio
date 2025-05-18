@@ -3,13 +3,18 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.security;
 import java.util.Collection;
 import java.util.List;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 public class UserAuthenticated implements UserDetails {
     private final User user;
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     public UserAuthenticated(User user) {
         this.user = user;
@@ -17,7 +22,7 @@ public class UserAuthenticated implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getUsername();
+        return user.getEmail();
     }
 
     @Override

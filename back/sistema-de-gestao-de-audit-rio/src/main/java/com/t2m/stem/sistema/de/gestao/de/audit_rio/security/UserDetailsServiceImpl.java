@@ -1,6 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.security;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,11 +15,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username)
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        return userRepository.findByEmail(email)
                 .map(user -> new UserAuthenticated(user))
                 .orElseThrow(
-                        () -> new UsernameNotFoundException("User Not Found with username: " + username));
+                        () -> new UsernameNotFoundException("User Not Found with username: " + email));
     }
 }
 
