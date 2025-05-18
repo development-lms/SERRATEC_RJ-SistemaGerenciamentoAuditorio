@@ -1,7 +1,8 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.CompanyRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.UserRegistrationRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
