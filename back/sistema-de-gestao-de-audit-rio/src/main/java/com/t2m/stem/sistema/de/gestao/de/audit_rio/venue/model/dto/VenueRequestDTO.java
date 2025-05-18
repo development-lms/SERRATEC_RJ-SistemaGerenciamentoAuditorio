@@ -7,7 +7,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-public record VenueDTO(
+public record VenueRequestDTO(
         @NotNull(message = "Name cannot be null.")
         String name,
 

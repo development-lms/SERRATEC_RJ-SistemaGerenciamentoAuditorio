@@ -1,5 +1,7 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,7 +14,7 @@ import java.util.UUID;
 @Repository
 public interface VenueRepository extends JpaRepository<Venue, UUID> {
     @Query("""
-        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.VenuesDTO(
+        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO(
             v.name,
             v.capacity,
             v.size,
@@ -21,10 +23,10 @@ public interface VenueRepository extends JpaRepository<Venue, UUID> {
         )
         FROM venues v
     """)
-    Page<VenuesDTO> findAllAsVenueDto(Pageable pageable);
+    Page<VenueResponseDTO> findAllAsVenueDto(Pageable pageable);
 
     @Query("""
-        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.VenuesDTO(
+        SELECT new com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO(
             v.name,
             v.capacity,
             v.size,
@@ -34,6 +36,6 @@ public interface VenueRepository extends JpaRepository<Venue, UUID> {
         FROM venues v
         WHERE v.venueId = :venueId
     """)
-    Optional<VenuesDTO> findByIdAsVenueDto(UUID venueId);
+    Optional<VenueResponseDTO> findByIdAsVenueDto(UUID venueId);
 
 }

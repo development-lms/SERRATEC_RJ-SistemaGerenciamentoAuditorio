@@ -1,10 +1,21 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto;
 
-public record VenuesDTO(
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+
+public record VenueResponseDTO(
         String name,
         String capacity,
         String size,
         String image,
         Boolean parking
 ) {
+    public static VenueResponseDTO from(Venue venue) {
+        return new VenueResponseDTO(
+                venue.getName(),
+                venue.getCapacity(),
+                venue.getSize(),
+                venue.getImage(),
+                venue.getParking()
+        );
+    }
 }

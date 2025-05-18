@@ -1,17 +1,21 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.AccessibilityRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.Accessibility;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.repository.AccessibilityRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.subVenue.SubVenue;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.subVenue.SubVenueRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.VenueRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.SubVenueRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,13 +26,15 @@ public class VenueService {
     private AccessibilityRepository accessibilityRepository;
     private SubVenueRepository subVenueRepository;
 
-    public Page<VenuesDTO> getAllVenues(Pageable pageable){
-        return venueRepository.findAllAsVenueDto(pageable);
+    public Page<VenueResponseDTO> getAllVenues(Pageable pageable){
+        return venueRepository.findAll(pageable)
+                .map(VenueResponseDTO::from);
     }
 
-    public Optional<VenuesDTO> getVenueById(UUID venueId){
-        return Optional.ofNullable(venueRepository.findByIdAsVenueDto(venueId).orElseThrow(() ->
-                new NotFoundException("Venue not found")));
+    public VenueResponseDTO getVenueById(UUID venueId){
+        return venueRepository.findById(venueId)
+                .map(VenueResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
 
     public Venue findById(UUID venueId) {
@@ -36,11 +42,12 @@ public class VenueService {
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
 
-    public SubVenue findSubVenueById(UUID subVenueId) {
-        return subVenueRepository.findById(subVenueId)
-                .orElseThrow(() -> new NotFoundException("Sub venue not found"));
-    }
+//    public SubVenue findSubVenueById(UUID subVenueId) {
+//        return subVenueRepository.findById(subVenueId)
+//                .orElseThrow(() -> new NotFoundException("Sub venue not found"));
+//    }
 
+    //TODO: Colocar na SubVenueService.
     //Centralizar a busca e validação de sub-auditórios.
     public SubVenue findSubVenueOrThrow(UUID subVenueId, Venue venue) {
         return venue.getSubVenues().stream()
@@ -51,12 +58,13 @@ public class VenueService {
     }
 
     @Transactional
-    public String createVenue(VenueDTO venueDTO) {
+    public String createVenue(VenueRequestDTO venueDTO) {
         Accessibility accessibility = accessibilityRepository.findById(venueDTO.accessibilityId())
                 .orElseThrow(() -> new NotFoundException("Company not found."));
 
-        if (venueDTO.divisible() && (venueDTO.subVenues() == null || venueDTO.subVenues().isEmpty())) {
-            throw new IllegalStateException("Divisible venue must have at least one sub-venue");
+        if (venueDTO.divisible() && (venueDTO.subVenues() == null || venueDTO.subVenues().isEmpty()
+        || venueDTO.venueType() != VenueType.AUDITORIUM)) {
+            throw new IllegalArgumentException("Divisible venue must have at least one sub-venue");
         }
 
         Venue venue = new Venue();
@@ -69,6 +77,9 @@ public class VenueService {
         venue.setAccessibility(accessibility);
         venue.setVenueType(venueDTO.venueType());
         venue.setDivisible(venueDTO.divisible());
+        venue.setMaximumMonths(venueDTO.maximumMonths());
+        venue.setOpeningTime(venueDTO.openingTime());
+        venue.setClosingTime(venueDTO.closingTime());
 
         venueRepository.save(venue);
 
@@ -79,6 +90,9 @@ public class VenueService {
                 SubVenue subVenue = new SubVenue();
                 subVenue.setName(subVenueDto.name());
                 subVenue.setCapacity(subVenueDto.capacity());
+                subVenue.setMaximumMonths(subVenueDto.maximumMonths());
+                subVenue.setOpeningTime(subVenueDto.openingTime());
+                subVenue.setClosingTime(subVenueDto.closingTime());
                 venue.addSubVenue(subVenue);
             });
 
@@ -88,7 +102,7 @@ public class VenueService {
     }
 
     @Transactional
-    public String updateVenue(UUID venueId, VenueDTO venueDTO){
+    public String updateVenue(UUID venueId, VenueRequestDTO venueDTO){
         Venue venue = venueRepository.findById(venueId).orElseThrow(() ->
                 new NotFoundException("Venue not found"));
 

@@ -1,10 +1,11 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.Accessibility;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.subVenue.SubVenue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.Accessibility;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -42,11 +43,28 @@ public class Venue {
     @Column(name = "venue_type", nullable = true)
     private VenueType venueType;
 
+    @Column(name = "maximum_months")
+    private int maximumMonths;
+
+    @Column(name = "opening_time")
+    private LocalTime openingTime;
+
+    @Column(name = "closing_time")
+    private LocalTime closingTime;
+
     @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SubVenue> subVenues = new ArrayList<>();
 
     public void addSubVenue(SubVenue subVenue) {
         subVenues.add(subVenue);
         subVenue.setVenue(this);
+    }
+
+    public LocalTime getOpeningTime() {
+        return openingTime != null ? openingTime : LocalTime.of(8, 0);
+    }
+
+    public LocalTime getClosingTime() {
+        return closingTime != null ? closingTime : LocalTime.of(17, 0);
     }
 }
