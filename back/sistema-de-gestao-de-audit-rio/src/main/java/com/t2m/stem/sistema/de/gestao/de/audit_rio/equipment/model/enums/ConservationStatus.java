@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.enums;
 
 public enum ConservationStatus {
     NEW,

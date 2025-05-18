@@ -3,7 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.enums.ConservationStatus;
 import jakarta.validation.constraints.NotNull;
 
-public record EquipmentDTO(
+public record EquipmentRequestDTO(
         @NotNull(message = "Serial number cannot be null.")
         String serialNumber,
 

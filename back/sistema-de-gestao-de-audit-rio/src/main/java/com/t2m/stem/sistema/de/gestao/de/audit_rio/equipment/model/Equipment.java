@@ -1,5 +1,6 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.enums.ConservationStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRejectedRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
