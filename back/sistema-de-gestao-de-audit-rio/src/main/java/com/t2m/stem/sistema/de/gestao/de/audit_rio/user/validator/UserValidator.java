@@ -1,0 +1,43 @@
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator;
+
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
+import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@AllArgsConstructor
+public class UserValidator {
+    private UserRepository userRepository;
+
+    public User getAuthenticatedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException("Logged in user not found"));
+    }
+
+    public void validateCpf(User user, UserRepository userRepo) {
+        if (userRepo.existsByCpfAndCompany(user.getCpf(), user.getCompany())) {
+            throw new IllegalArgumentException("CPF already registered with this company");
+        }
+    }
+
+    public UserRegistrationRequest validateUser(UUID id, UserRegistrationRequestRepository requestRepo) {
+        UserRegistrationRequest request = requestRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException("User registration request not found."));
+
+        if (request.getStatus() != RequestStatus.PENDING) {
+            throw new IllegalArgumentException("Error approving");
+        }
+        return request;
+    }
+}
