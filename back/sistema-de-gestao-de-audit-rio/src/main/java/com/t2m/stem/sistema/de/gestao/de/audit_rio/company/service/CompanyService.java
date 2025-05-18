@@ -1,5 +1,12 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.company;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -8,41 +15,60 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @AllArgsConstructor
 public class CompanyService {
     private CompanyRepository companyRepository;
+    private CompanyHoursQuotaRepository companyHoursQuotaRepository;
 
-    public Page<CompaniesDTO> getAllCompanies(Pageable pageable) {
-        return companyRepository.findAllAsCompanyDto(pageable);
+    public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
+        return companyRepository.findAll(pageable)
+                .map(CompanyResponseDTO::from);
     }
 
-    public Optional<CompaniesDTO> getCompanyById(UUID companyId){
-        return Optional.ofNullable(companyRepository.findByIdAsCompaniesDto(companyId).orElseThrow(() ->
-                new NotFoundException("Company not found")));
+    public CompanyResponseDTO getCompanyById(UUID companyId){
+        return companyRepository.findById(companyId)
+                .map(CompanyResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Company not found"));
     }
 
-    public Optional<List<CompanyDTO>> getCompanyByName(String name){
-        return companyRepository.findByName(name); // TODO Bianca, testar para ver se o resultado é o esperado.
+    // TODO Bianca, testar para ver se o resultado é o esperado.
+    public List<CompanyResponseDTO> getCompanyByName(String name){
+        List<Company> companies = companyRepository.findByName(name);
+        if (companies.isEmpty()) {
+            throw new NotFoundException("Company not found");
+        }
+        return companies.stream()
+                .map(CompanyResponseDTO::from)
+                .toList();
     }
 
     @Transactional
-    public String createCompany(CompanyDTO companyDTO){
+    public CompanyResponseDTO createCompany(CompanyRequestDTO companyDTO, CompanyQuotaRequestDTO companyHoursQuotaDTO) {
         Company company = new Company();
 
         company.setName(companyDTO.name());
         company.setEmail(companyDTO.email());
         company.setCnpj(companyDTO.cnpj());
+//        company.setTotalHours(companyDTO.totalHours());
+//        company.setVenueTypeHours(companyDTO.venueTypeHours());
 
-        companyRepository.save(company);
-        return "Company created successfully";
+        company = companyRepository.save(company);
+
+        CompanyHoursQuota quota = new CompanyHoursQuota();
+        quota.setCompany(company);
+        quota.setMonthlyLimitHours(companyHoursQuotaDTO.monthlyLimitHours());
+        quota.setConsumedHours(companyHoursQuotaDTO.consumedHours());
+        quota.setAdditionalHoursApproved(companyHoursQuotaDTO.additionalHoursApproved());
+        companyHoursQuotaRepository.save(quota);
+
+        return CompanyResponseDTO.from(company);
     }
 
     @Transactional
-    public Company updateCompany(UUID companyId, CompanyDTO companyDTO) {
+    public CompanyResponseDTO updateCompany(UUID companyId, CompanyRequestDTO companyDTO) {
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
@@ -58,15 +84,14 @@ public class CompanyService {
             company.setCnpj(companyDTO.cnpj());
         }
 
-        return company;
+        return CompanyResponseDTO.from(company);
     }
 
     @Transactional
     public void deleteCompany(UUID companyId){
-        Optional<Company> company = companyRepository.findById(companyId);
+        companyRepository.findById(companyId)
+                .orElseThrow(() -> new NotFoundException("Company not found"));
 
-        if (company.isEmpty())
-            throw new NotFoundException("Company not found");
         companyRepository.deleteById(companyId);
     }
 }

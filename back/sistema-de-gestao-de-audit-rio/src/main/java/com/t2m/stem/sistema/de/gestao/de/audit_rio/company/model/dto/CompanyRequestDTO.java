@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CNPJ;
 
-public record CompanyDTO(
+public record CompanyRequestDTO(
         @NotNull(message = "Name cannot be null.")
         @Size(min = 1, max = 100, message = "Name must be between 2 and 100 characters.")
         String name,

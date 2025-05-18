@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.company;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import jakarta.persistence.*;
@@ -27,4 +27,10 @@ public class Company {
 
     @Column(name="cnpj", nullable = false, unique = true)
     private String cnpj; //TODO criar mascara cnpj.
+
+//    @Column(name="venue_type_hours", nullable = false)
+//    private double venueTypeHours;
+//
+//    @Column(name="total_hours", nullable = false)
+//    private double totalHours;
 }
