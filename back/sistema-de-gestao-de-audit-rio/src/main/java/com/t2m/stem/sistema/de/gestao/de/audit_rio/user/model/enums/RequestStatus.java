@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums;
 
 public enum RequestStatus {
     PENDING,

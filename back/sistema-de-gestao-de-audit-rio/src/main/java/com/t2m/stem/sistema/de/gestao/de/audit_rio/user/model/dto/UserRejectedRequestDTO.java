@@ -1,14 +1,11 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRejectedRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.RequestStatus;
-import jakarta.persistence.*;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.br.CPF;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 

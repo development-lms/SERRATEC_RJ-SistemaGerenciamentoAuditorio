@@ -1,9 +1,11 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserRole;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import lombok.Data;
+import org.hibernate.validator.constraints.br.CPF;
 
 import java.util.UUID;
 
@@ -29,12 +31,14 @@ public class User {
     private String username;
 
     @Column(name = "email", unique = true)
+    @Email(message = "Email is not valid")
     private String email;
 
     @Column(name = "password", nullable = false)
     private String password;
 
     @Column(name = "cpf")
+    @CPF(message = "CPF is not valid")
     private String cpf;
 
     @ManyToOne
@@ -48,10 +52,10 @@ public class User {
     @Column(name = "photo_url", nullable = true)
     private String photoUrl;
 
-    @Column(name = "phone_number", nullable = true, unique = true)
+    @Column(name = "phone_number", nullable = true)
     private String phoneNumber;
 
-    @Column(name = "rg_number", nullable = false, unique = true)
+    @Column(name = "rg_number", nullable = false)
     private String rgNumber;
 
     public boolean isManager() {

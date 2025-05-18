@@ -1,6 +1,5 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserRole;
 import jakarta.validation.constraints.Size;
 
 public record UsersRegistrationRequestDTO(

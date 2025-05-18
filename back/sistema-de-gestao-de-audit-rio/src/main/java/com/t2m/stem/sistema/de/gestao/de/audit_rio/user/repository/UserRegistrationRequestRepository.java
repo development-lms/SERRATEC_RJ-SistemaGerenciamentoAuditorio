@@ -1,11 +1,8 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

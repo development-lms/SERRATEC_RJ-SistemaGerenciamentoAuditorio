@@ -1,11 +1,10 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRejectedRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.RequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
