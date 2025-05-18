@@ -155,46 +155,6 @@ public class SchedulingValidator {
         );
     }
 
-//    public void validateCompanyQuota(SchedulingRegisterRequestDTO requestDTO, Venue venue, Company company){
-//        Company getCompany = companyRepository.findById(company.getCompanyId())
-//                .orElseThrow(() -> new NotFoundException("Company not found"));
-//
-//        VenueType venueType = venue.getVenueType();
-//
-//        LocalDateTime startOfMonth = requestDTO.startAt().withDayOfMonth(1).withHour(0).withMinute(0);
-//        LocalDateTime endOfMonth = startOfMonth.withDayOfMonth(startOfMonth.toLocalDate().lengthOfMonth())
-//                .withHour(23).withMinute(59);
-//
-//        //TODO: Salvar esses dados no banco de dados em "Nas classes que se diz company para ter como dado.
-//        List<SchedulingRegisterRequest> monthlySchedules = schedulingRegisterRequestRepository.
-//                findByCompanyIdAndDateRange(company.getCompanyId(), startOfMonth, endOfMonth);
-//
-//        int totalHours = 0;
-//        int venueTypeHours = 0;
-//
-//        for (SchedulingRegisterRequest schedulingRegisterRequest : monthlySchedules) {
-//            int hours = calculateHours(schedulingRegisterRequest);
-//            totalHours += hours;
-//
-//            if (schedulingRegisterRequest.getVenue().getVenueType() == venueType) {
-//                venueTypeHours += hours;
-//            }
-//        }
-//
-//        int newScheduleHours = calculateNewScheduleHours(requestDTO, venue);
-//
-//        //>20
-//        if (totalHours + newScheduleHours > getCompany.getTotalHours()) {
-//            throw new IllegalArgumentException("Essa empresa excederá o limite de 20h mensais com esse agendamento.");
-//        }
-//
-//        //TODO: Confirmar com o João essa parte, se vai ter ou não.
-//        //> 12
-//        if (venueTypeHours + newScheduleHours > getCompany.getVenueTypeHours()) {
-//            throw new IllegalArgumentException("Essa empresa excederá o limite de 12h mensais para o tipo de espaço: " + venueType);
-//        }
-//    }
-
     public void validateCompanyQuota(SchedulingRegisterRequestDTO requestDTO, Venue venue, Company company) {
         CompanyHoursQuota quota = companyHoursQuotaRepository.findByCompanyId(company.getCompanyId())
                 .orElseThrow(() -> new NotFoundException("Hours quota not found for this company"));

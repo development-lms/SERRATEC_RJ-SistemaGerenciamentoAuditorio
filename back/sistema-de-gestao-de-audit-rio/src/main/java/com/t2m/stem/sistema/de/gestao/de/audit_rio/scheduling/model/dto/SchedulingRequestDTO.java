@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public record SchedulingDTO(
+public record SchedulingRequestDTO(
         @NotNull(message = "Name cannot be null.")
         String name,
 

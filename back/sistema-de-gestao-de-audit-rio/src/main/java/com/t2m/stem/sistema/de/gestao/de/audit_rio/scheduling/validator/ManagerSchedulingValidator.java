@@ -31,6 +31,18 @@ public class ManagerSchedulingValidator{
         schedulingValidator.validateCompanyQuota(schedulingRegisterRequestDTO, venue, currentUser.getCompany());
     }
 
+    public void managerValidateForUpdate(SchedulingRegisterRequestDTO schedulingRegisterRequestDTO, Venue venue){
+        validateStartAt(schedulingRegisterRequestDTO.startAt());
+        schedulingValidator.validateEndAt(schedulingRegisterRequestDTO.startAt(), schedulingRegisterRequestDTO.endAt());
+//        schedulingValidator.validateOperatingHours(schedulingRegisterRequestDTO, venue);
+
+        if (schedulingRegisterRequestDTO.subVenueId() != null) {
+            schedulingValidator.validateSubVenueAvailability(schedulingRegisterRequestDTO, venue);
+        } else {
+            schedulingValidator.validateVenueAvailability(schedulingRegisterRequestDTO, venue);
+        }
+    }
+
     private void validateStartAt(LocalDateTime date){
         if (date.isBefore(LocalDateTime.now())){
             throw new IllegalArgumentException("Date must be in the future");

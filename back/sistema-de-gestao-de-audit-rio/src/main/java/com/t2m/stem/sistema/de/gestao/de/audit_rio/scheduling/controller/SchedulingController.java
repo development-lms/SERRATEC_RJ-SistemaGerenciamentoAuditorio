@@ -17,17 +17,17 @@ import java.util.UUID;
 public class SchedulingController {
     private SchedulingService schedulingService;
 
-    @GetMapping
-    public ResponseEntity<List<Scheduling>> getAllScheduling(){
-        List<Scheduling> scheduling = schedulingService.getAllScheduling();
+//    @GetMapping
+//    public ResponseEntity<List<Scheduling>> getAllScheduling(){
+//        List<Scheduling> scheduling = schedulingService.getAllScheduling();
+//
+//        return new ResponseEntity<>(scheduling, HttpStatus.OK);
+//    }
 
-        return new ResponseEntity<>(scheduling, HttpStatus.OK);
-    }
-
-    @GetMapping("/{schedulingId}")
-    public ResponseEntity<Optional<Scheduling>> getSchedulingById(@PathVariable UUID schedulingId){
-        Optional<Scheduling> scheduling = schedulingService.getSchedulingById(schedulingId);
-
-        return new ResponseEntity<>(scheduling, HttpStatus.OK);
-    }
+//    @GetMapping("/{schedulingId}")
+//    public ResponseEntity<Optional<Scheduling>> getSchedulingById(@PathVariable UUID schedulingId){
+//        Optional<Scheduling> scheduling = schedulingService.getSchedulingById(schedulingId);
+//
+//        return new ResponseEntity<>(scheduling, HttpStatus.OK);
+//    }
 }

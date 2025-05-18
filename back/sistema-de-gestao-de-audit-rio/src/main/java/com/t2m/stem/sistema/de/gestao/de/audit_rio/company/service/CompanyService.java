@@ -7,6 +7,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequ
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.Equipment;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -67,6 +68,7 @@ public class CompanyService {
         return CompanyResponseDTO.from(company);
     }
 
+    //TODO: Testar.
     @Transactional
     public CompanyResponseDTO updateCompany(UUID companyId, CompanyRequestDTO companyDTO) {
         Company company = companyRepository.findById(companyId)
@@ -84,7 +86,9 @@ public class CompanyService {
             company.setCnpj(companyDTO.cnpj());
         }
 
-        return CompanyResponseDTO.from(company);
+        Company updated = companyRepository.save(company);
+
+        return CompanyResponseDTO.from(updated);
     }
 
     @Transactional

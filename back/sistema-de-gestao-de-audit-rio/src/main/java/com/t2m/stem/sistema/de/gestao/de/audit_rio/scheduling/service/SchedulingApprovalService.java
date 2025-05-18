@@ -2,6 +2,10 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRejectedResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRejectedRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRejectedRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
@@ -23,10 +27,11 @@ public class SchedulingApprovalService {
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
     private SchedulingRepository schedulingRepository;
     private UserValidator userValidator;
+    private SchedulingRejectedRequestRepository schedulingRejectedRequestRepository;
 
     //TODO: Ver se está salvando na tabela de agendamentos, todos os dados.
     @Transactional
-    public String approveScheduling(UUID id) {
+    public SchedulingResponseDTO approveScheduling(UUID id) {
         SchedulingRegisterRequest schedulingRegisterRequest = validateScheduling(id, schedulingRegisterRequestRepository);
         Scheduling scheduling = new Scheduling();
         User userCurrent = userValidator.getAuthenticatedUser();
@@ -44,14 +49,15 @@ public class SchedulingApprovalService {
         schedulingRegisterRequest.setDecidedBy(userCurrent.getUserId());
 
         schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
-        schedulingRepository.save(scheduling);
+        Scheduling created = schedulingRepository.save(scheduling);
 
-        return "Scheduling registration request approved successfully.";
+        return SchedulingResponseDTO.from(created);
     }
 
+    //TODO: Testar.
     //TODO: Ver se está salvando na tabela de agendamentos, todos os dados.
     @Transactional
-    public String rejectScheduling(UUID id, SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
+    public SchedulingRejectedResponseDTO rejectScheduling(UUID id, SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
         SchedulingRegisterRequest schedulingRegisterRequest = validateScheduling(id, schedulingRegisterRequestRepository);
         SchedulingRejectedRequest schedulingRejectedRequest = new SchedulingRejectedRequest();
 
@@ -74,9 +80,10 @@ public class SchedulingApprovalService {
         schedulingRegisterRequest.setDecidedBy(userCurrent.getUserId());
         schedulingRegisterRequest.setRejectionReason(schedulingRegisterRequestDTO.rejectionReason());
 
+        SchedulingRejectedRequest rejectedRequest = schedulingRejectedRequestRepository.save(schedulingRejectedRequest);
         schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
 
-        return "Scheduling registration request rejected successfully.";
+        return SchedulingRejectedResponseDTO.from(rejectedRequest);
     }
 
     private SchedulingRegisterRequest validateScheduling(
