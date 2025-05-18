@@ -14,8 +14,8 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
-                .info(new Info().title("API Sistema de Gestão de Auditório")
-                        .description("Documentação da API do Sistema de Gestão de Auditório")
+                .info(new Info().title("API do Sistema de Gestão de Espaços Corporativos")
+                        .description("Documentação da API do Sistema de Gestão de Espaços Corporativos (SGEC)")
                         .version("1.0"))
                 .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
                 .components(new Components().addSecuritySchemes("Bearer Authentication",
