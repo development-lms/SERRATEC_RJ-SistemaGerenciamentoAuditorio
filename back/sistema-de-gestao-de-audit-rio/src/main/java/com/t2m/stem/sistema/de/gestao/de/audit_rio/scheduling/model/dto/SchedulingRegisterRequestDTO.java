@@ -1,5 +1,7 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.BookingPeriod;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Instant;

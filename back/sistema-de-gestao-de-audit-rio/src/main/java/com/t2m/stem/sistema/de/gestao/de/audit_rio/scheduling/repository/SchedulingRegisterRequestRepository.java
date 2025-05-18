@@ -1,9 +1,10 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.CompanyDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.Venue;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.subVenue.SubVenue;
-import jakarta.validation.constraints.NotNull;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -79,4 +80,15 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
 
     @Query("SELECT s FROM SchedulingRegisterRequest s WHERE s.company.companyId = :companyId AND s.startAt BETWEEN :start AND :end")
     List<SchedulingRegisterRequest> findByCompanyIdAndDateRange(UUID companyId, LocalDateTime start, LocalDateTime end);
+
+    @Query("SELECT s FROM SchedulingRegisterRequest s " +
+            "WHERE s.company.companyId = :companyId " +
+            "AND s.venue.venueType = :venueType " +
+            "AND s.startAt BETWEEN :start AND :end")
+    List<SchedulingRegisterRequest> findByCompanyIdAndVenueTypeAndDateRange(
+            @Param("companyId") UUID companyId,
+            @Param("venueType") VenueType venueType,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
 }

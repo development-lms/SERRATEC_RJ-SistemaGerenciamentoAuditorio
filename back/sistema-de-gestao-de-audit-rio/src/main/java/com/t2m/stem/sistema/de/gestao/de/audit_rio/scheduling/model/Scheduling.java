@@ -1,9 +1,10 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.Equipment;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.subVenue.SubVenue;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.Equipment;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.BookingPeriod;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -50,4 +51,8 @@ public class Scheduling {
 
     @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Equipment> equipments;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "booking_period", nullable = true)
+    private BookingPeriod bookingPeriod;
 }

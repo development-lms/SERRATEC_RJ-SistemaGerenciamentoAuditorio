@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto;
 
 import jakarta.validation.constraints.NotNull;
 

@@ -1,16 +1,20 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest.SchedulingRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest.SchedulingRegisterRequest;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest.SchedulingRegisterRequestDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.schedulingRegisterRequest.SchedulingRegisterRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory.SchedulingFactory;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator.SchedulingValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.Venue;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.VenueRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.VenueService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.VenueRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -113,7 +117,7 @@ public class SchedulingService {
 
         schedulingValidator.validateForCreate(requestDTO, venue);
 
-        SchedulingRegisterRequest scheduling = schedulingFactory.createFrom(requestDTO, currentUser, venue);
+        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
         schedulingRegisterRequestRepository.save(scheduling);
 
         return "Scheduling registration request created successfully";
@@ -204,7 +208,7 @@ public class SchedulingService {
 //        return "Scheduling registration request cancelled successfully";
 //    }
 
-    //TODO: Testar.
+    //TODO: Devolver as horas da empresa.
     @Transactional
     public String schedulingDeleteRequest (UUID schedulingId){
         SchedulingRegisterRequest schedulingRegisterRequest = findBySchedulingRequestId(schedulingId);

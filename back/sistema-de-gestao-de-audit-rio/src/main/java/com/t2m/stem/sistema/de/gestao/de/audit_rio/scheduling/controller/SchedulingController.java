@@ -1,5 +1,7 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.controller;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +30,4 @@ public class SchedulingController {
 
         return new ResponseEntity<>(scheduling, HttpStatus.OK);
     }
-
-
 }
