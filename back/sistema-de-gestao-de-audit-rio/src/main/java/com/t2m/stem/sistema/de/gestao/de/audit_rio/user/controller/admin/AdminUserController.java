@@ -1,7 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.admin;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UsersDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.admin.AdminUserService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user.UserService;
 import jakarta.validation.Valid;
@@ -28,14 +28,14 @@ public class AdminUserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/user"})
-    public ResponseEntity<String> adminCreateUser(@Valid @RequestBody UserDTO userDTO) {
+    public ResponseEntity<String> adminCreateUser(@Valid @RequestBody UserRequestDTO userDTO) {
         var user = adminUserService.adminCreateUser(userDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/users"})
-    public ResponseEntity<Page<UsersDTO>> getAllUsers(
+    public ResponseEntity<Page<UserResponseDTO>> getAllUsers(
             @PageableDefault(
                     size = 20,
                     sort = {"company.name"},
@@ -47,14 +47,14 @@ public class AdminUserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/user/{userId}"})
-    public ResponseEntity<UsersDTO> getUserById(@PathVariable UUID userId) {
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable UUID userId) {
         var user = userService.getUserById(userId);
         return ResponseEntity.ok(user);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/user/username/{username}"})
-    public ResponseEntity<List<UsersDTO>> getUserByUsername(@PathVariable String username) {
+    public ResponseEntity<List<UserResponseDTO>> getUserByUsername(@PathVariable String username) {
         var user = userService.getUserByUsername(username);
         return ResponseEntity.ok(user);
     }

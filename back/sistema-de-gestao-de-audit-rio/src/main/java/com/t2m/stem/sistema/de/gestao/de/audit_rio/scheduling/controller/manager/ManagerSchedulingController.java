@@ -36,8 +36,8 @@ public class ManagerSchedulingController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-    @GetMapping({"/scheduling/{status}"})
-    public ResponseEntity<SchedulingResponseDTO> getSchedulingById(UUID schedulingId){
+    @GetMapping({"/scheduling/{schedulingId}"})
+    public ResponseEntity<SchedulingResponseDTO> getSchedulingById(@PathVariable UUID schedulingId){
         var scheduling = schedulingService.getSchedulingById(schedulingId);
         return ResponseEntity.ok(scheduling);
     }

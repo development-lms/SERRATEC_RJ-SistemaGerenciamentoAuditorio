@@ -4,7 +4,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
@@ -24,7 +24,7 @@ public class AdminUserService {
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
     @Transactional
-    public String adminCreateUser(UserDTO userDTO){
+    public String adminCreateUser(UserRequestDTO userDTO){
         User user = new User();
 
         Company company = companyRepository.findById(userDTO.companyId())
