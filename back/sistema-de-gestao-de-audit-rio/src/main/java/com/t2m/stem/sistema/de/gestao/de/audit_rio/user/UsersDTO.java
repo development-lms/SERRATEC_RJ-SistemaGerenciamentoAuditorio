@@ -1,6 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user;
 
-import jakarta.validation.constraints.Size;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 
 public record UsersDTO(
         String username,

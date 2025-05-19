@@ -1,8 +1,8 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.collaborator;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.UserRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +29,5 @@ public class CollaboratorService {
 
         user.setCompany(null);
         userRepository.save(user);
-
     }
 }

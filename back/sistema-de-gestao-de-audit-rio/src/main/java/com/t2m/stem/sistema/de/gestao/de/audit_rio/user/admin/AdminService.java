@@ -1,14 +1,15 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.admin;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.*;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.userRegisterRequest.UserRegistrationRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
