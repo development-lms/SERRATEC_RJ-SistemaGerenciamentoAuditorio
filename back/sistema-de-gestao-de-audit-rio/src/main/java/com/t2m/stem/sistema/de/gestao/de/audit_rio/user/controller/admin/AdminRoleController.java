@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.admin;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.admin.AdminRoleService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class AdminRoleController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/{managerId}"})
-    public ResponseEntity<String> promoteToManager(@PathVariable UUID managerId) {
+    public ResponseEntity<UserResponseDTO> promoteToManager(@PathVariable UUID managerId) {
         var manager = adminRoleService.promoteToManager(managerId);
         return ResponseEntity.ok(manager);
     }
