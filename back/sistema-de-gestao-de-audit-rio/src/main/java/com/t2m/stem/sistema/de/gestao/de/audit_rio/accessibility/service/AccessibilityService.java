@@ -4,7 +4,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.Accessibi
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.dto.AccessibilityRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.dto.AccessibilityResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.repository.AccessibilityRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -12,8 +11,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
