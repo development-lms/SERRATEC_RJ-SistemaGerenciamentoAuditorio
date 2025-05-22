@@ -26,7 +26,7 @@ public record UserRequestDTO(
         @NotNull(message = "Company ID cannot be null.")
         UUID companyId,
 
-        @NotNull(message = "Role cannot be null.")
+//        @NotNull(message = "Role cannot be null.")
         UserRole role,
 
         @URL(message = "Photo URL should be valid.")

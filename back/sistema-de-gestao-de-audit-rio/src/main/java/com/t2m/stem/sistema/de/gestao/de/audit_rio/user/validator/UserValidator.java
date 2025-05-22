@@ -33,8 +33,14 @@ public class UserValidator {
         }
     }
 
-    public void validateCpfByCompanyId(UserRequestDTO user, UserRepository userRepo) {
-        if (userRepo.existsByCpfAndCompanyCompanyId(user.cpf(), user.companyId())) {
+    public void validateCpfByCompanyId(UserRequestDTO userRequestDTO, UserRepository userRepo) {
+        if (userRepo.existsByCpfAndCompanyCompanyId(userRequestDTO.cpf(), userRequestDTO.companyId())) {
+            throw new IllegalArgumentException("CPF already registered with this company");
+        }
+    }
+
+    public void validateRequestCpfByCompanyId(UserRegistrationRequestDTO userRegistrationRequestDTO, UserRepository userRepo) {
+        if (userRepo.existsByCpfAndCompanyCompanyId(userRegistrationRequestDTO.cpf(), userRegistrationRequestDTO.companyId())) {
             throw new IllegalArgumentException("CPF already registered with this company");
         }
     }
