@@ -1,5 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.admin;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.admin.AdminUserService;
@@ -28,7 +30,7 @@ public class AdminUserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/user"})
-    public ResponseEntity<String> adminCreateUser(@Valid @RequestBody UserRequestDTO userDTO) {
+    public ResponseEntity<UserResponseDTO> adminCreateUser(@Valid @RequestBody UserRequestDTO userDTO) {
         var user = adminUserService.adminCreateUser(userDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }

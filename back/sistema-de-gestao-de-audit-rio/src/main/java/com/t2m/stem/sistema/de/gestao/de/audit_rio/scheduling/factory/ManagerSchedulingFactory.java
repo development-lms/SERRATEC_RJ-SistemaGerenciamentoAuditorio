@@ -23,7 +23,7 @@ public class ManagerSchedulingFactory {
 
     public SchedulingRegisterRequest create(SchedulingRegisterRequestDTO requestDTO, User user, Venue venue) {
         SchedulingRegisterRequest schedulingRegisterRequest = new SchedulingRegisterRequest();
-        Scheduling scheduling = new Scheduling();
+//        Scheduling scheduling = new Scheduling();
 
         schedulingRegisterRequest.setName(requestDTO.name());
         schedulingRegisterRequest.setDescription(requestDTO.description());

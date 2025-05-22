@@ -79,7 +79,7 @@ public class SchedulingValidator {
                 .orElseThrow(() -> new IllegalArgumentException("Company not found"));
 
         if (quota.getConsumedHours() + requiredHours > quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved()) {
-            throw new IllegalArgumentException("Limite de horas excedido. Solicite horas adicionais.");
+            throw new IllegalArgumentException("Hours limit exceeded. Request additional hours.");
         }
     }
 
@@ -172,7 +172,7 @@ public class SchedulingValidator {
 
         if (venue.getVenueType() == VenueType.AUDITORIUM) {
             int auditoriumHoursUsed = getMonthlyHoursByVenueType(company.getCompanyId(), VenueType.AUDITORIUM, requestDTO.startAt());
-            if (auditoriumHoursUsed + newHours > 12) {
+            if (auditoriumHoursUsed + newHours > 12) { //TODO: Esse valor 12 deve ser fornecido pelo admin.
                 throw new IllegalArgumentException(
                         String.format("Auditorium limit exceeded. Used: %dh/12h", auditoriumHoursUsed)
                 );
@@ -278,7 +278,11 @@ public class SchedulingValidator {
             }
         }
 
-    private void validateTimeRange(SchedulingRegisterRequestDTO requestDTO, LocalTime start, LocalTime end, LocalTime opening, LocalTime closing) {
+    private void validateTimeRange(SchedulingRegisterRequestDTO requestDTO,
+                                   LocalTime start,
+                                   LocalTime end,
+                                   LocalTime opening,
+                                   LocalTime closing) {
 
         if (start.isBefore(opening)) {
             throw new IllegalArgumentException("Start time must be after %s");
@@ -294,14 +298,12 @@ public class SchedulingValidator {
         }
     }
 
-    //Update
     private void validateBeforeApproval(SchedulingRegisterRequestDTO schedulingRegisterRequestDTO){
         if (schedulingRegisterRequestDTO.status() != SchedulingRequestStatus.PENDING){
             throw new IllegalArgumentException("Scheduling request is not pending");
         }
     }
 
-    //Delete
     private void validateCancellationDeadline(LocalDateTime startAt){
         LocalDateTime cancellationDeadline = startAt.minusHours(48);
         if (LocalDateTime.now().isAfter(cancellationDeadline)){

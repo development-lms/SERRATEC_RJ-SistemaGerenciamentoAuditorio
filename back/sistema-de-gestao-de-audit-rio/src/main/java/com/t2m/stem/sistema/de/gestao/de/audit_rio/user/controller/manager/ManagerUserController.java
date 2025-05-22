@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.manager;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user.UserService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
@@ -22,7 +23,7 @@ public class ManagerUserController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/users/{status}"})
-    public ResponseEntity<Optional<List<UserRegistrationRequest>>> getUsersByStatus(@PathVariable RequestStatus status) {
+    public ResponseEntity<List<UserRegistrationResponseDTO>> getUsersByStatus(@PathVariable RequestStatus status) {
         var users = userService.getUserByStatus(status);
         return ResponseEntity.ok(users);
     }
