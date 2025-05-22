@@ -4,6 +4,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.AssignEmployeeToCompanyDTO;
@@ -26,7 +27,7 @@ public class ManagerEmployeeService {
     private CompanyRepository companyRepository;
     private UserValidator userValidator;
 
-    public String assignEmployeeToCompany(UUID id, AssignEmployeeToCompanyDTO assignEmployeeToCompanyDTO) {
+    public UserResponseDTO assignEmployeeToCompany(UUID id, AssignEmployeeToCompanyDTO assignEmployeeToCompanyDTO) {
         UserRegistrationRequest userRegistrationRequest = userRegistrationRequestRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("User registration request not found."));
 
@@ -53,10 +54,10 @@ public class ManagerEmployeeService {
         userRegistrationRequest.setManagerId(currentUser.getUserId());  //TODO: Testar
         userRegistrationRequest.setDecidedAt(LocalDateTime.now());
 
-        userRepository.save(user);
+        User created = userRepository.save(user);
         userRegistrationRequestRepository.save(userRegistrationRequest);
 
-        return "User registration request approved successfully.";
+        return UserResponseDTO.from(created);
     }
 
     @Transactional

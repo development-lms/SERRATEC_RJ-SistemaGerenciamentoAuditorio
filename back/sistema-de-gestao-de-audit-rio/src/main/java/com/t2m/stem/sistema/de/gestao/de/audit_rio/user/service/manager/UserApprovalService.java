@@ -1,6 +1,9 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRejectedResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
@@ -12,8 +15,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRejectedR
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,13 +29,13 @@ public class UserApprovalService {
     private UserValidator userValidator;
 
     //TODO: Testar.
+    //TODO: Melhorar método.
     @Transactional
-    public String approveUser(UUID id) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentUsername = authentication.getName();
+    public UserResponseDTO approveUser(UUID id) {
+        User currentUsername = userValidator.getAuthenticatedUser();
 
-        User currentUser = userRepository.findByUsername(currentUsername)
-                .orElseThrow(() -> new RuntimeException("Logged in user not found"));
+        User currentUser = userRepository.findByUsername(currentUsername.getUsername())
+                .orElseThrow(() -> new NotFoundException("Logged in user not found"));
 
         UserRegistrationRequest userRegistrationRequest = userValidator.validateUser(id, userRegistrationRequestRepository);
         User user = new User();
@@ -54,15 +55,15 @@ public class UserApprovalService {
         userRegistrationRequest.setManagerId(currentUser.getUserId());
         userRegistrationRequest.setDecidedAt(LocalDateTime.now());
 
-        userRepository.save(user);
+        User created = userRepository.save(user);
         userRegistrationRequestRepository.save(userRegistrationRequest);
 
-        return "User registration request approved successfully.";
+        return UserResponseDTO.from(created);
     }
 
     //TODO: Testar.
     @Transactional
-    public String rejectUser(UUID id, UserRejectedRequestDTO userRejectedRequestDTO) {
+    public UserRejectedResponseDTO rejectUser(UUID id, UserRejectedRequestDTO userRejectedRequestDTO) {
         UserRejectedRequest userRejectedRequest = new UserRejectedRequest();
 
         UserRegistrationRequest userRegistrationRequest = userValidator.validateUser(id, userRegistrationRequestRepository);
@@ -86,8 +87,8 @@ public class UserApprovalService {
         userRegistrationRequest.setRejectionReason(userRejectedRequestDTO.rejectionReason());
 
         userRegistrationRequestRepository.save(userRegistrationRequest);
-        userRejectedRequestRepository.save(userRejectedRequest);
+        UserRejectedRequest rejected = userRejectedRequestRepository.save(userRejectedRequest);
 
-        return "User registration request rejected successfully.";
+        return UserRejectedResponseDTO.from(rejected);
     }
 }
