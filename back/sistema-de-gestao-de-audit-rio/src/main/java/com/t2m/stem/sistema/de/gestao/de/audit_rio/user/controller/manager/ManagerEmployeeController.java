@@ -1,6 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.manager;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.AssignEmployeeToCompanyDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager.ManagerEmployeeService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,8 +19,8 @@ public class ManagerEmployeeController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @PostMapping({"/user/approve/approve/{id}"})//TODO: Melhor a url.
-    public ResponseEntity<String> assignEmployeeToCompany(@PathVariable UUID id,
-                                                          @RequestBody AssignEmployeeToCompanyDTO assignEmployeeToCompanyDTO) {
+    public ResponseEntity<UserResponseDTO> assignEmployeeToCompany(@PathVariable UUID id,
+                                                                   @RequestBody AssignEmployeeToCompanyDTO assignEmployeeToCompanyDTO) {
         var user = managerEmployeeService.assignEmployeeToCompany(id, assignEmployeeToCompanyDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }

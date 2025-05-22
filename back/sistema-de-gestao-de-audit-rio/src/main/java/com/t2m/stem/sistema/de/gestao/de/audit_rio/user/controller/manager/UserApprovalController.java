@@ -1,5 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.manager;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRejectedResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager.UserApprovalService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRejectedRequestDTO;
 import jakarta.validation.Valid;
@@ -19,15 +21,15 @@ public class UserApprovalController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @PostMapping({"/user/approve/{id}"})
-    public ResponseEntity<String> approveUser(@Valid @PathVariable UUID id) {
+    public ResponseEntity<UserResponseDTO> approveUser(@Valid @PathVariable UUID id) {
         var user = userApprovalService.approveUser(id);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @PostMapping({"/user/reject/{id}"})
-    public ResponseEntity<String> rejectUser(@Valid @PathVariable UUID id,
-                                             @RequestBody UserRejectedRequestDTO userRejectedRequestDTO) {
+    public ResponseEntity<UserRejectedResponseDTO> rejectUser(@Valid @PathVariable UUID id,
+                                                              @RequestBody UserRejectedRequestDTO userRejectedRequestDTO) {
         var user = userApprovalService.rejectUser(id, userRejectedRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }

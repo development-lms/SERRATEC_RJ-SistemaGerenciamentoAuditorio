@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.controller.admin;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
@@ -24,7 +25,7 @@ public class AdminVenueController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/venue"})
-    public ResponseEntity<String> registerVenue(@Valid @RequestBody VenueRequestDTO venueDTO) {
+    public ResponseEntity<VenueResponseDTO> registerVenue(@Valid @RequestBody VenueRequestDTO venueDTO) {
         var venue = venueService.createVenue(venueDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(venue);
     }
@@ -48,7 +49,7 @@ public class AdminVenueController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping({"/venue/{venueId}"})
-    public ResponseEntity<String> updateVenue(@Valid @PathVariable UUID venueId,
+    public ResponseEntity<VenueResponseDTO> updateVenue(@Valid @PathVariable UUID venueId,
                                               @RequestBody VenueRequestDTO venueDTO) {
         var venue = venueService.updateVenue(venueId, venueDTO);
         return ResponseEntity.ok(venue);
