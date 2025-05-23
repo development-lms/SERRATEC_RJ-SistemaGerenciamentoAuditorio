@@ -2,6 +2,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
@@ -27,6 +29,18 @@ public class UserValidator {
 
     public void validateCpf(User user, UserRepository userRepo) {
         if (userRepo.existsByCpfAndCompany(user.getCpf(), user.getCompany())) {
+            throw new IllegalArgumentException("CPF already registered with this company");
+        }
+    }
+
+    public void validateCpfByCompanyId(UserRequestDTO userRequestDTO, UserRepository userRepo) {
+        if (userRepo.existsByCpfAndCompanyCompanyId(userRequestDTO.cpf(), userRequestDTO.companyId())) {
+            throw new IllegalArgumentException("CPF already registered with this company");
+        }
+    }
+
+    public void validateRequestCpfByCompanyId(UserRegistrationRequestDTO userRegistrationRequestDTO, UserRepository userRepo) {
+        if (userRepo.existsByCpfAndCompanyCompanyId(userRegistrationRequestDTO.cpf(), userRegistrationRequestDTO.companyId())) {
             throw new IllegalArgumentException("CPF already registered with this company");
         }
     }

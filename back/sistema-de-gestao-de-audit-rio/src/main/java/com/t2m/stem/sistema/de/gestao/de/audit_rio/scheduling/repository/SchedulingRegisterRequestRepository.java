@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;

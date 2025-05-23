@@ -4,7 +4,10 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
@@ -23,26 +26,54 @@ public class AdminUserService {
     private UserValidator userValidator;
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
+    //TODO: Testar.
     @Transactional
-    public String adminCreateUser(UserDTO userDTO){
-        User user = new User();
+    public UserResponseDTO adminCreateUser(UserRequestDTO requestDTO){
+        String encryptedPassword = passwordEncoder.encode(requestDTO.password());
 
-        Company company = companyRepository.findById(userDTO.companyId())
+        Company company = companyRepository.findById(requestDTO.companyId())
                 .orElseThrow(() -> new NotFoundException("Company not found."));
 
-        userValidator.validateCpf(user, userRepository);
+        userValidator.validateCpfByCompanyId(requestDTO, userRepository);
 
-        String encryptedPassword = passwordEncoder.encode(userDTO.password());
+        User user = createUser(requestDTO, encryptedPassword, company);
+        createUserRegistrationRequest(requestDTO, encryptedPassword, company);
 
-        user.setUsername(userDTO.username());
-        user.setEmail(userDTO.email());
+        User created = userRepository.save(user);
+
+        return UserResponseDTO.from(created);
+    }
+
+    private User createUser(UserRequestDTO userRequestDTO, String encryptedPassword, Company company) {
+        User user = new User();
+
+        user.setUsername(userRequestDTO.username());
+        user.setEmail(userRequestDTO.email());
         user.setPassword(encryptedPassword);
-        user.setCpf(userDTO.cpf());
+        user.setCpf(userRequestDTO.cpf());
         user.setCompany(company);
+        user.setPhotoUrl(userRequestDTO.photoUrl());
+        user.setPhoneNumber(userRequestDTO.phoneNumber());
+        user.setRgNumber(userRequestDTO.rgNumber());
         user.setRole(UserRole.MANAGER);
 
-        userRepository.save(user);
+        return user;
+    }
 
-        return "User created successfully";
+    private void createUserRegistrationRequest(UserRequestDTO userRequestDTO,
+                                               String encryptedPassword, Company company) {
+        UserRegistrationRequest userRegistrationRequest = new UserRegistrationRequest();
+
+        userRegistrationRequest.setUsername(userRequestDTO.username());
+        userRegistrationRequest.setEmail(userRequestDTO.email());
+        userRegistrationRequest.setPassword(encryptedPassword);
+        userRegistrationRequest.setCpf(userRequestDTO.cpf());
+        userRegistrationRequest.setCompany(company);
+        userRegistrationRequest.setStatus(RequestStatus.APPROVED);
+        userRegistrationRequest.setPhotoUrl(userRequestDTO.photoUrl());
+        userRegistrationRequest.setPhoneNumber(userRequestDTO.phoneNumber());
+        userRegistrationRequest.setRgNumber(userRequestDTO.rgNumber());
+
+        userRegistrationRequestRepository.save(userRegistrationRequest);
     }
 }

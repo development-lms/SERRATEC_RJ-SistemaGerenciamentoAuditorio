@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;

@@ -8,7 +8,7 @@ import org.hibernate.validator.constraints.br.CPF;
 
 import java.util.UUID;
 
-public record UserDTO(
+public record UserRequestDTO(
         @NotNull(message = "Username cannot be null.")
         String username,
 
@@ -26,7 +26,7 @@ public record UserDTO(
         @NotNull(message = "Company ID cannot be null.")
         UUID companyId,
 
-        @NotNull(message = "Role cannot be null.")
+//        @NotNull(message = "Role cannot be null.")
         UserRole role,
 
         @URL(message = "Photo URL should be valid.")

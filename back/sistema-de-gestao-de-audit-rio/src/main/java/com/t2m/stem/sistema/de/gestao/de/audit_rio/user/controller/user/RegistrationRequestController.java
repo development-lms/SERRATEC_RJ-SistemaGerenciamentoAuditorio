@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.user;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user.UserService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrationRequestRepository;
@@ -20,7 +21,7 @@ public class    RegistrationRequestController {
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
     @PostMapping
-    public ResponseEntity<String> userRegistrationRequest(@Valid @RequestBody UserRegistrationRequestDTO userRegistrationRequestDTO) {
+    public ResponseEntity<UserRegistrationResponseDTO> userRegistrationRequest(@Valid @RequestBody UserRegistrationRequestDTO userRegistrationRequestDTO) {
         var user = userService.userRegistrationRequest(userRegistrationRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }

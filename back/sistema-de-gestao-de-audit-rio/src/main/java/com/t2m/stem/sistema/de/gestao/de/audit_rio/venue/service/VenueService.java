@@ -58,7 +58,7 @@ public class VenueService {
     }
 
     @Transactional
-    public String createVenue(VenueRequestDTO venueDTO) {
+    public VenueResponseDTO createVenue(VenueRequestDTO venueDTO) {
         Accessibility accessibility = accessibilityRepository.findById(venueDTO.accessibilityId())
                 .orElseThrow(() -> new NotFoundException("Company not found."));
 
@@ -81,8 +81,6 @@ public class VenueService {
         venue.setOpeningTime(venueDTO.openingTime());
         venue.setClosingTime(venueDTO.closingTime());
 
-        venueRepository.save(venue);
-
         Venue savedVenue = venueRepository.save(venue);
 
         if (venueDTO.divisible()) {
@@ -98,11 +96,11 @@ public class VenueService {
 
             venueRepository.save(savedVenue);
         }
-        return "Venue created successfully";
+        return VenueResponseDTO.from(savedVenue);
     }
 
     @Transactional
-    public String updateVenue(UUID venueId, VenueRequestDTO venueDTO){
+    public VenueResponseDTO updateVenue(UUID venueId, VenueRequestDTO venueDTO){
         Venue venue = venueRepository.findById(venueId).orElseThrow(() ->
                 new NotFoundException("Venue not found"));
 
@@ -122,8 +120,8 @@ public class VenueService {
             venue.setParking(venueDTO.parking());
         }
 
-        venueRepository.save(venue);
-        return "Venue updated successfully";
+        Venue updated = venueRepository.save(venue);
+        return VenueResponseDTO.from(updated);
     }
 
     @Transactional
