@@ -30,7 +30,7 @@ public class CompanyHoursQuotaService {
                 .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));
     }
 
-    public CompanyQuotaResponseDTO getCompanyQuotaByCompany(UUID companyId){
+    public CompanyQuotaResponseDTO getCompanyQuotaByCompanyId(UUID companyId){
         return companyHoursQuotaRepository.findByCompanyId(companyId)
                 .map(CompanyQuotaResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));

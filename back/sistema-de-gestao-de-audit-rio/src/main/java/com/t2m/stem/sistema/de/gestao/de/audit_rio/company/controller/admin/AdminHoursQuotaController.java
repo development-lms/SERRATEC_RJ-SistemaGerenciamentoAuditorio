@@ -10,8 +10,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping({"/admin/company-hours-quota"})
@@ -29,5 +32,19 @@ public class AdminHoursQuotaController {
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/{companyQuotaId}"})
+    public ResponseEntity<CompanyQuotaResponseDTO> getCompanyQuotaById(
+            @PathVariable UUID companyQuotaId) {
+        var additionalHoursRequest = companyHoursQuotaService.getCompanyQuotaById(companyQuotaId);
+        return ResponseEntity.ok(additionalHoursRequest);
+    }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/company/{companyId}"})
+    public ResponseEntity<CompanyQuotaResponseDTO> getCompanyQuotaByCompanyId(
+            @PathVariable UUID companyId) {
+        var additionalHoursRequest = companyHoursQuotaService.getCompanyQuotaByCompanyId(companyId);
+        return ResponseEntity.ok(additionalHoursRequest);
+    }
 }
