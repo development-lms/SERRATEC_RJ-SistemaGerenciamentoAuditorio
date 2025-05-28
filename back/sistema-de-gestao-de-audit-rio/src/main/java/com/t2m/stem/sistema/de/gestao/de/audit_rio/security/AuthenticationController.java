@@ -41,7 +41,7 @@ public class AuthenticationController {
             String jwt = jwtService.generateToken(authentication);
             return ResponseEntity.ok(jwt);
         } catch (AuthenticationException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }
     }
 }

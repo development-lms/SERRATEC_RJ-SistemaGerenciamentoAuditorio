@@ -37,7 +37,6 @@ public class ManagerEmployeeService {
         User user = new User();
 
         User currentUser = userValidator.getAuthenticatedUser();
-
         userValidator.validateCpf(user, userRepository);
 
         user.setUsername(userRegistrationRequest.getUsername());
@@ -51,7 +50,7 @@ public class ManagerEmployeeService {
         user.setPhoneNumber(userRegistrationRequest.getPhoneNumber());
         user.setRgNumber(userRegistrationRequest.getRgNumber());
 
-        userRegistrationRequest.setManagerId(currentUser.getUserId());  //TODO: Testar
+        userRegistrationRequest.setManagerId(currentUser.getUserId());
         userRegistrationRequest.setDecidedAt(LocalDateTime.now());
 
         User created = userRepository.save(user);
@@ -72,7 +71,8 @@ public class ManagerEmployeeService {
             throw new IllegalArgumentException("User does not belong to this company");
         }
 
-        user.setCompany(null);
-        userRepository.save(user);
+//        user.setCompany(null);
+//        userRepository.save(user);
+        userRepository.deleteById(userId); //TODO: Testar dessa forma.
     }
 }

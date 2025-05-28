@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
 import lombok.AllArgsConstructor;
@@ -27,7 +26,7 @@ public class AdminHoursQuotaController {
     public ResponseEntity<Page<CompanyQuotaResponseDTO>> getAllCompaniesQuota(
             @PageableDefault(
                     size = 20,
-                    sort = "name") Pageable pageable){
+                    sort = "additionalHoursApproved") Pageable pageable){
         var additionalHoursRequest = companyHoursQuotaService.getAllCompaniesQuota(pageable);
         return ResponseEntity.ok(additionalHoursRequest);
     }

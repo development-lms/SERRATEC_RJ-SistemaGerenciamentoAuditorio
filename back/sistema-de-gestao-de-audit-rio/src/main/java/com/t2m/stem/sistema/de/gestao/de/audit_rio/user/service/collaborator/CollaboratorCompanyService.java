@@ -27,7 +27,8 @@ public class CollaboratorCompanyService {
             throw new IllegalArgumentException("User does not belong to this company");
         }
 
-        user.setCompany(null);
-        userRepository.save(user);
+//        user.setCompany(null);
+//        userRepository.save(user);
+        userRepository.deleteById(userId); //TODO: Testar dessa forma.
     }
 }

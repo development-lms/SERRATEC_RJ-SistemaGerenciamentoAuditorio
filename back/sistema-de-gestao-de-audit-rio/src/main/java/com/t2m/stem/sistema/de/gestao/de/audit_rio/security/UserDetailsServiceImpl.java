@@ -19,7 +19,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return userRepository.findByEmail(email)
                 .map(user -> new UserAuthenticated(user))
                 .orElseThrow(
-                        () -> new UsernameNotFoundException("User Not Found with username: " + email));
+                        () -> new UsernameNotFoundException("User Not Found with email: " + email));
     }
 }
 

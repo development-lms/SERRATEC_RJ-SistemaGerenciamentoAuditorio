@@ -5,9 +5,9 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuo
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.Equipment;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -47,12 +47,12 @@ public class CompanyService {
     }
 
     @Transactional
-    public CompanyResponseDTO createCompany(CompanyRequestDTO companyDTO, CompanyQuotaRequestDTO companyHoursQuotaDTO) {
+    public CompanyResponseDTO createCompany(CompanyWithQuotaRequestDTO requestDTO) {
         Company company = new Company();
 
-        company.setName(companyDTO.name());
-        company.setEmail(companyDTO.email());
-        company.setCnpj(companyDTO.cnpj());
+        company.setName(requestDTO.name());
+        company.setEmail(requestDTO.email());
+        company.setCnpj(requestDTO.cnpj());
 //        company.setTotalHours(companyDTO.totalHours());
 //        company.setVenueTypeHours(companyDTO.venueTypeHours());
 
@@ -60,9 +60,9 @@ public class CompanyService {
 
         CompanyHoursQuota quota = new CompanyHoursQuota();
         quota.setCompany(company);
-        quota.setMonthlyLimitHours(companyHoursQuotaDTO.monthlyLimitHours());
-        quota.setConsumedHours(companyHoursQuotaDTO.consumedHours());
-        quota.setAdditionalHoursApproved(companyHoursQuotaDTO.additionalHoursApproved());
+        quota.setMonthlyLimitHours(requestDTO.monthlyLimitHours());
+        quota.setConsumedHours(requestDTO.consumedHours());
+        quota.setAdditionalHoursApproved(requestDTO.additionalHoursApproved());
         companyHoursQuotaRepository.save(quota);
 
         return CompanyResponseDTO.from(company);

@@ -19,6 +19,7 @@ public class CollaboratorHoursRequestService {
     private AdditionalHoursRequestRepository additionalHoursRequestRepository;
     private UserValidator userValidator;
 
+    //TODO:Retornar DTO
     @Transactional
     public AdditionalHoursRequest collaboratorRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {
         companyMembershipValidator.validateCollaboratorCompany(userValidator.getAuthenticatedUser().getUserId(),

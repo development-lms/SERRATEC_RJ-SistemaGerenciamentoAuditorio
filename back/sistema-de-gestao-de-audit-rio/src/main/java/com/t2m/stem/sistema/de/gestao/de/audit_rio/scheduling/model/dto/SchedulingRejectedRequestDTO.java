@@ -28,7 +28,6 @@ public record SchedulingRejectedRequestDTO(
         @NotNull(message = "Create at cannot be null.")
         LocalDateTime createdAt,
 
-
         Company company,
         Venue venue,
         SubVenue subVenue,

@@ -7,7 +7,7 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 @Data
-@Entity(name="sub_venue")
+@Entity(name="sub_venues")
 public class SubVenue {
     @Id
     @GeneratedValue(generator = "UUID")

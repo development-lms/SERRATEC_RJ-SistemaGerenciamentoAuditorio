@@ -12,10 +12,8 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRe
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.VenueRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -122,7 +119,6 @@ public class SchedulingService {
         Scheduling scheduling = findBySchedulingId(schedulingId);
 
         schedulingValidator.validateForDelete(scheduling.getStartAt());
-
         schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
 
         schedulingRepository.delete(scheduling);

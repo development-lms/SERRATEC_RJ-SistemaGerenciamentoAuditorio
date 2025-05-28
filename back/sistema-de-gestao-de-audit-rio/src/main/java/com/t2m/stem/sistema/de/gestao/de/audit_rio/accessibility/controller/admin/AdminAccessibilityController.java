@@ -33,7 +33,7 @@ public class AdminAccessibilityController {
     public ResponseEntity<Page<AccessibilityResponseDTO>> getAllAccessibility(
             @PageableDefault(
                     size = 20,
-                    sort = "serialNumber") Pageable pageable){
+                    sort = "accessRamp") Pageable pageable){
         var accessibility = accessibilityService.getAllAccessibility(pageable);
         return ResponseEntity.ok(accessibility);
     }

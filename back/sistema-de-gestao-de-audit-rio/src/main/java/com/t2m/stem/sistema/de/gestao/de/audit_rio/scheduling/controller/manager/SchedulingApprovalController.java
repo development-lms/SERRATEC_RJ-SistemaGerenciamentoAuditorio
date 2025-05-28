@@ -3,7 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.controller.manage
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRejectedResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingApprovalService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager.SchedulingApprovalService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

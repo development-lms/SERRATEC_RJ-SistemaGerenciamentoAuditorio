@@ -19,9 +19,9 @@ public class CollaboratorCompanyController {
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @DeleteMapping({"/users/{userId}/companies/{companyId}"})
-    public ResponseEntity<String> exitCompany(@PathVariable UUID userId,
+    public ResponseEntity<Void> exitCompany(@PathVariable UUID userId,
                                               @PathVariable UUID companyId) {
         collaboratorCompanyService.exitCompany(userId, companyId);
-        return ResponseEntity.ok("User exited company successfully");
+        return ResponseEntity.noContent().build();
     }
 }

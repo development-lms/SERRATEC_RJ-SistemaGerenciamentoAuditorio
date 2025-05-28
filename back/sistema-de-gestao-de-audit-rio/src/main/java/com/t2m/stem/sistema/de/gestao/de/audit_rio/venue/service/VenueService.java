@@ -16,7 +16,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -37,15 +36,11 @@ public class VenueService {
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
 
+    //TODO: Esse aqui está sendo utilizado em outras classes.
     public Venue findById(UUID venueId) {
         return venueRepository.findById(venueId)
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
-
-//    public SubVenue findSubVenueById(UUID subVenueId) {
-//        return subVenueRepository.findById(subVenueId)
-//                .orElseThrow(() -> new NotFoundException("Sub venue not found"));
-//    }
 
     //TODO: Colocar na SubVenueService.
     //Centralizar a busca e validação de sub-auditórios.
@@ -126,11 +121,9 @@ public class VenueService {
 
     @Transactional
     public void deleteVenue(UUID venueId){
-        Optional<Venue> venue = venueRepository.findById(venueId);
+        venueRepository.findById(venueId)
+                .orElseThrow(() -> new NotFoundException("Venue not found"));
 
-        if (venue.isEmpty()){
-            throw new NotFoundException("Venue not found");
-        }
         venueRepository.deleteById(venueId);
     }
 }

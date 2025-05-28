@@ -13,7 +13,7 @@ public record UserRejectedRequestDTO(
         @NotNull(message = "Username cannot be null.")
         String username,
 
-        @NotNull(message = "email cannot be null.")
+        @NotNull(message = "Email cannot be null.")
         @Email(message = "Email should be valid.")
         String email,
 

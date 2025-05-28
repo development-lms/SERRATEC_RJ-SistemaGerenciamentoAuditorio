@@ -1,7 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.validator;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
@@ -14,7 +12,6 @@ import java.util.UUID;
 @Service
 @AllArgsConstructor
 public class CompanyMembershipValidator {
-    private CompanyRepository companyRepository;
     private UserRepository userRepository;
 
     public void validateManagerCompany(UUID managerId, UUID companyId){
@@ -48,10 +45,5 @@ public class CompanyMembershipValidator {
         if (!collaborator.getCompany().getCompanyId().equals(companyId)) {
             throw new IllegalArgumentException("User does not belong to the company");
         }
-    }
-
-    private Company findCompany(UUID companyId){
-        return companyRepository.findById(companyId).orElseThrow(() ->
-                new NotFoundException("Company not found"));
     }
 }
