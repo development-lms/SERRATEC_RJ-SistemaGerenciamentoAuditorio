@@ -58,7 +58,7 @@ export default function AdminDashboard() {
 
         {/* Sidebar */}
         <aside className="bg-verde-t2m w-64 p-6 flex flex-col items-center relative">
-          <button className="absolute top-4 right-4 text-black hover:scale-110 transition">
+          <button className="absolute top-4 right-4 text- hover:scale-110 transition">
             <Menu size={28} />
           </button>
 
@@ -94,8 +94,8 @@ export default function AdminDashboard() {
             <Card icon={<FolderPlus className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Cadastrar empresas" />
             <Card icon={<UserPlus className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Cadastrar gestor" />
             <Card icon={<MapPlus className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Cadastrar espaços" />
-            <Card icon={<FileText className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Relatórios" />
             <Card icon={<LayoutPanelLeft className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Espaços cadastrados" />
+            <Card icon={<FileText className="w-10 h-10 text-black group-hover:text-verde-t2m transition-colors" />} label="Relatórios" />
           </div>
         </main>
       </div>
