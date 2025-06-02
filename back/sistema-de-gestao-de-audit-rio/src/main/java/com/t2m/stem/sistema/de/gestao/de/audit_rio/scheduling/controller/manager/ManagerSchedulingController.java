@@ -4,7 +4,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.Scheduli
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.ManagerSchedulingService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager.ManagerSchedulingService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;

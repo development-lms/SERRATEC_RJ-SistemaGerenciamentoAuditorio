@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory.ManagerSchedulingFactory;

@@ -76,20 +76,4 @@ public class ManagerSchedulingFactory {
 
         return scheduling;
     }
-
-//    private void subVenueAndAuditoriumValidation(SchedulingRegisterRequestDTO requestDTO,
-//                                                       Venue venue,
-//                                                       SchedulingRegisterRequest schedulingRegisterRequest) {
-//        if (requestDTO.subVenueId() != null) {
-//            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
-//            schedulingRegisterRequest.setSubVenue(subVenue);
-//        }
-//
-//        if (venue.getVenueType() == VenueType.AUDITORIUM) {
-//            if (requestDTO.BookingPeriod() == null) {
-//                throw new IllegalArgumentException("Choose a shift for your auditorium scheduling (morning, afternoon or full time)");
-//            }
-//            schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
-//        }
-//    }
 }

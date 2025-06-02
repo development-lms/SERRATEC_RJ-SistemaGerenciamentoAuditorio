@@ -1,9 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.HoursApprovalHistory;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.HoursApprovalResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.HoursApprovalHistoryRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;

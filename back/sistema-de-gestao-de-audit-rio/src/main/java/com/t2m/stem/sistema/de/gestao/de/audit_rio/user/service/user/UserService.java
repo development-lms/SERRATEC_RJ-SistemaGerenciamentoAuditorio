@@ -52,10 +52,7 @@ public class UserService {
     //TODO: Verificar a saída de dados.
     public List<UserRegistrationResponseDTO> getUserByStatus(RequestStatus status){
         List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status)
-                .orElseThrow(() -> new NotFoundException("Scheduling not found"));
-        if (userRegistrationRequests.isEmpty()) {
-            throw new NotFoundException("No user registration requests found with the specified status.");
-        }
+                .orElseThrow(() -> new NotFoundException("No user registration requests found with the specified status."));
 
         return userRegistrationRequests.stream()
                 .map(UserRegistrationResponseDTO::from)

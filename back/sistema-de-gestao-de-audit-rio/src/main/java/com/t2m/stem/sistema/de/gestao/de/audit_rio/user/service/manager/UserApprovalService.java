@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRejectedResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
@@ -34,9 +33,6 @@ public class UserApprovalService {
     public UserResponseDTO approveUser(UUID id) {
         User currentUsername = userValidator.getAuthenticatedUser();
 
-        User currentUser = userRepository.findByUsername(currentUsername.getUsername())
-                .orElseThrow(() -> new NotFoundException("Logged in user not found"));
-
         UserRegistrationRequest userRegistrationRequest = userValidator.validateUser(id, userRegistrationRequestRepository);
         User user = new User();
         userValidator.validateCpf(user, userRepository);
@@ -52,7 +48,7 @@ public class UserApprovalService {
         user.setRgNumber(userRegistrationRequest.getRgNumber());
 
         userRegistrationRequest.setStatus(RequestStatus.APPROVED);
-        userRegistrationRequest.setManagerId(currentUser.getUserId());
+        userRegistrationRequest.setManagerId(currentUsername.getUserId());
         userRegistrationRequest.setDecidedAt(LocalDateTime.now());
 
         User created = userRepository.save(user);

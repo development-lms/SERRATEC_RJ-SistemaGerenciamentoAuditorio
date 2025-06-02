@@ -2,9 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,7 +28,7 @@ public class CompanyHoursQuotaService {
                 .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));
     }
 
-    public CompanyQuotaResponseDTO getCompanyQuotaByCompany(UUID companyId){
+    public CompanyQuotaResponseDTO getCompanyQuotaByCompanyId(UUID companyId){
         return companyHoursQuotaRepository.findByCompanyId(companyId)
                 .map(CompanyQuotaResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));

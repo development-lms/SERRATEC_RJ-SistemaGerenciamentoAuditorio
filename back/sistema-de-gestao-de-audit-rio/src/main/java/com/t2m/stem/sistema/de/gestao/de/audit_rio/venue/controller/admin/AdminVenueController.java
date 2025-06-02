@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.controller.admin;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
@@ -14,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -57,8 +55,8 @@ public class AdminVenueController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping({"/venue/{venueId}"})
-    public String deleteVenue(@PathVariable UUID venueId) {
+    public ResponseEntity<Void> deleteVenue(@PathVariable UUID venueId) {
         venueService.deleteVenue(venueId);
-        return "Venue deleted successfully";
+        return ResponseEntity.noContent().build();
     }
 }

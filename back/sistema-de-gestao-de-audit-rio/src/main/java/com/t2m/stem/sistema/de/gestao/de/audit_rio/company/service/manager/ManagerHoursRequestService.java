@@ -14,8 +14,6 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
-
 @Service
 @AllArgsConstructor
 public class ManagerHoursRequestService {
@@ -25,6 +23,7 @@ public class ManagerHoursRequestService {
     private UserValidator userValidator;
     private AdditionalHoursRequestService additionalHoursRequestService;
 
+    //TODO:Retornar DTO
     @Transactional
     public AdditionalHoursRequest managerDirectRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {
         companyMembershipValidator.validateManagerCompany(userValidator.getAuthenticatedUser().getUserId(),

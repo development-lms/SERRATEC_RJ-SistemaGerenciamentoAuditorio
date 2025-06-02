@@ -47,9 +47,6 @@ public class SchedulingRejectedRequest {
     @JoinColumn(name = "sub_auditorium_id")
     private SubVenue subVenue;
 
-//    @OneToMany(mappedBy = "scheduling_rejected_request", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private Set<Equipment> equipments;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
     private SchedulingRequestStatus status;

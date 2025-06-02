@@ -23,12 +23,12 @@ public class Equipment {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Column(name = "available", nullable = false)
+    private Boolean available;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "conservation_status", nullable = false)
     private ConservationStatus conservationStatus;
-
-    @Column(name = "available", nullable = false)
-    private Boolean available;
 
     @ManyToOne
     @JoinColumn(name = "id_scheduling")

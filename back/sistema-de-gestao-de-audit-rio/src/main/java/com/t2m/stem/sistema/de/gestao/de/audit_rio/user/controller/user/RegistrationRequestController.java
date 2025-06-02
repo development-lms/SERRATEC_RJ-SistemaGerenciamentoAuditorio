@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 public class    RegistrationRequestController {
     private UserService userService;
-    private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
     @PostMapping
     public ResponseEntity<UserRegistrationResponseDTO> userRegistrationRequest(@Valid @RequestBody UserRegistrationRequestDTO userRegistrationRequestDTO) {

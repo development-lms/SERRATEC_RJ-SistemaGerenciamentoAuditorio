@@ -27,9 +27,9 @@ public class ManagerEmployeeController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @DeleteMapping({"/users/{userId}/companies/{companyId}"})
-    public ResponseEntity<String> removeEmployee(@PathVariable UUID userId,
+    public ResponseEntity<Void> removeEmployee(@PathVariable UUID userId,
                                                  @PathVariable UUID companyId) {
         managerEmployeeService.removeEmployee(userId, companyId);
-        return ResponseEntity.ok("User exited company successfully");
+        return ResponseEntity.noContent().build();
     }
 }

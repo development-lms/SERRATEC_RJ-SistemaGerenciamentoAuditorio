@@ -23,23 +23,9 @@ public class JwtService {
         Instant now = Instant.now();
         long expiry = 36000L;
 
-//        String scope = authentication
-//                .getAuthorities().stream()
-//                .map(GrantedAuthority::getAuthority)
-//                .collect(Collectors
-//                        .joining(" "));
-
         List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
-
-//        JwtClaimsSet claims = JwtClaimsSet.builder()
-//                .issuer("spring-security-jwt")
-//                .issuedAt(now)
-//                .expiresAt(now.plusSeconds(expiry))
-//                .subject(authentication.getName())
-//                .claim("scope", scope)
-//                .build();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("spring-security-jwt")

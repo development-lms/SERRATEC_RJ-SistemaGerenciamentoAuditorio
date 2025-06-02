@@ -17,7 +17,6 @@ import java.util.UUID;
 
 @Repository
 public interface SchedulingRegisterRequestRepository extends JpaRepository<SchedulingRegisterRequest, UUID> {
-//    Optional<List<SchedulingRegisterRequest>> findByStatus(SchedulingRequestStatus status);
     List<SchedulingRegisterRequest> findByStatus(SchedulingRequestStatus status);
 
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
@@ -38,14 +37,13 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
         (s.startAt < :endAt AND s.endAt > :startAt) OR
         (s.startAt = :startAt AND s.endAt = :endAt)
     )
-""")
+    """)
     List<SchedulingRegisterRequest> findConflictingSubVenueSchedules(
             @Param("subVenue") SubVenue subVenue,
             @Param("startAt") LocalDateTime startAt,
             @Param("endAt") LocalDateTime endAt);
 
-
- @Query("""
+    @Query("""
         SELECT CASE WHEN COUNT(s) > 0 THEN TRUE ELSE FALSE END
         FROM SchedulingRegisterRequest s
         WHERE s.subVenue = :subVenue
@@ -62,25 +60,21 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
                 @Param("statuses") List<SchedulingRequestStatus> statuses);
 
     @Query("""
-    SELECT CASE WHEN COUNT(s) > 0 THEN TRUE ELSE FALSE END
-    FROM SchedulingRegisterRequest s
-    WHERE s.venue = :venue
-    AND s.subVenue IS NULL
-    AND s.status IN :statuses
-    AND (
-        (s.startAt < :endAt AND s.endAt > :startAt) OR
-        (s.startAt = :startAt AND s.endAt = :endAt)
-    )
-""")
+        SELECT CASE WHEN COUNT(s) > 0 THEN TRUE ELSE FALSE END
+        FROM SchedulingRegisterRequest s
+        WHERE s.venue = :venue
+        AND s.subVenue IS NULL
+        AND s.status IN :statuses
+        AND (
+            (s.startAt < :endAt AND s.endAt > :startAt) OR
+            (s.startAt = :startAt AND s.endAt = :endAt)
+        )
+    """)
     boolean existsByVenueAndOverlappingPeriod(
             @Param("venue") Venue venue,
             @Param("startAt") LocalDateTime startAt,
             @Param("endAt") LocalDateTime endAt,
             @Param("statuses") List<SchedulingRequestStatus> statuses);
-
-
-    @Query("SELECT s FROM SchedulingRegisterRequest s WHERE s.company.companyId = :companyId AND s.startAt BETWEEN :start AND :end")
-    List<SchedulingRegisterRequest> findByCompanyIdAndDateRange(UUID companyId, LocalDateTime start, LocalDateTime end);
 
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
             "WHERE s.company.companyId = :companyId " +

@@ -3,6 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -25,9 +26,8 @@ public class AdminCompanyController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/company"})
-    public ResponseEntity<CompanyResponseDTO> createCompany(@Valid @RequestBody CompanyRequestDTO companyDTO,
-                                                @Valid @RequestBody CompanyQuotaRequestDTO companyHoursQuotaDTO) {
-        var company = companyService.createCompany(companyDTO, companyHoursQuotaDTO);
+    public ResponseEntity<CompanyResponseDTO> createCompany(@Valid @RequestBody CompanyWithQuotaRequestDTO requestDTO) {
+        var company = companyService.createCompany(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(company);
     }
 
