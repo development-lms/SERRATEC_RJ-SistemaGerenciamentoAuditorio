@@ -1,26 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  CirclePlus,
-  Moon,
-  Volume2,
-  Languages,
-  Menu,
-  LayoutGrid,
-  User,
-  Settings,
-  Building,
-  ScreenShare,
-  Box,
-  LogOut,
-  Building2,
-  UserPlus,
-  FileText,
-  LayoutPanelLeft,
-  FolderPlus,
-  MapPlus,
-} from "lucide-react";
+import {CirclePlus,Moon,Volume2,Languages,Menu,LayoutGrid,User,Settings,Building,ScreenShare,Box,LogOut,Building2,UserPlus,FileText,LayoutPanelLeft,FolderPlus,MapPlus,} from "lucide-react";
 import AccessibilityButton from "@/components/ui/acessibilitybuttom";
 
 type NavItemProps = {
@@ -59,7 +40,7 @@ const Card: React.FC<CardProps> = ({ icon, label }) => {
   return (
     <div
       className="bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-lg p-6 flex flex-col items-center justify-center cursor-pointer group transition"
-      data-speak // Adicionamos um marcador para ser lido
+      data-speak // Adicionei um marcador para ser lido
     >
       <div className="text-5xl mb-4">{icon}</div>
       <div className="text-xl text-black dark:text-white group-hover:text-verde-t2m transition-colors">
