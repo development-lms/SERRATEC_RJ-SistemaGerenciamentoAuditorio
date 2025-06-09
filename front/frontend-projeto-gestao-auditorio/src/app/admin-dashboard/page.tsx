@@ -1,7 +1,26 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {CirclePlus,Moon,Volume2,Languages,Menu,LayoutGrid,User,Settings,Building,ScreenShare,Box,LogOut,Building2,UserPlus,FileText,LayoutPanelLeft,FolderPlus,MapPlus,} from "lucide-react";
+import {
+  CirclePlus,
+  Moon,
+  Volume2,
+  Languages,
+  Menu,
+  LayoutGrid,
+  User,
+  Settings,
+  Building,
+  ScreenShare,
+  Box,
+  LogOut,
+  Building2,
+  UserPlus,
+  FileText,
+  LayoutPanelLeft,
+  FolderPlus,
+  MapPlus,
+} from "lucide-react";
 import AccessibilityButton from "@/components/ui/acessibilitybuttom";
 
 type NavItemProps = {
@@ -10,23 +29,15 @@ type NavItemProps = {
   darkMode: boolean;
 };
 
-const NavItem: React.FC<NavItemProps> = ({ icon, label, darkMode }) => {
-  const iconClassName = `transition-colors ${
-    darkMode
-      ? "text-white"
-      : "text-black hover:text-verde-t2m"
-  }`;
-
-  const textClassName = `text-sm font-medium transition-colors ${
-    darkMode
-      ? "text-white"
-      : "text-black hover:text-verde-t2m"
-  }`;
-
+const NavItem: React.FC<NavItemProps> = ({ icon, label }) => {
   return (
-    <div className="flex flex-col items-center gap-4 cursor-pointer">
-      <div className={iconClassName}>{icon}</div>
-      <span className={textClassName}>{label}</span>
+    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+      <div className="text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors">
+        {icon}
+      </div>
+      <span className="text-sm font-medium text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors">
+        {label}
+      </span>
     </div>
   );
 };
@@ -40,10 +51,12 @@ const Card: React.FC<CardProps> = ({ icon, label }) => {
   return (
     <div
       className="bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-lg p-6 flex flex-col items-center justify-center cursor-pointer group transition"
-      data-speak // Adicionei um marcador para ser lido
+      data-speak
     >
-      <div className="text-5xl mb-4">{icon}</div>
-      <div className="text-xl text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+      <div className="text-5xl text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors mb-4">
+        {icon}
+      </div>
+      <div className="text-xl text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors">
         {label}
       </div>
     </div>
@@ -87,12 +100,12 @@ export default function AdminDashboard() {
   const toggleReading = () => {
     setReadingEnabled(!readingEnabled);
     if (readingEnabled) {
-      window.speechSynthesis.cancel(); // garante que qualquer leitura em andamento pare
+      window.speechSynthesis.cancel();
     }
   };
 
   const handleSpeak = (text: string) => {
-    window.speechSynthesis.cancel(); // Cancela qualquer leitura atual antes de falar novo texto
+    window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "pt-BR";
@@ -102,12 +115,13 @@ export default function AdminDashboard() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Adiciona/remover listeners ao ativar/desativar modo leitura
   useEffect(() => {
     if (readingEnabled) {
       const handleMouseOver = (event: MouseEvent) => {
         const target = event.target as HTMLElement;
-        if (target.closest("p, span, h1, h2, h3, h4, button, a, div[data-speak]")) {
+        if (
+          target.closest("p, span, h1, h2, h3, h4, button, a, div[data-speak]")
+        ) {
           const text = target.textContent?.trim();
           if (text) {
             handleSpeak(text);
@@ -203,11 +217,7 @@ export default function AdminDashboard() {
           <div className="flex items-center mb-8 transition-opacity duration-300">
             {!sidebarCollapsed && (
               <img
-                src={
-                  darkMode
-                    ? "/img/logot2m(dark).png"
-                    : "/img/logot2m(2).png"
-                }
+                src={darkMode ? "/img/logot2m(dark).png" : "/img/logot2m(2).png"}
                 alt="T2M logo"
                 className="h-28 mr-2"
               />
@@ -234,23 +244,81 @@ export default function AdminDashboard() {
         <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
           {/* Navbar */}
           <div className="flex justify-between items-center gap-5 mb-8">
-            <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" darkMode={darkMode} />
-            <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" darkMode={darkMode} />
-            <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" darkMode={darkMode} />
-            <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" darkMode={darkMode} />
-            <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" darkMode={darkMode} />
-            <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" darkMode={darkMode} />
-            <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" darkMode={darkMode} />
+            <NavItem
+              icon={<LayoutGrid size={24} strokeWidth={1.5} />}
+              label="Entrar"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<User size={24} strokeWidth={1.5} />}
+              label="Perfil"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<Settings size={24} strokeWidth={1.5} />}
+              label="Sistema"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<Building size={24} strokeWidth={1.5} />}
+              label="Auditórios"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<ScreenShare size={24} strokeWidth={1.5} />}
+              label="Salas de reunião"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<Box size={24} strokeWidth={1.5} />}
+              label="Coworking"
+              darkMode={darkMode}
+            />
+            <NavItem
+              icon={<LogOut size={24} strokeWidth={1.5} />}
+              label="Sair"
+              darkMode={darkMode}
+            />
           </div>
 
           {/* Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            <Card icon={<Building2 className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Empresas cadastradas" />
-            <Card icon={<FolderPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar empresas" />
-            <Card icon={<UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar gestor" />
-            <Card icon={<MapPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar espaços" />
-            <Card icon={<LayoutPanelLeft className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Espaços cadastrados" />
-            <Card icon={<FileText className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Relatórios" />
+            <Card
+              icon={
+                <Building2 className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Empresas cadastradas"
+            />
+            <Card
+              icon={
+                <FolderPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Cadastrar empresas"
+            />
+            <Card
+              icon={
+                <UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Cadastrar gestor"
+            />
+            <Card
+              icon={
+                <MapPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Cadastrar espaços"
+            />
+            <Card
+              icon={
+                <LayoutPanelLeft className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Espaços cadastrados"
+            />
+            <Card
+              icon={
+                <FileText className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m dark:group-hover:text-verde-t2m transition-colors" />
+              }
+              label="Relatórios"
+            />
           </div>
         </main>
       </div>
