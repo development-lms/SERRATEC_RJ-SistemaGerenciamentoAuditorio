@@ -1,4 +1,6 @@
 import './globals.css';
+import React from 'react';
+import AccessibilityWidget from '@/components/ui/acessibilityWidget';
 
 export const metadata = {
     title: 'Next.js',
@@ -12,7 +14,10 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body>{children}</body>
+            <body>
+                <AccessibilityWidget />
+                {children}
+            </body>
         </html>
     );
 }
