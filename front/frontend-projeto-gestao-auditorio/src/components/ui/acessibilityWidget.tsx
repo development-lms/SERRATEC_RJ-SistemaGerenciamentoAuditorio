@@ -14,7 +14,6 @@ const AccessibilityWidget: React.FC = () => {
     const offset = useRef({ x: 0, y: 0 });
 
     useEffect(() => {
-        // somente depois do mount
         const v = localStorage.getItem('accessibility_visible');
         if (v !== null) setVisible(JSON.parse(v));
         const fs = localStorage.getItem('accessibility_fontSize');
