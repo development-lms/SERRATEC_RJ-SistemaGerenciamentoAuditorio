@@ -35,6 +35,12 @@ public class Venue {
     @Column(name = "divisible", nullable = false)
     private boolean divisible = false;
 
+    @Column(name = "minimum_hours_to_cancel", nullable = false)
+    private Integer minimumHoursToCancel;
+
+    @Column(name = "cancellation_deadline_hours", nullable = false)
+    private int cancellationDeadlineHours = 48;
+
     @ManyToOne
     @JoinColumn(name = "accessibility_id")
     private Accessibility accessibility;

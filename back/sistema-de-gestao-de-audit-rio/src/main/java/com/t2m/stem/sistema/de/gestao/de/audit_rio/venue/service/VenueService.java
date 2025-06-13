@@ -75,6 +75,7 @@ public class VenueService {
         venue.setMaximumMonths(venueDTO.maximumMonths());
         venue.setOpeningTime(venueDTO.openingTime());
         venue.setClosingTime(venueDTO.closingTime());
+        venue.setMinimumHoursToCancel(venueDTO.minimumHoursToCancel());
 
         Venue savedVenue = venueRepository.save(venue);
 

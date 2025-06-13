@@ -40,6 +40,9 @@ public record VenueRequestDTO(
         LocalTime openingTime,
 
         @NotNull(message = "Closing time cannot be null.")
-        LocalTime closingTime
+        LocalTime closingTime,
+
+        @NotNull(message = "Minimum hours to cancel time cannot be null.")
+        Integer minimumHoursToCancel
 ) {
 }

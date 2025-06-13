@@ -13,13 +13,13 @@ public class SubVenue {
     @GeneratedValue(generator = "UUID")
     private UUID subVenueId;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name")
     private String name;
 
-    @Column(name = "capacity", nullable = false)
+    @Column(name = "capacity")
     private String capacity;
 
-    @Column(name = "maximum_months", nullable = false)
+    @Column(name = "maximum_months")
     private Integer maximumMonths;
 
     @Column(name = "opening_time")

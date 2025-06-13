@@ -64,4 +64,7 @@ public class SchedulingRegisterRequest {
     @Enumerated(EnumType.STRING)
     @Column(name = "booking_period", nullable = true)
     private BookingPeriod bookingPeriod;
+
+    @OneToOne(mappedBy = "registerRequest")
+    private Scheduling scheduling;
 }

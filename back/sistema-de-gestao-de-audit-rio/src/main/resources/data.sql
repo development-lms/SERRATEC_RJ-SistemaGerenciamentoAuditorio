@@ -19,14 +19,18 @@ VALUES
         'company2'
     );
 
-INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id)
+INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id,
+                                 max_monthly_hours_auditorium, max_monthly_hours_coworking, max_monthly_hours_meeting_room)
 VALUES
     (
              'e3b45cf0-9a31-49d6-8b6a-98cf8c6b6a77',
              20,
              5,
              2,
-             'db72b375-bd1b-4257-91ca-040fdd807f55'
+             'db72b375-bd1b-4257-91ca-040fdd807f55',
+             12,
+             12,
+             12
     );
 
 
@@ -43,25 +47,6 @@ VALUES
      true,
      true,
      true
-    );
-
-INSERT INTO venues (venue_id, capacity, image, name, parking, divisible, size, venue_type, accessibility_id,  maximum_months,
-                    opening_time,
-                    closing_time)
-VALUES
-    (
-        '92cd69dc-9f14-4790-a45d-5c67a8339918',
-        '10',
-        'image',
-        'Auditório 1',
-        true,
-     false,
-        '10',
-        'MEETING_ROOM',
-     'edb026ef-09c2-4d0a-9cf2-9318bb84ca50',
-        6,
-        '08:00:00',
-        '18:00:00'
     );
 
 

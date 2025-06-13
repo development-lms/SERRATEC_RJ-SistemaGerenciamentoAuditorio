@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
@@ -46,5 +47,27 @@ public class CompanyHoursQuotaService {
         quota.setUpdatedAt(LocalDateTime.now());
 
         companyHoursQuotaRepository.save(quota);
+    }
+
+    public void releaseHours(Company company, int hours) {
+        CompanyHoursQuota quota = getQuota(company);
+        int consumedHours = quota.getConsumedHours();
+        int result = consumedHours - hours;
+
+        int updated;
+        if (result < 0) {
+            updated = 0;
+        } else {
+            updated = result;
+        }
+
+        quota.setConsumedHours(updated);
+        quota.setUpdatedAt(LocalDateTime.now());
+        companyHoursQuotaRepository.save(quota);
+    }
+
+    private CompanyHoursQuota getQuota(Company company) {
+        return companyHoursQuotaRepository.findByCompany(company)
+                .orElseThrow(() -> new RuntimeException("Company quota not found"));
     }
 }

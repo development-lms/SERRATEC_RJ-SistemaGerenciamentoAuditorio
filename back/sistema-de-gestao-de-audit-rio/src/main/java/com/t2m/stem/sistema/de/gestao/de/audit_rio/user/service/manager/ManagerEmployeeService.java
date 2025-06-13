@@ -43,7 +43,7 @@ public class ManagerEmployeeService {
         user.setEmail(assignEmployeeToCompanyDTO.email());
         user.setPassword(userRegistrationRequest.getPassword());
         user.setCpf(userRegistrationRequest.getCpf());
-        user.setCompany(company);
+        user.setCompany(currentUser.getCompany());
         userRegistrationRequest.setStatus(RequestStatus.APPROVED);
         user.setRole(UserRole.COLLABORATOR);
         user.setPhotoUrl(userRegistrationRequest.getPhotoUrl());

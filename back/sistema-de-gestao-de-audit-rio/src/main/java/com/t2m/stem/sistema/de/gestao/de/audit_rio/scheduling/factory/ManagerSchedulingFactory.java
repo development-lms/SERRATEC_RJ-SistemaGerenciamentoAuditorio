@@ -1,9 +1,11 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
@@ -14,6 +16,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -23,7 +26,6 @@ public class ManagerSchedulingFactory {
 
     public SchedulingRegisterRequest create(SchedulingRegisterRequestDTO requestDTO, User user, Venue venue) {
         SchedulingRegisterRequest schedulingRegisterRequest = new SchedulingRegisterRequest();
-//        Scheduling scheduling = new Scheduling();
 
         schedulingRegisterRequest.setName(requestDTO.name());
         schedulingRegisterRequest.setDescription(requestDTO.description());
@@ -75,5 +77,18 @@ public class ManagerSchedulingFactory {
         }
 
         return scheduling;
+    }
+
+    private SchedulingRegisterRequest validateScheduling(
+            UUID id,
+            SchedulingRegisterRequestRepository schedulingRequestRepository
+    ){
+        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRequestRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Scheduling registration request not found."));
+
+        if (schedulingRegisterRequest.getStatus() != SchedulingRequestStatus.PENDING) {
+            throw new IllegalArgumentException("Error: Scheduling registration request already processed.");
+        }
+        return schedulingRegisterRequest;
     }
 }

@@ -29,7 +29,7 @@ public class SchedulingApprovalController {
     @PostMapping({"/scheduling/reject/{id}"})
     public ResponseEntity<SchedulingRejectedResponseDTO> rejectScheduling(@PathVariable UUID id,
                                                                           @RequestBody SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
-        var scheduling = schedulingApprovalService.rejectScheduling(id, schedulingRegisterRequestDTO);
+        var scheduling = schedulingApprovalService.rejectScheduling(id,schedulingRegisterRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(scheduling);
     }
 }

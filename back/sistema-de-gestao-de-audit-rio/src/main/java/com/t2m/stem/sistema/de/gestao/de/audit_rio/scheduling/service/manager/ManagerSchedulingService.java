@@ -6,6 +6,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator.ManagerSchedulingValidator;
@@ -30,7 +31,6 @@ public class ManagerSchedulingService {
     private SchedulingRepository schedulingRepository;
 
     //TODO: Testar.
-    //TODO: Verificar se todas as validações estão corretas.
     public SchedulingRegisterResponseDTO managerSchedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO){
         User currentUser = userValidator.getAuthenticatedUser();
         Venue venue = venueService.findById(requestDTO.venueId());
@@ -41,33 +41,41 @@ public class ManagerSchedulingService {
         Scheduling scheduling = managerSchedulingFactory.createScheduling(requestDTO, currentUser, venue);
 
         SchedulingRegisterRequest registerRequest = schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+
+        scheduling.setRegisterRequest(schedulingRegisterRequest);
+        registerRequest.setScheduling(scheduling);
+
         schedulingRepository.save(scheduling);
 
         return SchedulingRegisterResponseDTO.from(registerRequest);
     }
 
     //TODO: Testar.
-    //TODO: Verificar se todas as validações estão corretas (método novo).
-    public SchedulingRegisterResponseDTO schedulingUpdate(UUID schedulingId, SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
+    public SchedulingRegisterResponseDTO schedulingUpdate(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO) {
         SchedulingRegisterRequest schedulingRequest = schedulingRegisterRequestRepository.findById(schedulingId)
                 .orElseThrow(() -> new NotFoundException("Scheduling not found."));
 
-        Venue venue = venueService.findById(schedulingRegisterRequestDTO.venueId());
-        managerSchedulingValidator.managerValidateForUpdate(schedulingRegisterRequestDTO, venue);
+        Venue venue;
+        if (schedulingUpdateDTO.venueId() != null) {
+            venue = venueService.findById(schedulingUpdateDTO.venueId());
+        }else {
+            venue = schedulingRequest.getVenue();
+        }
+        managerSchedulingValidator.managerValidateForUpdate(schedulingId, schedulingUpdateDTO, venue);
 
-        if (schedulingRegisterRequestDTO.name() != null) {
-            schedulingRequest.setName(schedulingRegisterRequestDTO.name());
+        if (schedulingUpdateDTO.name() != null) {
+            schedulingRequest.setName(schedulingUpdateDTO.name());
         }
-        if (schedulingRegisterRequestDTO.description() != null) {
-            schedulingRequest.setDescription(schedulingRegisterRequestDTO.description());
+        if (schedulingUpdateDTO.description() != null) {
+            schedulingRequest.setDescription(schedulingUpdateDTO.description());
         }
-        if (schedulingRegisterRequestDTO.startAt() != null) {
-            schedulingRequest.setStartAt(schedulingRegisterRequestDTO.startAt());
+        if (schedulingUpdateDTO.startAt() != null) {
+            schedulingRequest.setStartAt(schedulingUpdateDTO.startAt());
         }
-        if (schedulingRegisterRequestDTO.endAt() != null) {
-            schedulingRequest.setEndAt(schedulingRegisterRequestDTO.endAt());
+        if (schedulingUpdateDTO.endAt() != null) {
+            schedulingRequest.setEndAt(schedulingUpdateDTO.endAt());
         }
-        if (schedulingRegisterRequestDTO.venueId() != null) {
+        if (schedulingUpdateDTO.venueId() != null) {
             schedulingRequest.setVenue(venue);
         }
 

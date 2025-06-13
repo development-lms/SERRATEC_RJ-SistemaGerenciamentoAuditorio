@@ -3,6 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.controller.manage
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager.ManagerSchedulingService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingService;
@@ -43,7 +44,7 @@ public class ManagerSchedulingController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-    @GetMapping({"/scheduling/{status}"})
+    @GetMapping({"/scheduling/status/{status}"})
     public ResponseEntity<List<SchedulingRegisterResponseDTO>> getSchedulingByStatus(
             @PathVariable SchedulingRequestStatus status) {
         var scheduling = schedulingService.getSchedulingByStatus(status);
@@ -61,8 +62,8 @@ public class ManagerSchedulingController {
     @PutMapping({"/scheduling/{schedulingId}"})
     public ResponseEntity<SchedulingRegisterResponseDTO> schedulingUpdate(
             @PathVariable UUID schedulingId,
-            @RequestBody SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
-        var scheduling = managerSchedulingService.schedulingUpdate(schedulingId, schedulingRegisterRequestDTO);
+            @RequestBody SchedulingUpdateDTO schedulingUpdateDTO) {
+        var scheduling = managerSchedulingService.schedulingUpdate(schedulingId, schedulingUpdateDTO);
         return ResponseEntity.ok(scheduling);
     }
 
@@ -72,5 +73,4 @@ public class ManagerSchedulingController {
         schedulingService.schedulingDeleteRequest(schedulingId);
         return ResponseEntity.noContent().build();
     }
-
 }

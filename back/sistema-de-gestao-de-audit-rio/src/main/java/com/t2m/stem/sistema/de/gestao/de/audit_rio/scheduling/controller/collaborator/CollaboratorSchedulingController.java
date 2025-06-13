@@ -2,6 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.controller.collab
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,8 +28,8 @@ public class CollaboratorSchedulingController {
     @PreAuthorize("hasRole('COLLABORATOR')")
     @PutMapping("/scheduling/{schedulingId}")
     public ResponseEntity<SchedulingRegisterResponseDTO> schedulingUpdateRequest(@PathVariable UUID schedulingId,
-                                                                        @RequestBody SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
-        var scheduling = schedulingService.schedulingUpdateRequest(schedulingId, schedulingRegisterRequestDTO);
+                                                                        @RequestBody SchedulingUpdateDTO schedulingUpdateDTO) {
+        var scheduling = schedulingService.schedulingUpdateRequest(schedulingId, schedulingUpdateDTO);
         return ResponseEntity.ok(scheduling);
     }
 

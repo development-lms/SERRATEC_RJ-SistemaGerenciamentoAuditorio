@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,4 +14,5 @@ import java.util.UUID;
 public interface CompanyHoursQuotaRepository extends JpaRepository<CompanyHoursQuota, UUID> {
     @Query("SELECT c FROM CompanyHoursQuota c WHERE c.company.companyId = :companyId")
     Optional<CompanyHoursQuota> findByCompanyId(@Param("companyId") UUID companyId);
+    Optional<CompanyHoursQuota> findByCompany(Company company);
 }

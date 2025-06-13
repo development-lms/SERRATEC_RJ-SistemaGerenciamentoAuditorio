@@ -52,6 +52,10 @@ public class Scheduling {
     @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Equipment> equipments;
 
+    @OneToOne
+    @JoinColumn(name = "register_request_id", nullable = false, unique = true)
+    private SchedulingRegisterRequest registerRequest;
+    
     @Enumerated(EnumType.STRING)
     @Column(name = "booking_period", nullable = true)
     private BookingPeriod bookingPeriod;

@@ -19,7 +19,7 @@ public class AdminRoleController {
     private AdminRoleService adminRoleService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping({"/{managerId}"})
+    @PostMapping({"promote-to-manager/{managerId}"})
     public ResponseEntity<UserResponseDTO> promoteToManager(@PathVariable UUID managerId) {
         var manager = adminRoleService.promoteToManager(managerId);
         return ResponseEntity.ok(manager);

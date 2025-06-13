@@ -21,8 +21,7 @@ public record SchedulingRegisterResponseDTO(
         LocalDateTime decidedAt,
         String rejectionReason,
         BookingPeriod BookingPeriod,
-        LocalDateTime updateAt,
-        UUID subVenueId
+        LocalDateTime updateAt
 ) {
     public static SchedulingRegisterResponseDTO from(SchedulingRegisterRequest schedulingRegisterRequest){
         return new SchedulingRegisterResponseDTO(
@@ -40,8 +39,7 @@ public record SchedulingRegisterResponseDTO(
                 schedulingRegisterRequest.getDecidedAt(),
                 schedulingRegisterRequest.getRejectionReason(),
                 schedulingRegisterRequest.getBookingPeriod(),
-                schedulingRegisterRequest.getUpdateAt(),
-                schedulingRegisterRequest.getSubVenue().getSubVenueId()
+                schedulingRegisterRequest.getUpdateAt()
         );
     }
 }
