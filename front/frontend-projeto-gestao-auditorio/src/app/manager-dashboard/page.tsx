@@ -100,7 +100,7 @@ export default function AdminDashboard() {
 
                     {/* Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <Card icon={<UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar gestor" />
+                        <Card icon={<UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Vincular colaborador" />
                         <Card icon={<Trash2Icon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Excluir colaborador" />
                         <Card icon={<MailQuestionIcon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Solicitações pendentes" />
                     </div>

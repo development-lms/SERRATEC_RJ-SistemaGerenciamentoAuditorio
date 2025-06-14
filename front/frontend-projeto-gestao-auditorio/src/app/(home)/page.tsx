@@ -12,6 +12,7 @@ import {
     ChevronRight,
     Calendar,
     Download,
+    Box, UsersRoundIcon
 } from 'lucide-react';
 
 export default function Home() {
@@ -81,21 +82,13 @@ export default function Home() {
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
                             {[
                                 {
-                                    icon: <Building2 className="h-6 w-6" />,
-                                    label: 'Auditórios',
-                                },
-                                {
-                                    icon: <Users className="h-6 w-6" />,
-                                    label: 'Coworking',
-                                },
-                                {
                                     icon: (
-                                        <MonitorSmartphone className="h-6 w-6" />
+                                        <Box className="h-6 w-6" />
                                     ),
-                                    label: 'Salas de Reunião',
+                                    label: 'Nossos espaços',
                                 },
                                 {
-                                    icon: <Users className="h-6 w-6" />,
+                                    icon: <UsersRoundIcon className="h-6 w-6" />,
                                     label: 'Associados',
                                 },
                                 {
@@ -105,6 +98,10 @@ export default function Home() {
                                 {
                                     icon: <Headphones className="h-6 w-6" />,
                                     label: 'Contato',
+                                },
+                                {
+                                    icon: <Users className="h-6 w-6" />,
+                                    label: 'Nosso time',
                                 },
                             ].map((item, i) => (
                                 <div

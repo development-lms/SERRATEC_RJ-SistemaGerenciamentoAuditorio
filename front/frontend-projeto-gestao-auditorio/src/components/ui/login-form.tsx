@@ -116,7 +116,7 @@ export function LoginForm({
 
             <div className="text-center text-sm text-verde-t2m">
                 Não possui uma conta?{' '}
-                <a href="#" className="underline underline-offset-4">
+                <a href="/request-collaborator" className="underline underline-offset-4">
                     Crie uma conta
                 </a>
             </div>
