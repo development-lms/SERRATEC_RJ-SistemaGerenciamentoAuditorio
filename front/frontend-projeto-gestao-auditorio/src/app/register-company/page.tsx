@@ -1,10 +1,8 @@
 'use client';
+
 import React, { useState, useEffect } from 'react';
 import {
-    CirclePlus,
     Moon,
-    Volume2,
-    Languages,
     Menu,
     LayoutGrid,
     User,
@@ -15,275 +13,139 @@ import {
     LogOut,
 } from 'lucide-react';
 
-type NavItemProps = {
-    icon: any;
-    label: string;
-};
-
-const NavItem: React.FC<NavItemProps> = ({ icon, label }) => {
-    return (
-        <div className="flex flex-col items-center gap-4 cursor-pointer hover:text-teal-700">
-            <div className="text-4x1">{icon}</div>
-            <span className="text-sm font-medium">{label}</span>
+const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
+    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+        <div className="text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+            {icon}
         </div>
-    );
-};
+        <span className="text-sm font-medium text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+            {label}
+        </span>
+    </div>
+);
 
-export default function RegisterCompany() {
-    const [fontSize, setFontSize] = useState(16);
-    const [formData, setFormData] = useState({
-        nomeEmpresa: '',
-        cnpj: '',
-        email: '',
-        telefone: '',
-        endereco: '',
-        limiteHoras: '',
-        corEmpresa: '#000000',
-        logo: null as File | null,
-    });
-
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files.length > 0) {
-            setFormData((prev) => ({
-                ...prev,
-                logo: e.target.files![0],
-            }));
-        }
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        console.log(formData);
-        alert(
-            `Cadastro da empresa ${formData.nomeEmpresa} realizado com sucesso!`,
-        );
-        setFormData({
-            nomeEmpresa: '',
-            cnpj: '',
-            email: '',
-            telefone: '',
-            endereco: '',
-            limiteHoras: '',
-            corEmpresa: '#000000',
-            logo: null,
-        });
-    };
-
-    const increaseFont = () => {
-        setFontSize((prev) => (prev < 24 ? prev + 2 : prev));
-    };
-
-    const decreaseFont = () => {
-        setFontSize((prev) => (prev > 12 ? prev - 2 : prev));
-    };
+export default function AdminDashboard() {
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [darkMode, setDarkMode] = useState(false);
 
     useEffect(() => {
-        document.documentElement.style.fontSize = `${fontSize}px`;
-    }, [fontSize]);
+        document.documentElement.classList.toggle('dark', darkMode);
+    }, [darkMode]);
+
+    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
+    const toggleDarkMode = () => setDarkMode(prev => !prev);
 
     return (
-        <div className="flex flex-col min-h-screen">
-            {/* Header */}
-            <header className="flex items-center justify-start gap-4 bg-verde-t2m px-6 py-2">
-                <button className="flex items-center gap-2 bg-white text-verde-t2m px-3 py-1 rounded-full hover:bg-teal-50 transition">
-                    <CirclePlus size={16} />
-                    <span className="text-sm font-medium">Contraste</span>
-                </button>
-
-                <button className="text-white hover:scale-110 transition">
-                    <Moon size={16} />
-                </button>
-                <button className="text-white hover:scale-110 transition">
-                    <Volume2 size={16} />
-                </button>
-                <button className="text-white hover:scale-110 transition">
-                    <Languages size={16} />
-                </button>
-
-                {/* Controle de Fonte */}
-                <div className="flex items-center gap-2 ml-6">
-                    <button
-                        onClick={decreaseFont}
-                        className="text-white hover:scale-110 transition"
-                        aria-label="Diminuir fonte"
-                    >
-                        <span className="text-sm">A</span>
-                    </button>
-
-                    <div className="w-16 h-px bg-white relative">
-                        <div className="absolute left-1/2 -translate-x-1/2 w-1 h-4 bg-white rounded-full" />
-                    </div>
-
-                    <button
-                        onClick={increaseFont}
-                        className="text-white hover:scale-110 transition"
-                        aria-label="Aumentar fonte"
-                    >
-                        <span className="text-lg font-bold">A</span>
-                    </button>
-                </div>
-            </header>
-
-            {/* Layout principal */}
-            <div className="flex flex-1">
-                {/* Sidebar */}
-                <aside className="bg-verde-t2m w-64 p-6 flex flex-col items-center relative">
-                    <button className="absolute top-4 right-4 hover:scale-110 transition">
+        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
+            <div className="flex flex-1 transition-all duration-300">
+                <aside
+                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
+                >
+                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
                         <Menu size={28} />
                     </button>
 
-                    <div className="flex items-center mb-8">
-                        <img
-                            src="/img/logot2m(2).png"
-                            alt="T2M logo"
-                            className="h-28 mr-2"
-                        />
+                    <div className="flex items-center mb-8 transition-opacity duration-300">
+                        {!sidebarCollapsed && (
+                            <img
+                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                alt="T2M logo"
+                                className="h-28 mr-2"
+                            />
+                        )}
                     </div>
 
-                    <h2 className="text-xl font-bold mb-2 text-black">
-                        Olá, administrador!
-                    </h2>
-                    <p className="mb-4 text-black">
-                        Seja bem-vindo ao ambiente virtual da T2M!
-                    </p>
-                    <p className="text-black">
-                        Saiba mais sobre nossas ferramentas e confira as
-                        novidades da página inicial.
-                    </p>
+                    {!sidebarCollapsed && (
+                        <>
+                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
+                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                        </>
+                    )}
                 </aside>
 
-                {/* Conteúdo principal */}
-                <main className="flex-1 bg-gray-200 p-8">
-                    {/* Navbar */}
+                <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid />} label="Entrar" />
-                        <NavItem icon={<User />} label="Perfil" />
-                        <NavItem icon={<Settings />} label="Sistema" />
-                        <NavItem icon={<Building />} label="Auditórios" />
-                        <NavItem
-                            icon={<ScreenShare />}
-                            label="Salas de reunião"
-                        />
-                        <NavItem icon={<Box />} label="Coworking" />
-                        <NavItem icon={<LogOut />} label="Sair" />
+                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
+                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
+                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
+                        <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
+                        <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
+                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" />
+                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
                     </div>
 
-                    {/* Formulário de cadastro de empresa */}
-                    <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-4xl mx-auto">
-                        <h1 className="text-2xl font-semibold mb-6 text-center">
-                            Cadastro de Empresa
-                        </h1>
+                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
+                        <h1 className="text-2xl font-bold mb-6 text-center">Cadastro de Empresa</h1>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            {[
-                                {
-                                    label: 'Nome da Empresa',
-                                    name: 'nomeEmpresa',
-                                    type: 'text',
-                                    placeholder: 'Digite o nome da empresa',
-                                },
-                                {
-                                    label: 'CNPJ',
-                                    name: 'cnpj',
-                                    type: 'text',
-                                    placeholder: 'Digite o CNPJ',
-                                },
-                                {
-                                    label: 'E-mail Corporativo',
-                                    name: 'email',
-                                    type: 'email',
-                                    placeholder: 'Digite o e-mail corporativo',
-                                },
-                                {
-                                    label: 'Telefone',
-                                    name: 'telefone',
-                                    type: 'text',
-                                    placeholder: 'Digite o telefone',
-                                },
-                                {
-                                    label: 'Endereço',
-                                    name: 'endereco',
-                                    type: 'text',
-                                    placeholder: 'Digite o endereço completo',
-                                },
-                            ].map((field) => (
-                                <div key={field.name}>
-                                    <label className="block mb-1 font-medium">
-                                        {field.label}
-                                    </label>
-                                    <input
-                                        type={field.type}
-                                        name={field.name}
-                                        value={(formData as any)[field.name]}
-                                        onChange={handleChange}
-                                        required
-                                        placeholder={field.placeholder}
-                                        className="w-full border border-gray-300 rounded-md px-3 py-2"
-                                    />
-                                </div>
-                            ))}
-
-                            {/* Limite de horas */}
-                            <div>
-                                <label className="block mb-1 font-medium">
-                                    Limite mensal de horas
-                                </label>
+                        <div className="flex flex-col gap-4">
+                            <label className="font-medium">
+                                Nome da empresa:
                                 <input
-                                    type="number"
-                                    name="limiteHoras"
-                                    value={formData.limiteHoras}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="Ex.: 100"
-                                    min="0"
-                                    className="w-full border border-gray-300 rounded-md px-3 py-2"
+                                    type="text"
+                                    placeholder="Digite o nome da empresa"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
                                 />
-                            </div>
+                            </label>
 
-                            {/* Cor da empresa */}
-                            <div>
-                                <label className="block mb-1 font-medium">
-                                    Cor da empresa
-                                </label>
+                            <label className="font-medium">
+                                CNPJ:
                                 <input
-                                    type="color"
-                                    name="corEmpresa"
-                                    value={formData.corEmpresa}
-                                    onChange={handleChange}
-                                    className="w-16 h-10 p-0 border-2 border-gray-300 rounded-md"
+                                    type="text"
+                                    placeholder="Ex: 00.000.000/0001-00"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
                                 />
-                            </div>
+                            </label>
 
-                            {/* Upload de logo */}
-                            <div>
-                                <label className="block mb-1 font-medium">
-                                    Logo da Empresa
-                                </label>
+                            <label className="font-medium">
+                                E-mail corporativo:
+                                <input
+                                    type="email"
+                                    placeholder="Ex: contato@empresa.com"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                />
+                            </label>
+
+                            <label className="font-medium">
+                                Telefone:
+                                <input
+                                    type="tel"
+                                    placeholder="Ex: (11) 99999-9999"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                />
+                            </label>
+
+                            <label className="font-medium">
+                                Endereço:
+                                <input
+                                    type="text"
+                                    placeholder="Ex: Rua Exemplo, 123 - Bairro - Cidade - UF"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                />
+                            </label>
+
+                            <label className="font-medium">
+                                Divisões de espaço:
+                                <input
+                                    type="text"
+                                    placeholder="Ex: 3 salas, 2 escritórios, 1 copa"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                />
+                            </label>
+
+                            <label className="font-medium">
+                                Logo da empresa:
                                 <input
                                     type="file"
                                     accept="image/*"
-                                    onChange={handleFileChange}
-                                    className="w-full"
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-verde-t2m file:text-white hover:file:brightness-110"
                                 />
-                            </div>
+                            </label>
 
-                            <button
-                                type="submit"
-                                className="w-full bg-teal-600 text-white py-2 rounded-md hover:bg-teal-700 transition"
-                            >
-                                Cadastrar Empresa
+                            <button className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300">
+                                Cadastrar empresa
                             </button>
-                        </form>
+                        </div>
                     </div>
                 </main>
             </div>
