@@ -1,9 +1,8 @@
 'use client';
+
 import React, { useState, useEffect } from 'react';
 import {
     Moon,
-    Volume2,
-    Languages,
     Menu,
     LayoutGrid,
     User,
@@ -14,176 +13,139 @@ import {
     LogOut,
 } from 'lucide-react';
 
-type NavItemProps = {
-    icon: any;
-    label: string;
-};
-
-const NavItem: React.FC<NavItemProps> = ({ icon, label }) => {
-    return (
-        <div className="flex flex-col items-center gap-4 cursor-pointer hover:text-teal-700">
-            <div className="text-4xl">{icon}</div>
-            <span className="text-sm font-medium">{label}</span>
+const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
+    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+        <div className="text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+            {icon}
         </div>
-    );
-};
+        <span className="text-sm font-medium text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+            {label}
+        </span>
+    </div>
+);
 
-export default function RegisteredCompanies() {
-    const [fontSize, setFontSize] = useState(16);
+// Lista de empresas fictícias
+const empresas = [
+    {
+        id: 1,
+        nome: 'Test To Market LTDA',
+        cnpj: 'XX.XXX.XXX/XXXX-XX',
+        telefone: '(XX) XXXXX-XXXX',
+        logo: '/img/logoT2M.png',
+        horasUtilizadas: 8,
+        cor: 'bg-green-500',
+    },
+    {
+        id: 2,
+        nome: 'Serratec',
+        cnpj: 'XX.XXX.XXX/XXXX-XX',
+        telefone: '(XX) XXXXX-XXXX',
+        logo: '/img/logoserratec.png',
+        horasUtilizadas: 4,
+        cor: 'bg-blue-500',
+    },
+    {
+        id: 3,
+        nome: 'Brisa',
+        cnpj: 'XX.XXX.XXX/XXXX-XX',
+        telefone: '(XX) XXXXX-XXXX',
+        logo: '/img/logobrisa.png',
+        horasUtilizadas: 11,
+        cor: 'bg-blue-800',
+    },
+    {
+        id: 4,
+        nome: 'Orange Business',
+        cnpj: 'XX.XXX.XXX/XXXX-XX',
+        telefone: '(XX) XXXXX-XXXX',
+        logo: '/img/logoorange.png',
+        horasUtilizadas: 6,
+        cor: 'bg-orange-500',
+    },
+];
 
-    const empresas = [
-        {
-            id: 1,
-            nomeEmpresa: 'Test to Market Ltda',
-            cnpj: '00.000.0000/0001-00',
-            telefone: '(XX) XXXX-XXXX',
-            limiteHoras: 12,
-            horasUtilizadas: '07/12',
-            descricao:
-                'A T2M é especializada em assegurar que seus clientes atendam aos requisitos de qualidade, confiabilidade, facilidade, usabilidade e prazo (time-to-market).',
-            logoUrl: '/img/logot2m(2).png',
-            corEmpresa: '#00c9a7',
-        },
-        // Adicione mais empresas se desejar
-    ];
-
-    const increaseFont = () => {
-        setFontSize((prev) => (prev < 24 ? prev + 2 : prev));
-    };
-
-    const decreaseFont = () => {
-        setFontSize((prev) => (prev > 12 ? prev - 2 : prev));
-    };
+export default function AdminDashboard() {
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [darkMode, setDarkMode] = useState(false);
 
     useEffect(() => {
-        document.documentElement.style.fontSize = `${fontSize}px`;
-    }, [fontSize]);
+        document.documentElement.classList.toggle('dark', darkMode);
+    }, [darkMode]);
+
+    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
+    const toggleDarkMode = () => setDarkMode(prev => !prev);
 
     return (
-        <div className="flex flex-col min-h-screen">
-            {/* Header */}
-            <header className="flex items-center justify-start gap-4 bg-verde-t2m px-6 py-2">
-                <button className="flex items-center gap-2 bg-white text-verde-t2m px-3 py-1 rounded-full hover:bg-teal-50 transition">
-                    <span className="text-sm font-medium">Contraste</span>
-                </button>
-
-                <button className="text-white hover:scale-110 transition">
-                    <Moon size={16} />
-                </button>
-                <button className="text-white hover:scale-110 transition">
-                    <Volume2 size={16} />
-                </button>
-                <button className="text-white hover:scale-110 transition">
-                    <Languages size={16} />
-                </button>
-
-                {/* Controle de Fonte */}
-                <div className="flex items-center gap-2 ml-6">
-                    <button
-                        onClick={decreaseFont}
-                        className="text-white hover:scale-110 transition"
-                        aria-label="Diminuir fonte"
-                    >
-                        <span className="text-sm">A</span>
-                    </button>
-
-                    <div className="w-16 h-px bg-white relative">
-                        <div className="absolute left-1/2 -translate-x-1/2 w-1 h-4 bg-white rounded-full" />
-                    </div>
-
-                    <button
-                        onClick={increaseFont}
-                        className="text-white hover:scale-110 transition"
-                        aria-label="Aumentar fonte"
-                    >
-                        <span className="text-lg font-bold">A</span>
-                    </button>
-                </div>
-            </header>
-
-            {/* Layout principal */}
-            <div className="flex flex-1">
-                {/* Sidebar */}
-                <aside className="bg-verde-t2m w-64 p-6 flex flex-col items-center relative">
-                    <button className="absolute top-4 right-4 hover:scale-110 transition">
+        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
+            <div className="flex flex-1 transition-all duration-300">
+                <aside
+                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
+                >
+                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
                         <Menu size={28} />
                     </button>
 
-                    <div className="flex items-center mb-8">
-                        <img
-                            src="/img/logot2m(2).png"
-                            alt="T2M logo"
-                            className="h-28 mr-2"
-                        />
+                    <div className="flex items-center mb-8 transition-opacity duration-300">
+                        {!sidebarCollapsed && (
+                            <img
+                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                alt="T2M logo"
+                                className="h-28 mr-2"
+                            />
+                        )}
                     </div>
 
-                    <h2 className="text-xl font-bold mb-2 text-black">
-                        Olá, administrador!
-                    </h2>
-                    <p className="mb-4 text-black">
-                        Seja bem-vindo ao ambiente virtual da T2M!
-                    </p>
-                    <p className="text-black">
-                        Saiba mais sobre nossas ferramentas e confira as
-                        novidades da página inicial.
-                    </p>
+                    {!sidebarCollapsed && (
+                        <>
+                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
+                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                        </>
+                    )}
                 </aside>
 
-                {/* Conteúdo principal */}
-                <main className="flex-1 bg-gray-200 p-8">
-                    {/* Navbar */}
+                <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid />} label="Entrar" />
-                        <NavItem icon={<User />} label="Perfil" />
-                        <NavItem icon={<Settings />} label="Sistema" />
-                        <NavItem icon={<Building />} label="Auditórios" />
-                        <NavItem
-                            icon={<ScreenShare />}
-                            label="Salas de reunião"
-                        />
-                        <NavItem icon={<Box />} label="Coworking" />
-                        <NavItem icon={<LogOut />} label="Sair" />
+                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
+                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
+                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
+                        <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
+                        <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
+                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" />
+                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
                     </div>
 
-                    {/* Lista de empresas cadastradas */}
-                    <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-5xl mx-auto">
-                        <h1 className="text-2xl font-semibold mb-6 text-center">
-                            Empresas cadastradas: {empresas.length}
-                        </h1>
+                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
+                        <h1 className="text-2xl font-bold mb-6 text-center">Empresas Cadastradas</h1>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {empresas.map((empresa) => (
                                 <div
                                     key={empresa.id}
-                                    className="rounded-xl border-2 p-6"
-                                    style={{ borderColor: empresa.corEmpresa }}
+                                    className={`rounded-2xl p-6 shadow-md ${empresa.cor} text-white flex flex-col gap-4`}
                                 >
-                                    <div className="flex justify-center mb-4">
+                                    <div className="flex items-center gap-4">
                                         <img
-                                            src={empresa.logoUrl}
-                                            alt={empresa.nomeEmpresa}
-                                            className="h-16 object-contain"
+                                            src={empresa.logo}
+                                            alt={`Logo ${empresa.nome}`}
+                                            className="h-16 w-16 rounded-full bg-white p-1"
                                         />
+                                        <div>
+                                            <h2 className="text-xl font-bold">{empresa.nome}</h2>
+                                            <p className="text-sm">{empresa.cnpj}</p>
+                                        </div>
                                     </div>
-                                    <h2 className="text-lg font-bold mb-2">
-                                        {empresa.nomeEmpresa}
-                                    </h2>
-                                    <p>CNPJ: {empresa.cnpj}</p>
-                                    <p>Telefone: {empresa.telefone}</p>
-                                    <p>
-                                        Limite mensal de horas:{' '}
-                                        {empresa.limiteHoras} horas
-                                    </p>
-                                    <p>
-                                        Horas utilizadas:{' '}
-                                        {empresa.horasUtilizadas}
-                                    </p>
-                                    <p className="mt-2">
-                                        <span className="font-medium">
-                                            Descrição da empresa:
-                                        </span>{' '}
-                                        {empresa.descricao}
-                                    </p>
+
+                                    <div>
+                                        <p><span className="font-semibold">Telefone:</span> {empresa.telefone}</p>
+                                        <p><span className="font-semibold">Limite mensal:</span> 12 horas</p>
+                                        <p>
+                                            <span className="font-semibold">Horas utilizadas:</span>{' '}
+                                            <span className="bg-white text-black px-2 py-1 rounded-lg">
+                                                {empresa.horasUtilizadas} horas
+                                            </span>
+                                        </p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
