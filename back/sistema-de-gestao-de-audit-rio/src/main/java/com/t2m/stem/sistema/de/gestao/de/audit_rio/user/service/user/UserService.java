@@ -35,6 +35,16 @@ public class UserService {
                 .map(UserResponseDTO::from);
     }
 
+    public List<UserRegistrationResponseDTO> getUserByStatusPending(){
+        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository
+                .findByStatus(RequestStatus.PENDING)
+                .orElseThrow(() -> new NotFoundException("No user registration requests found as pending."));
+
+        return userRegistrationRequests.stream()
+                .map(UserRegistrationResponseDTO::from)
+                .toList();
+    }
+
     public UserResponseDTO getUserById(UUID userId) {
         return userRepository.findById(userId)
                 .map(UserResponseDTO::from)
