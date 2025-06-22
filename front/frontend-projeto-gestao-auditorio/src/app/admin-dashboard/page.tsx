@@ -2,9 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-    CirclePlus,
-    Moon,
-    Languages,
     Menu,
     LayoutGrid,
     User,
@@ -19,10 +16,24 @@ import {
     LayoutPanelLeft,
     FolderPlus,
     MapPlus,
+    Pencil,
+    Check,
+    Upload,
 } from 'lucide-react';
 
-const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+const NavItem = ({
+    icon,
+    label,
+    onClick,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    onClick?: () => void;
+}) => (
+    <div
+        className="flex flex-col items-center gap-1 cursor-pointer group"
+        onClick={onClick}
+    >
         <div className="text-black dark:text-white group-hover:text-verde-t2m transition-colors">
             {icon}
         </div>
@@ -46,6 +57,17 @@ const Card = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
 export default function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
+    const [showProfileModal, setShowProfileModal] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+
+    const [profileData, setProfileData] = useState({
+        nome: 'João Silva',
+        identidade: '123456789',
+        cpf: '000.000.000-00',
+        endereco: 'Rua das Flores, 123 - São Paulo - SP',
+        email: 'joao.silva@empresa.com',
+        foto: '',
+    });
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
@@ -54,19 +76,37 @@ export default function AdminDashboard() {
     const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
     const toggleDarkMode = () => setDarkMode(prev => !prev);
 
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setProfileData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+        }
+    };
+
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             {/* Layout principal */}
             <div className="flex flex-1 transition-all duration-300">
                 {/* Sidebar */}
                 <aside
-                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
+                    className={`bg-verde-t2m dark:bg-gray-800 ${
+                        sidebarCollapsed ? 'w-16' : 'w-64'
+                    } p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
                 >
-                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
+                    <button
+                        onClick={toggleSidebar}
+                        className="absolute top-4 right-4 hover:scale-110 transition"
+                    >
                         <Menu size={28} />
                     </button>
 
-                    <div className="flex items-center mb-8 transition-opacity duration-300">
+                    <div className="flex items-center mb-8">
                         {!sidebarCollapsed && (
                             <img
                                 src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
@@ -86,29 +126,122 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Conteúdo principal */}
-                <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
+                <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
-                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
-                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
-                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" />
-                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
+                        <NavItem icon={<LayoutGrid size={24} />} label="Entrar" />
+                        <NavItem
+                            icon={<User size={24} />}
+                            label="Perfil"
+                            onClick={() => setShowProfileModal(true)}
+                        />
+                        <NavItem icon={<Settings size={24} />} label="Sistema" />
+                        <NavItem icon={<Building size={24} />} label="Auditórios" />
+                        <NavItem icon={<ScreenShare size={24} />} label="Salas de reunião" />
+                        <NavItem icon={<Box size={24} />} label="Coworking" />
+                        <NavItem icon={<LogOut size={24} />} label="Sair" />
                     </div>
 
                     {/* Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <Card icon={<Building2 className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Empresas cadastradas" />
-                        <Card icon={<FolderPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar empresas" />
-                        <Card icon={<UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar gestor" />
-                        <Card icon={<MapPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Cadastrar espaços" />
-                        <Card icon={<LayoutPanelLeft className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Espaços cadastrados" />
-                        <Card icon={<FileText className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Relatórios" />
+                        <Card icon={<Building2 className="w-10 h-10" />} label="Empresas cadastradas" />
+                        <Card icon={<FolderPlus className="w-10 h-10" />} label="Cadastrar empresas" />
+                        <Card icon={<UserPlus className="w-10 h-10" />} label="Cadastrar gestor" />
+                        <Card icon={<MapPlus className="w-10 h-10" />} label="Cadastrar espaços" />
+                        <Card icon={<LayoutPanelLeft className="w-10 h-10" />} label="Espaços cadastrados" />
+                        <Card icon={<FileText className="w-10 h-10" />} label="Relatórios" />
                     </div>
                 </main>
             </div>
+
+            {/* Modal de Informações Pessoais */}
+            {showProfileModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg relative">
+                        <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
+
+                        {/* Foto */}
+                        <div className="flex flex-col items-center mb-4">
+                            <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-300">
+                                {profileData.foto ? (
+                                    <img
+                                        src={profileData.foto}
+                                        alt="Foto de perfil"
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex items-center justify-center h-full text-gray-500">
+                                        Sem foto
+                                    </div>
+                                )}
+                            </div>
+                            {isEditing && (
+                                <label className="mt-2 cursor-pointer text-sm text-verde-t2m hover:underline flex items-center gap-1">
+                                    <Upload size={16} />
+                                    <span>Selecionar foto</span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleFileChange}
+                                        className="hidden"
+                                    />
+                                </label>
+                            )}
+                        </div>
+
+                        {/* Campos */}
+                        <div className="space-y-3">
+                            {['nome', 'identidade', 'cpf', 'endereco', 'email'].map((field) => (
+                                <div key={field}>
+                                    <label className="block text-sm font-medium capitalize">
+                                        {field}:
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={field}
+                                        value={(profileData as any)[field]}
+                                        onChange={handleInputChange}
+                                        readOnly={!isEditing}
+                                        className={`mt-1 w-full rounded-md border px-3 py-2 text-sm ${
+                                            isEditing
+                                                ? 'bg-white dark:bg-gray-700 border-gray-300'
+                                                : 'bg-gray-100 dark:bg-gray-700 border-transparent'
+                                        }`}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Botões */}
+                        <div className="flex justify-end gap-3 mt-6">
+                            {!isEditing ? (
+                                <button
+                                    onClick={() => setIsEditing(true)}
+                                    className="flex items-center gap-2 bg-verde-t2m text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+                                >
+                                    <Pencil size={16} /> Editar
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => setIsEditing(false)}
+                                    className="flex items-center gap-2 bg-verde-t2m text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+                                >
+                                    <Check size={16} /> Confirmar
+                                </button>
+                            )}
+                            <button
+                                onClick={() => {
+                                    setShowProfileModal(false);
+                                    setIsEditing(false);
+                                }}
+                                className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition"
+                            >
+                                Fechar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
