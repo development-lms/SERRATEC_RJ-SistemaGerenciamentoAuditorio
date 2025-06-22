@@ -19,11 +19,11 @@ public class AdminHoursApprovalController {
     private HoursApprovalHistoryService hoursApprovalHistoryService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
+    @GetMapping
     public ResponseEntity<Page<HoursApprovalResponseDTO>> getAllHoursApproval(
             @PageableDefault(
                     size = 20,
-                    sort = "name") Pageable pageable){
+                    sort = "actionDate") Pageable pageable){
         var hoursApproval = hoursApprovalHistoryService.getAllHoursApproval(pageable);
         return ResponseEntity.ok(hoursApproval);
     }

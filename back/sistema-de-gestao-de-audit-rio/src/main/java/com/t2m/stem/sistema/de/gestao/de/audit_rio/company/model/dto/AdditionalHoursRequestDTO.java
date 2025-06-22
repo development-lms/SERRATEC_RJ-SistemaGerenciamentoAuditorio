@@ -9,6 +9,7 @@ public record AdditionalHoursRequestDTO(
         UUID requesterId,
         int requestedHours,
         String justification,
+        String comments,
         AdditionalHoursRequestStatus status,
         boolean isApproved
 ) {

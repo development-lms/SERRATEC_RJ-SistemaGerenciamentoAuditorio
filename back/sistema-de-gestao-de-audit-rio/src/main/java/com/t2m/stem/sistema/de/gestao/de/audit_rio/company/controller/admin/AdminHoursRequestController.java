@@ -2,6 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.AdditionalHoursRequestService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin.AdminHoursRequestService;
 import lombok.AllArgsConstructor;
@@ -23,10 +24,9 @@ public class AdminHoursRequestController {
     private AdditionalHoursRequestService additionalHoursRequestService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{id}/review")
-    public ResponseEntity<Void> adminReviewRequest(@PathVariable UUID id,
-            @RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
-        adminHoursRequestService.adminReviewRequest(id, additionalHoursRequestDTO);
+    @PutMapping("/review")
+    public ResponseEntity<Void> adminReviewRequest(@RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
+        adminHoursRequestService.adminReviewRequest(additionalHoursRequestDTO);
 
         return ResponseEntity.noContent().build();
     }
@@ -36,8 +36,22 @@ public class AdminHoursRequestController {
     public ResponseEntity<Page<AdditionalHoursResponseDTO>> getAllAdditionalHoursRequest(
             @PageableDefault(
                     size = 20,
-                    sort = "name") Pageable pageable){
+                    sort = "createdAt") Pageable pageable){
         var additionalHoursRequest = additionalHoursRequestService.getAllAdditionalHoursRequest(pageable);
+        return ResponseEntity.ok(additionalHoursRequest);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/pending-admin-review"})
+    public ResponseEntity<List<AdditionalHoursResponseDTO>> getReviewRequest() {
+        var additionalHoursRequest = adminHoursRequestService.getReviewRequest();
+        return ResponseEntity.ok(additionalHoursRequest);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/status/{status}"})
+    public ResponseEntity<List<AdditionalHoursResponseDTO>> getAdditionalRequestByStatus(@PathVariable AdditionalHoursRequestStatus status) {
+        var additionalHoursRequest = additionalHoursRequestService.getAdditionalRequestByStatus(status);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 

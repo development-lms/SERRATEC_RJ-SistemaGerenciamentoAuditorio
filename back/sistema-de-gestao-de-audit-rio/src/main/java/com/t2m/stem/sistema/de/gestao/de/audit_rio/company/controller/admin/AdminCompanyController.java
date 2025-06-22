@@ -2,7 +2,6 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyService;
 import jakarta.validation.Valid;

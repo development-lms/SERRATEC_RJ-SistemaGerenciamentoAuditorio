@@ -2,8 +2,12 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.AdditionalHoursRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.AdditionalHoursRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +28,15 @@ public class AdditionalHoursRequestService {
     public Page<AdditionalHoursResponseDTO> getAllAdditionalHoursRequest(Pageable pageable) {
         return additionalHoursRequestRepository.findAll(pageable)
                 .map(AdditionalHoursResponseDTO::from);
+    }
+
+    public List<AdditionalHoursResponseDTO> getAdditionalRequestByStatus(AdditionalHoursRequestStatus status){
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByStatus(status)
+                .orElseThrow(() -> new NotFoundException("No Additional Hours Requests found with the specified status."));
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
     }
 
     public AdditionalHoursResponseDTO getAdditionalHoursRequestById(UUID additionalHoursRequestId) {
