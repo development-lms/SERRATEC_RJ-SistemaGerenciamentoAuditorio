@@ -36,6 +36,9 @@ public class SchedulingRegisterRequest {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "created_by", nullable = false)
+    private UUID createdBy;
+
     @ManyToOne
     @JoinColumn(name = "id_company", nullable = true)
     private Company company;

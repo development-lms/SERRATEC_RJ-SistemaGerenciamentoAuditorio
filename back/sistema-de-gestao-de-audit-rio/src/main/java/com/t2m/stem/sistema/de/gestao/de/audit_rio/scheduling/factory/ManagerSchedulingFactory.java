@@ -32,6 +32,7 @@ public class ManagerSchedulingFactory {
         schedulingRegisterRequest.setStartAt(requestDTO.startAt());
         schedulingRegisterRequest.setEndAt(requestDTO.endAt());
         schedulingRegisterRequest.setCreatedAt(LocalDateTime.now());
+        schedulingRegisterRequest.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
         schedulingRegisterRequest.setCompany(userValidator.getAuthenticatedUser().getCompany());//TODO: Testar
         schedulingRegisterRequest.setVenue(venue);
 
@@ -61,6 +62,7 @@ public class ManagerSchedulingFactory {
         scheduling.setStartAt(requestDTO.startAt());
         scheduling.setEndAt(requestDTO.endAt());
         scheduling.setCreatedAt(LocalDateTime.now());
+        scheduling.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
         scheduling.setCompany(userValidator.getAuthenticatedUser().getCompany());
         scheduling.setVenue(venue);
 

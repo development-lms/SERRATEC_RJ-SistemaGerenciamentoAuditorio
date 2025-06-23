@@ -28,6 +28,7 @@ public class SchedulingFactory {
         schedulingRegisterRequest.setStartAt(requestDTO.startAt());
         schedulingRegisterRequest.setEndAt(requestDTO.endAt());
         schedulingRegisterRequest.setCreatedAt(LocalDateTime.now());
+        schedulingRegisterRequest.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
         schedulingRegisterRequest.setCompany(userValidator.getAuthenticatedUser().getCompany());//TODO: Testar
         schedulingRegisterRequest.setVenue(venue);
 

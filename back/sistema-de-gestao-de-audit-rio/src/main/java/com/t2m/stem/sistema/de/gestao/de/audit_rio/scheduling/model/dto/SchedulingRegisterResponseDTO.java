@@ -13,6 +13,7 @@ public record SchedulingRegisterResponseDTO(
         LocalDateTime startAt,
         LocalDateTime endAt,
         LocalDateTime createdAt,
+        UUID createdBy,
         UUID companyId,
         UUID venueId,
 //        UUID equipmentsId,
@@ -30,6 +31,7 @@ public record SchedulingRegisterResponseDTO(
                 schedulingRegisterRequest.getStartAt(),
                 schedulingRegisterRequest.getEndAt(),
                 schedulingRegisterRequest.getCreatedAt(),
+                schedulingRegisterRequest.getCreatedBy(),
                 schedulingRegisterRequest.getCompany().getCompanyId(),
                 schedulingRegisterRequest.getVenue().getVenueId(),
 //TODO: Voltar aqui.

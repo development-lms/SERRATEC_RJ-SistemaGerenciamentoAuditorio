@@ -63,8 +63,6 @@ public class SchedulingApprovalService {
         return SchedulingRejectedResponseDTO.from(rejectedRequest);
     }
 
-
-
     private void releaseCompanyHours(SchedulingRegisterRequest request) {
         int durationHours = (int) ChronoUnit.HOURS.between(request.getStartAt(), request.getEndAt());
         companyHoursQuotaService.releaseHours(request.getCompany(), durationHours);
@@ -80,6 +78,7 @@ public class SchedulingApprovalService {
         scheduling.setCompany(request.getCompany());
         scheduling.setVenue(request.getVenue());
         scheduling.setRegisterRequest(request);
+        scheduling.setCreatedBy(request.getCreatedBy());
         return scheduling;
     }
 
