@@ -44,7 +44,7 @@ export function LoginForm({
                 },
             );
 
-            const { token } = response.data;
+            const token = response.data;
             login(token);
         } catch (err: any) {
             const msg = err.response?.data?.message;

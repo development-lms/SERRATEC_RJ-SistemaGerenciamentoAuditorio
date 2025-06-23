@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 
-
+// Interface para o payload decodificado do token
 interface DecodedToken {
     sub: string;
     roles: string[];
@@ -12,11 +12,13 @@ interface DecodedToken {
     exp: number;
 }
 
+// Interface para os dados do usuário
 interface User {
     email: string;
     roles: string[];
 }
 
+// Interface para o valor do contexto
 interface AuthContextType {
     user: User | null;
     token: string | null;
@@ -54,10 +56,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const login = (newToken: string) => {
         try {
             const decodedToken = jwtDecode<DecodedToken>(newToken);
+            const roles = decodedToken.roles || [];
+
             localStorage.setItem('token', newToken);
             setToken(newToken);
-            setUser({ email: decodedToken.sub, roles: decodedToken.roles });
-            router.push('/');
+            setUser({ email: decodedToken.sub, roles: roles });
+
+            if (roles.includes('ROLE_ADMIN')) {
+                router.push('/admin-dashboard');
+            }
+             else {
+                router.push('/');
+            }
         } catch (error) {
             console.error("Failed to process token on login:", error);
             logout();
