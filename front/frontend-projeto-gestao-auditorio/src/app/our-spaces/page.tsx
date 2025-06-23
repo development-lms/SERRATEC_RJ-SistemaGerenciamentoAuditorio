@@ -1,7 +1,14 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, CheckCircle, CheckCircle2 } from "lucide-react"
-import Image from "next/image"
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { ArrowRight, CheckCircle, CheckCircle2 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function OurSpacesPage() {
@@ -17,15 +24,23 @@ export default function OurSpacesPage() {
                         </div>
                         <h1 className="text-5xl md:text-6xl font-bold text-slate-900 mb-8 leading-tight">
                             Nosso Portfólio
-                            <span className="text-teal-600 block">de Espaços Profissionais</span>
+                            <span className="text-teal-600 block">
+                                de Espaços Profissionais
+                            </span>
                         </h1>
                         <p className="text-xl text-slate-600 mb-10 leading-relaxed max-w-3xl">
-                            Descubra soluções de espaço de trabalho premium projetadas para empresas modernas. Nossos espaços geridos profissionalmente
-                            combinam infraestrutura de ponta com termos flexíveis, permitindo que sua equipe prospere em ambientes que
-                            promovem inovação, colaboração e crescimento de negócios.
+                            Descubra soluções de espaço de trabalho premium
+                            projetadas para empresas modernas. Nossos espaços
+                            geridos profissionalmente combinam infraestrutura de
+                            ponta com termos flexíveis, permitindo que sua
+                            equipe prospere em ambientes que promovem inovação,
+                            colaboração e crescimento de negócios.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4">
-                            <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 text-lg font-medium">
+                            <Button
+                                size="lg"
+                                className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 text-lg font-medium"
+                            >
                                 Agendar Consulta
                                 <ArrowRight className="w-5 h-5 ml-2" />
                             </Button>
@@ -42,82 +57,83 @@ export default function OurSpacesPage() {
                             O Espaço Certo para Cada Necessidade de Negócio
                         </h2>
                         <p className="mt-4 text-lg text-slate-600">
-                            Escolha o ambiente ideal para sua equipe trabalhar com máxima produtividade e excelência profissional.
+                            Escolha o ambiente ideal para sua equipe trabalhar
+                            com máxima produtividade e excelência profissional.
                         </p>
                     </div>
 
                     <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                         {[
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Salas de Reunião Executivas",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Salas de Reunião Executivas',
                                 description:
-                                    "Espaços de última geração equipados com tecnologia avançada para reuniões produtivas e apresentações impactantes.",
+                                    'Espaços de última geração equipados com tecnologia avançada para reuniões produtivas e apresentações impactantes.',
                                 features: [
-                                    "Capacidade para 4-20 profissionais",
-                                    "Equipamento audiovisual avançado",
-                                    "Serviço de catering premium",
-                                    "Suporte profissional para apresentações",
+                                    'Capacidade para 4-20 profissionais',
+                                    'Equipamento audiovisual avançado',
+                                    'Serviço de catering premium',
+                                    'Suporte profissional para apresentações',
                                 ],
                             },
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Escritórios Executivos Privativos",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Escritórios Executivos Privativos',
                                 description:
-                                    "Ambientes exclusivos e personalizáveis para equipes que exigem privacidade, foco e prestígio profissional.",
+                                    'Ambientes exclusivos e personalizáveis para equipes que exigem privacidade, foco e prestígio profissional.',
                                 features: [
-                                    "Acesso seguro 24/7",
-                                    "Mobiliário ergonômico premium",
-                                    "Endereço comercial de prestígio",
-                                    "Serviços de recepção dedicados",
+                                    'Acesso seguro 24/7',
+                                    'Mobiliário ergonômico premium',
+                                    'Endereço comercial de prestígio',
+                                    'Serviços de recepção dedicados',
                                 ],
                             },
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Espaços de Coworking Premium",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Espaços de Coworking Premium',
                                 description:
-                                    "Ambientes compartilhados sofisticados com infraestrutura abrangente para profissionais independentes e equipes em crescimento.",
+                                    'Ambientes compartilhados sofisticados com infraestrutura abrangente para profissionais independentes e equipes em crescimento.',
                                 features: [
-                                    "Estações de trabalho dedicadas ou flexíveis",
-                                    "Áreas de lounge executivo",
-                                    "Comunidade de networking profissional",
-                                    "Serviços de concierge",
+                                    'Estações de trabalho dedicadas ou flexíveis',
+                                    'Áreas de lounge executivo',
+                                    'Comunidade de networking profissional',
+                                    'Serviços de concierge',
                                 ],
                             },
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Soluções de Escritório Móvel",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Soluções de Escritório Móvel',
                                 description:
-                                    "Espaços de trabalho móveis totalmente equipados entregues no local de sua preferência com configuração e suporte profissionais.",
+                                    'Espaços de trabalho móveis totalmente equipados entregues no local de sua preferência com configuração e suporte profissionais.',
                                 features: [
-                                    "Implantação sob demanda",
-                                    "Infraestrutura tecnológica completa",
-                                    "Equipe de instalação profissional",
-                                    "Opções de agendamento flexíveis",
+                                    'Implantação sob demanda',
+                                    'Infraestrutura tecnológica completa',
+                                    'Equipe de instalação profissional',
+                                    'Opções de agendamento flexíveis',
                                 ],
                             },
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Espaços para Eventos e Conferências",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Espaços para Eventos e Conferências',
                                 description:
-                                    "Locais premium projetados para eventos corporativos, conferências e reuniões profissionais com suporte completo.",
+                                    'Locais premium projetados para eventos corporativos, conferências e reuniões profissionais com suporte completo.',
                                 features: [
-                                    "Opções de capacidade escaláveis",
-                                    "Coordenação profissional de eventos",
-                                    "Parcerias de catering premium",
-                                    "Sistemas avançados de áudio, vídeo e iluminação",
+                                    'Opções de capacidade escaláveis',
+                                    'Coordenação profissional de eventos',
+                                    'Parcerias de catering premium',
+                                    'Sistemas avançados de áudio, vídeo e iluminação',
                                 ],
                             },
                             {
-                                image: "/placeholder.svg?height=300&width=400",
-                                title: "Laboratórios de Inovação",
+                                image: '/placeholder.svg?height=300&width=400',
+                                title: 'Laboratórios de Inovação',
                                 description:
-                                    "Espaços colaborativos de ponta projetados para equipes focadas em pesquisa, desenvolvimento e inovação.",
+                                    'Espaços colaborativos de ponta projetados para equipes focadas em pesquisa, desenvolvimento e inovação.',
                                 features: [
-                                    "Infraestrutura tecnológica avançada",
-                                    "Layouts colaborativos flexíveis",
-                                    "Acesso a equipamentos especializados",
-                                    "Programas de mentoria em inovação",
+                                    'Infraestrutura tecnológica avançada',
+                                    'Layouts colaborativos flexíveis',
+                                    'Acesso a equipamentos especializados',
+                                    'Programas de mentoria em inovação',
                                 ],
                             },
                         ].map((space, i) => (
@@ -127,22 +143,31 @@ export default function OurSpacesPage() {
                             >
                                 <div className="aspect-w-16 aspect-h-9 relative h-48 w-full overflow-hidden rounded-t-lg">
                                     <Image
-                                        src={space.image || "/placeholder.svg"}
+                                        src={space.image || '/placeholder.svg'}
                                         alt={space.title}
                                         fill
                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                     />
                                 </div>
                                 <CardHeader>
-                                    <CardTitle className="text-xl font-semibold text-slate-900">{space.title}</CardTitle>
+                                    <CardTitle className="text-xl font-semibold text-slate-900">
+                                        {space.title}
+                                    </CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                    <CardDescription className="text-base text-slate-600">{space.description}</CardDescription>
+                                    <CardDescription className="text-base text-slate-600">
+                                        {space.description}
+                                    </CardDescription>
                                     <ul className="space-y-2">
                                         {space.features.map((feature, j) => (
-                                            <li key={j} className="flex items-start">
+                                            <li
+                                                key={j}
+                                                className="flex items-start"
+                                            >
                                                 <CheckCircle2 className="mr-2 h-5 w-5 flex-shrink-0 text-emerald-500" />
-                                                <span className="text-sm text-slate-700">{feature}</span>
+                                                <span className="text-sm text-slate-700">
+                                                    {feature}
+                                                </span>
                                             </li>
                                         ))}
                                     </ul>
@@ -162,32 +187,51 @@ export default function OurSpacesPage() {
             <section className="py-20 px-4 bg-teal-600 text-white">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-12">
-                        <h2 className="text-3xl font-bold mb-4">Confiado por Líderes da Indústria</h2>
+                        <h2 className="text-3xl font-bold mb-4">
+                            Confiado por Líderes da Indústria
+                        </h2>
                         <p className="text-xl text-teal-100 max-w-2xl mx-auto">
-                            Nosso compromisso com a excelência nos tornou o parceiro de espaço de trabalho preferido para empresas da Fortune 500 e
-                            empresas em crescimento.
+                            Nosso compromisso com a excelência nos tornou o
+                            parceiro de espaço de trabalho preferido para
+                            empresas da Fortune 500 e empresas em crescimento.
                         </p>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
                         <div className="space-y-2">
                             <div className="text-4xl font-bold">150+</div>
-                            <div className="text-teal-100 font-medium">Localizações Premium</div>
-                            <div className="text-sm text-teal-200">Nos principais mercados</div>
+                            <div className="text-teal-100 font-medium">
+                                Localizações Premium
+                            </div>
+                            <div className="text-sm text-teal-200">
+                                Nos principais mercados
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <div className="text-4xl font-bold">50K+</div>
-                            <div className="text-teal-100 font-medium">Profissionais Atendidos</div>
-                            <div className="text-sm text-teal-200">Membros ativos mensais</div>
+                            <div className="text-teal-100 font-medium">
+                                Profissionais Atendidos
+                            </div>
+                            <div className="text-sm text-teal-200">
+                                Membros ativos mensais
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <div className="text-4xl font-bold">99.9%</div>
-                            <div className="text-teal-100 font-medium">Disponibilidade do Serviço</div>
-                            <div className="text-sm text-teal-200">Disponibilidade garantida</div>
+                            <div className="text-teal-100 font-medium">
+                                Disponibilidade do Serviço
+                            </div>
+                            <div className="text-sm text-teal-200">
+                                Disponibilidade garantida
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <div className="text-4xl font-bold">24/7</div>
-                            <div className="text-teal-100 font-medium">Suporte de Concierge</div>
-                            <div className="text-sm text-teal-200">Assistência profissional</div>
+                            <div className="text-teal-100 font-medium">
+                                Suporte de Concierge
+                            </div>
+                            <div className="text-sm text-teal-200">
+                                Assistência profissional
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -196,17 +240,28 @@ export default function OurSpacesPage() {
             {/* CTA Empresarial */}
             <section className="py-20 px-4 bg-white">
                 <div className="max-w-4xl mx-auto text-center">
-                    <h2 className="text-4xl font-bold text-slate-900 mb-6">Pronto para Elevar Seu Espaço de Trabalho?</h2>
+                    <h2 className="text-4xl font-bold text-slate-900 mb-6">
+                        Pronto para Elevar Seu Espaço de Trabalho?
+                    </h2>
                     <p className="text-xl text-slate-600 mb-10 leading-relaxed">
-                        Conecte-se com nossos consultores de espaço de trabalho para discutir seus requisitos específicos e descobrir como nossas soluções premium
-                        podem apoiar seus objetivos de negócio.
+                        Conecte-se com nossos consultores de espaço de trabalho
+                        para discutir seus requisitos específicos e descobrir
+                        como nossas soluções premium podem apoiar seus objetivos
+                        de negócio.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 text-lg font-medium">
+                        <Button
+                            size="lg"
+                            className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 text-lg font-medium"
+                        >
                             Contate Nossa Equipe
                             <ArrowRight className="w-5 h-5 ml-2" />
                         </Button>
-                        <Button size="lg" variant="outline" className="px-8 py-4 text-lg font-medium border-slate-300">
+                        <Button
+                            size="lg"
+                            variant="outline"
+                            className="px-8 py-4 text-lg font-medium border-slate-300"
+                        >
                             Solicitar Proposta Personalizada
                         </Button>
                     </div>
@@ -333,5 +388,5 @@ export default function OurSpacesPage() {
                 </div>
             </footer>
         </div>
-    )
+    );
 }

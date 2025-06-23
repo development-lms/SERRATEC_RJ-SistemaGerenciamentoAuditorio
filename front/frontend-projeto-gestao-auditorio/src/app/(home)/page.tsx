@@ -12,68 +12,17 @@ import {
     ChevronRight,
     Calendar,
     Download,
-    Box, UsersRoundIcon
+    Box,
+    UsersRoundIcon,
 } from 'lucide-react';
+import Head from 'next/head';
+import Header from '@/components/ui/header';
 
 export default function Home() {
     return (
         <div className="flex min-h-screen flex-col bg-white">
             {/* Cabeçalho */}
-            <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md">
-                <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center gap-8">
-                        <Link href="/" className="flex items-center gap-2">
-                            <Image
-                                src="/assets/logo.svg"
-                                alt="Logo"
-                                width={120}
-                                height={40}
-                                className="h-10 w-auto"
-                            />
-                        </Link>
-                        <nav className="hidden md:flex items-center space-x-6">
-                            <Link
-                                href="/client-service"
-                                className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
-                            >
-                                Atendimento ao Cliente
-                            </Link>
-                            <Link
-                                href="/register"
-                                className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
-                            >
-                                Cadastrar Colaborador
-                            </Link>
-                            <Link
-                                href="/contact"
-                                className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
-                            >
-                                Contato
-                            </Link>
-                        </nav>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <div className="hidden md:flex items-center gap-2">
-                            <button className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-                                <Bell size={20} />
-                            </button>
-                            <button className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-                                <Settings size={20} />
-                            </button>
-                            <Link
-                                href="/login"
-                                className="flex items-center gap-2 rounded-md bg-teal-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-600 transition-colors"
-                            >
-                                <User size={16} />
-                                Entrar
-                            </Link>
-                        </div>
-                        <button className="flex md:hidden items-center justify-center rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-                            <ChevronRight size={20} />
-                        </button>
-                    </div>
-                </div>
-            </header>
+            <Header />
 
             <main className="flex-1">
                 {/* Seção de Ícones de Recursos */}
@@ -82,13 +31,13 @@ export default function Home() {
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
                             {[
                                 {
-                                    icon: (
-                                        <Box className="h-6 w-6" />
-                                    ),
+                                    icon: <Box className="h-6 w-6" />,
                                     label: 'Nossos espaços',
                                 },
                                 {
-                                    icon: <UsersRoundIcon className="h-6 w-6" />,
+                                    icon: (
+                                        <UsersRoundIcon className="h-6 w-6" />
+                                    ),
                                     label: 'Associados',
                                 },
                                 {

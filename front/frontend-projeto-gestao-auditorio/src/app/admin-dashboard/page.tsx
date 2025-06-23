@@ -73,19 +73,19 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+        setProfileData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+            setProfileData((prev) => ({ ...prev, foto: imageUrl }));
         }
     };
 
@@ -109,7 +109,11 @@ export default function AdminDashboard() {
                     <div className="flex items-center mb-8">
                         {!sidebarCollapsed && (
                             <img
-                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
                                 alt="T2M logo"
                                 className="h-28 mr-2"
                             />
@@ -118,9 +122,16 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2">
+                                Olá, administrador!
+                            </h2>
+                            <p className="mb-4">
+                                Seja bem-vindo ao ambiente virtual da T2M!
+                            </p>
+                            <p>
+                                Saiba mais sobre nossas ferramentas e confira as
+                                novidades da página inicial.
+                            </p>
                         </>
                     )}
                 </aside>
@@ -129,27 +140,57 @@ export default function AdminDashboard() {
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} />} label="Entrar" />
+                        <NavItem
+                            icon={<LayoutGrid size={24} />}
+                            label="Entrar"
+                        />
                         <NavItem
                             icon={<User size={24} />}
                             label="Perfil"
                             onClick={() => setShowProfileModal(true)}
                         />
-                        <NavItem icon={<Settings size={24} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} />} label="Salas de reunião" />
+                        <NavItem
+                            icon={<Settings size={24} />}
+                            label="Sistema"
+                        />
+                        <NavItem
+                            icon={<Building size={24} />}
+                            label="Auditórios"
+                        />
+                        <NavItem
+                            icon={<ScreenShare size={24} />}
+                            label="Salas de reunião"
+                        />
                         <NavItem icon={<Box size={24} />} label="Coworking" />
                         <NavItem icon={<LogOut size={24} />} label="Sair" />
                     </div>
 
                     {/* Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <Card icon={<Building2 className="w-10 h-10" />} label="Empresas cadastradas" />
-                        <Card icon={<FolderPlus className="w-10 h-10" />} label="Cadastrar empresas" />
-                        <Card icon={<UserPlus className="w-10 h-10" />} label="Cadastrar gestor" />
-                        <Card icon={<MapPlus className="w-10 h-10" />} label="Cadastrar espaços" />
-                        <Card icon={<LayoutPanelLeft className="w-10 h-10" />} label="Espaços cadastrados" />
-                        <Card icon={<FileText className="w-10 h-10" />} label="Relatórios" />
+                        <Card
+                            icon={<Building2 className="w-10 h-10" />}
+                            label="Empresas cadastradas"
+                        />
+                        <Card
+                            icon={<FolderPlus className="w-10 h-10" />}
+                            label="Cadastrar empresas"
+                        />
+                        <Card
+                            icon={<UserPlus className="w-10 h-10" />}
+                            label="Cadastrar gestor"
+                        />
+                        <Card
+                            icon={<MapPlus className="w-10 h-10" />}
+                            label="Cadastrar espaços"
+                        />
+                        <Card
+                            icon={<LayoutPanelLeft className="w-10 h-10" />}
+                            label="Espaços cadastrados"
+                        />
+                        <Card
+                            icon={<FileText className="w-10 h-10" />}
+                            label="Relatórios"
+                        />
                     </div>
                 </main>
             </div>
@@ -158,7 +199,9 @@ export default function AdminDashboard() {
             {showProfileModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg relative">
-                        <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
+                        <h2 className="text-2xl font-bold mb-6 text-center">
+                            Informações Pessoais
+                        </h2>
 
                         {/* Foto */}
                         <div className="flex flex-col items-center mb-4">
@@ -191,7 +234,13 @@ export default function AdminDashboard() {
 
                         {/* Campos */}
                         <div className="space-y-3">
-                            {['nome', 'identidade', 'cpf', 'endereco', 'email'].map((field) => (
+                            {[
+                                'nome',
+                                'identidade',
+                                'cpf',
+                                'endereco',
+                                'email',
+                            ].map((field) => (
                                 <div key={field}>
                                     <label className="block text-sm font-medium capitalize">
                                         {field}:

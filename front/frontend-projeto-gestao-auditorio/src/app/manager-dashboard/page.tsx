@@ -18,7 +18,9 @@ import {
     FileText,
     LayoutPanelLeft,
     FolderPlus,
-    MapPlus, Trash2Icon, MailQuestionIcon
+    MapPlus,
+    Trash2Icon,
+    MailQuestionIcon,
 } from 'lucide-react';
 import Footer from '@/components/ui/footer';
 import Link from 'next/link';
@@ -54,8 +56,8 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -91,18 +93,48 @@ export default function AdminDashboard() {
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
-                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
-                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Nossos espaços" />
-                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
-                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
+                        <NavItem
+                            icon={<LayoutGrid size={24} strokeWidth={1.5} />}
+                            label="Entrar"
+                        />
+                        <NavItem
+                            icon={<User size={24} strokeWidth={1.5} />}
+                            label="Perfil"
+                        />
+                        <NavItem
+                            icon={<Box size={24} strokeWidth={1.5} />}
+                            label="Nossos espaços"
+                        />
+                        <NavItem
+                            icon={<Settings size={24} strokeWidth={1.5} />}
+                            label="Sistema"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} strokeWidth={1.5} />}
+                            label="Sair"
+                        />
                     </div>
 
                     {/* Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                        <Card icon={<UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Vincular colaborador" />
-                        <Card icon={<Trash2Icon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Excluir colaborador" />
-                        <Card icon={<MailQuestionIcon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />} label="Solicitações pendentes" />
+                        <Card
+                            icon={
+                                <UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
+                            }
+                            label="Vincular colaborador"
+                        />
+                        <Card
+                            icon={
+                                <Trash2Icon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
+                            }
+                            label="Excluir colaborador"
+                        />
+                        <Card
+                            icon={
+                                <MailQuestionIcon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
+                            }
+                            label="Solicitações pendentes"
+                        />
                     </div>
                 </main>
             </div>
