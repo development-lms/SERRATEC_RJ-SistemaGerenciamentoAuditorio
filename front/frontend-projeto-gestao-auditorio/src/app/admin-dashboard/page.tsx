@@ -20,6 +20,7 @@ import {
     Check,
     Upload,
 } from 'lucide-react';
+import { withAuth } from '@/components/withAuth';
 
 const NavItem = ({
     icon,
@@ -54,7 +55,7 @@ const Card = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
     </div>
 );
 
-export default function AdminDashboard() {
+function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
@@ -294,3 +295,5 @@ export default function AdminDashboard() {
         </div>
     );
 }
+
+export default withAuth(AdminDashboard, ['ROLE_ADMIN']);
