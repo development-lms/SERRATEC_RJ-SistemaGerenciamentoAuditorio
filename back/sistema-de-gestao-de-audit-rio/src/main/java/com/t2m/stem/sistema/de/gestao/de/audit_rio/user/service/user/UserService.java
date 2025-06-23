@@ -35,6 +35,11 @@ public class UserService {
                 .map(UserResponseDTO::from);
     }
 
+    public Page<UserRegistrationResponseDTO> getAllRequestUsers(Pageable pageable) {
+        return userRegistrationRequestRepository.findAll(pageable)
+                .map(UserRegistrationResponseDTO::from);
+    }
+
     public List<UserRegistrationResponseDTO> getUserByStatusPending(){
         List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository
                 .findByStatus(RequestStatus.PENDING)

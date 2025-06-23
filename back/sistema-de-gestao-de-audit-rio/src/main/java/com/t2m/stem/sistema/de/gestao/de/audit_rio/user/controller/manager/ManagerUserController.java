@@ -52,6 +52,18 @@ public class ManagerUserController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping({"/users/request"})
+    public ResponseEntity<Page<UserRegistrationResponseDTO>> getAllRequestUsers(
+            @PageableDefault(
+                    size = 20,
+                    sort = {"username"},
+                    direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        var users = userService.getAllRequestUsers(pageable);
+        return ResponseEntity.ok(users);
+    }
+
+    @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/user/{userId}"})
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable UUID userId) {
         var user = userService.getUserById(userId);

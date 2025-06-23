@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.admin;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.admin.AdminUserService;
@@ -42,6 +43,18 @@ public class AdminUserController {
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
         var users = userService.getAllUsers(pageable);
+        return ResponseEntity.ok(users);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/users/request"})
+    public ResponseEntity<Page<UserRegistrationResponseDTO>> getAllRequestUsers(
+            @PageableDefault(
+                    size = 20,
+                    sort = {"username"},
+                    direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        var users = userService.getAllRequestUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
