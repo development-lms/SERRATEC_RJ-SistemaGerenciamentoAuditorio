@@ -11,10 +11,15 @@ import {
     ScreenShare,
     Box,
     LogOut,
+    Pencil,
+    X,
 } from 'lucide-react';
 
-const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+const NavItem = ({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick?: () => void }) => (
+    <div
+        onClick={onClick}
+        className="flex flex-col items-center gap-1 cursor-pointer group"
+    >
         <div className="text-black dark:text-white group-hover:text-verde-t2m transition-colors">
             {icon}
         </div>
@@ -67,17 +72,19 @@ const empresas = [
 export default function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
+    const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
+                {/* Sidebar */}
                 <aside
                     className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
                 >
@@ -104,10 +111,15 @@ export default function AdminDashboard() {
                     )}
                 </aside>
 
+                {/* Main */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
                         <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
-                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
+                        <NavItem
+                            icon={<User size={24} strokeWidth={1.5} />}
+                            label="Perfil"
+                            onClick={() => setShowModal(true)}
+                        />
                         <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
                         <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
                         <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
@@ -152,6 +164,58 @@ export default function AdminDashboard() {
                     </div>
                 </main>
             </div>
+
+            {/* Modal de Informações Pessoais */}
+            {showModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md relative overflow-y-auto max-h-[90vh]">
+                        <button
+                            className="absolute top-4 right-4 text-black dark:text-white"
+                            onClick={() => setShowModal(false)}
+                        >
+                            <X size={24} />
+                        </button>
+
+                        <h2 className="text-2xl font-bold mb-4 text-center">Informações Pessoais</h2>
+
+                        <div className="flex flex-col items-center mb-4 relative">
+                            <div className="w-32 h-32 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center text-gray-600 dark:text-gray-300 text-sm">
+                                Sem foto
+                            </div>
+                            <button className="absolute bottom-0 right-[calc(50%-16px)] bg-verde-t2m text-white p-2 rounded-full hover:brightness-110">
+                                <Pencil size={16} />
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                            {[
+                                { label: 'Nome', value: 'João Silva' },
+                                { label: 'Identidade', value: '123456789' },
+                                { label: 'CPF', value: '000.000.000-00' },
+                                { label: 'Endereço', value: 'Rua das Flores, 123 - São Paulo - SP' },
+                                { label: 'Email', value: 'joao.silva@empresa.com' },
+                            ].map(({ label, value }) => (
+                                <div key={label}>
+                                    <label className="block font-semibold mb-1">{label}:</label>
+                                    <input
+                                        type="text"
+                                        value={value}
+                                        readOnly
+                                        className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex justify-center mt-6">
+                            <button className="flex items-center gap-2 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110">
+                                <Pencil size={16} />
+                                Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -16,9 +16,10 @@ import {
     LayoutPanelLeft,
     FolderPlus,
     MapPlus,
+    Upload,
     Pencil,
     Check,
-    Upload,
+    X,
 } from 'lucide-react';
 
 const NavItem = ({
@@ -157,7 +158,18 @@ export default function AdminDashboard() {
             {/* Modal de Informações Pessoais */}
             {showProfileModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg relative">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto relative">
+                        {/* Botão fechar */}
+                        <button
+                            onClick={() => {
+                                setShowProfileModal(false);
+                                setIsEditing(false);
+                            }}
+                            className="absolute top-4 right-4 text-gray-500 hover:text-red-500 transition"
+                        >
+                            <X size={24} />
+                        </button>
+
                         <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
 
                         {/* Foto */}
@@ -191,10 +203,14 @@ export default function AdminDashboard() {
 
                         {/* Campos */}
                         <div className="space-y-3">
-                            {['nome', 'identidade', 'cpf', 'endereco', 'email'].map((field) => (
+                            {['nome', 'identidade', 'cpf', 'email', 'endereco'].map((field) => (
                                 <div key={field}>
                                     <label className="block text-sm font-medium capitalize">
-                                        {field}:
+                                        {field === 'nome'
+                                            ? 'Nome completo:'
+                                            : field === 'endereco'
+                                            ? 'Residência:'
+                                            : field.charAt(0).toUpperCase() + field.slice(1) + ':'}
                                     </label>
                                     <input
                                         type="text"
@@ -229,15 +245,6 @@ export default function AdminDashboard() {
                                     <Check size={16} /> Confirmar
                                 </button>
                             )}
-                            <button
-                                onClick={() => {
-                                    setShowProfileModal(false);
-                                    setIsEditing(false);
-                                }}
-                                className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition"
-                            >
-                                Fechar
-                            </button>
                         </div>
                     </div>
                 </div>
