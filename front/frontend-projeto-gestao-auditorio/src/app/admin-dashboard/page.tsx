@@ -21,6 +21,8 @@ import {
     Pencil,
     Check,
     X,
+    MicVocal,
+    PackagePlus
 } from 'lucide-react';
 
 const NavItem = ({
@@ -195,8 +197,12 @@ export default function AdminDashboard() {
                             onClick={() => router.push('/registered-spaces')}
                         />
                         <Card
-                            icon={<FileText className="w-10 h-10" />}
-                            label="Relatórios"
+                            icon={<PackagePlus className="w-10 h-10" />}
+                            label="Cadastrar equipamentos"
+                        />
+                        <Card
+                            icon={<MicVocal className="w-10 h-10" />}
+                            label="Equipamentos cadastrados"
                         />
                     </div>
                 </main>
