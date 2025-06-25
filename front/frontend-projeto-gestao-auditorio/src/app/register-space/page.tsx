@@ -33,8 +33,8 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -42,14 +42,21 @@ export default function AdminDashboard() {
                 <aside
                     className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
                 >
-                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
+                    <button
+                        onClick={toggleSidebar}
+                        className="absolute top-4 right-4 hover:scale-110 transition"
+                    >
                         <Menu size={28} />
                     </button>
 
                     <div className="flex items-center mb-8 transition-opacity duration-300">
                         {!sidebarCollapsed && (
                             <img
-                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
                                 alt="T2M logo"
                                 className="h-28 mr-2"
                             />
@@ -58,33 +65,65 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2">
+                                Olá, administrador!
+                            </h2>
+                            <p className="mb-4">
+                                Seja bem-vindo ao ambiente virtual da T2M!
+                            </p>
+                            <p>
+                                Saiba mais sobre nossas ferramentas e confira as
+                                novidades da página inicial.
+                            </p>
                         </>
                     )}
                 </aside>
 
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
-                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
-                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
-                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" />
-                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
+                        <NavItem
+                            icon={<LayoutGrid size={24} strokeWidth={1.5} />}
+                            label="Entrar"
+                        />
+                        <NavItem
+                            icon={<User size={24} strokeWidth={1.5} />}
+                            label="Perfil"
+                        />
+                        <NavItem
+                            icon={<Settings size={24} strokeWidth={1.5} />}
+                            label="Sistema"
+                        />
+                        <NavItem
+                            icon={<Building size={24} strokeWidth={1.5} />}
+                            label="Auditórios"
+                        />
+                        <NavItem
+                            icon={<ScreenShare size={24} strokeWidth={1.5} />}
+                            label="Salas de reunião"
+                        />
+                        <NavItem
+                            icon={<Box size={24} strokeWidth={1.5} />}
+                            label="Coworking"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} strokeWidth={1.5} />}
+                            label="Sair"
+                        />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
-                        <h1 className="text-2xl font-bold mb-6 text-center">Cadastro de Espaço</h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center">
+                            Cadastro de Espaço
+                        </h1>
 
                         <div className="flex flex-col gap-4">
                             <label className="font-medium">
                                 Selecione o tipo de espaço:
                                 <select
                                     value={tipoEspaco}
-                                    onChange={e => setTipoEspaco(e.target.value)}
+                                    onChange={(e) =>
+                                        setTipoEspaco(e.target.value)
+                                    }
                                     className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
                                 >
                                     <option>Sala de reunião</option>

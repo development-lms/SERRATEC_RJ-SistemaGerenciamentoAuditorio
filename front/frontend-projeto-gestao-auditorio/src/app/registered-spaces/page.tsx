@@ -85,12 +85,10 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
-    const espacosFiltrados = espacos.filter(
-        (espaco) => espaco.tipo === filtro
-    );
+    const espacosFiltrados = espacos.filter((espaco) => espaco.tipo === filtro);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -202,7 +200,7 @@ export default function AdminDashboard() {
                                     >
                                         {tipo}
                                     </button>
-                                )
+                                ),
                             )}
                         </div>
 

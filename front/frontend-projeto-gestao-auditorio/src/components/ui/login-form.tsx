@@ -2,7 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +31,7 @@ export function LoginForm({
         formState: { isSubmitting },
     } = useForm<FormData>();
     const [error, setError] = useState<string | null>(null);
-    const router = useRouter();
+    const { login } = useAuth();
 
     const onSubmit = async (data: FormData) => {
         setError(null);
@@ -44,9 +44,8 @@ export function LoginForm({
                 },
             );
 
-            const { token } = response.data;
-            localStorage.setItem('token', token);
-            await router.push('/');
+            const token = response.data;
+            login(token);
         } catch (err: any) {
             const msg = err.response?.data?.message;
             setError(
@@ -72,8 +71,6 @@ export function LoginForm({
                                 {error}
                             </p>
                         )}
-
-                        {/* Campos de e-mail e senha */}
                         <div className="grid gap-6">
                             <div className="grid gap-3 text-verde-t2m">
                                 <Label htmlFor="email">E-mail</Label>
@@ -116,7 +113,10 @@ export function LoginForm({
 
             <div className="text-center text-sm text-verde-t2m">
                 Não possui uma conta?{' '}
-                <a href="/request-collaborator" className="underline underline-offset-4">
+                <a
+                    href="/request-collaborator"
+                    className="underline underline-offset-4"
+                >
                     Crie uma conta
                 </a>
             </div>

@@ -72,8 +72,8 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -81,14 +81,21 @@ export default function AdminDashboard() {
                 <aside
                     className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
                 >
-                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
+                    <button
+                        onClick={toggleSidebar}
+                        className="absolute top-4 right-4 hover:scale-110 transition"
+                    >
                         <Menu size={28} />
                     </button>
 
                     <div className="flex items-center mb-8 transition-opacity duration-300">
                         {!sidebarCollapsed && (
                             <img
-                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
                                 alt="T2M logo"
                                 className="h-28 mr-2"
                             />
@@ -97,26 +104,56 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2">
+                                Olá, administrador!
+                            </h2>
+                            <p className="mb-4">
+                                Seja bem-vindo ao ambiente virtual da T2M!
+                            </p>
+                            <p>
+                                Saiba mais sobre nossas ferramentas e confira as
+                                novidades da página inicial.
+                            </p>
                         </>
                     )}
                 </aside>
 
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="Entrar" />
-                        <NavItem icon={<User size={24} strokeWidth={1.5} />} label="Perfil" />
-                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} strokeWidth={1.5} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} strokeWidth={1.5} />} label="Salas de reunião" />
-                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Coworking" />
-                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" />
+                        <NavItem
+                            icon={<LayoutGrid size={24} strokeWidth={1.5} />}
+                            label="Entrar"
+                        />
+                        <NavItem
+                            icon={<User size={24} strokeWidth={1.5} />}
+                            label="Perfil"
+                        />
+                        <NavItem
+                            icon={<Settings size={24} strokeWidth={1.5} />}
+                            label="Sistema"
+                        />
+                        <NavItem
+                            icon={<Building size={24} strokeWidth={1.5} />}
+                            label="Auditórios"
+                        />
+                        <NavItem
+                            icon={<ScreenShare size={24} strokeWidth={1.5} />}
+                            label="Salas de reunião"
+                        />
+                        <NavItem
+                            icon={<Box size={24} strokeWidth={1.5} />}
+                            label="Coworking"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} strokeWidth={1.5} />}
+                            label="Sair"
+                        />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
-                        <h1 className="text-2xl font-bold mb-6 text-center">Empresas Cadastradas</h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center">
+                            Empresas Cadastradas
+                        </h1>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {empresas.map((empresa) => (
@@ -131,16 +168,32 @@ export default function AdminDashboard() {
                                             className="h-16 w-16 rounded-full bg-white p-1"
                                         />
                                         <div>
-                                            <h2 className="text-xl font-bold">{empresa.nome}</h2>
-                                            <p className="text-sm">{empresa.cnpj}</p>
+                                            <h2 className="text-xl font-bold">
+                                                {empresa.nome}
+                                            </h2>
+                                            <p className="text-sm">
+                                                {empresa.cnpj}
+                                            </p>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <p><span className="font-semibold">Telefone:</span> {empresa.telefone}</p>
-                                        <p><span className="font-semibold">Limite mensal:</span> 12 horas</p>
                                         <p>
-                                            <span className="font-semibold">Horas utilizadas:</span>{' '}
+                                            <span className="font-semibold">
+                                                Telefone:
+                                            </span>{' '}
+                                            {empresa.telefone}
+                                        </p>
+                                        <p>
+                                            <span className="font-semibold">
+                                                Limite mensal:
+                                            </span>{' '}
+                                            12 horas
+                                        </p>
+                                        <p>
+                                            <span className="font-semibold">
+                                                Horas utilizadas:
+                                            </span>{' '}
                                             <span className="bg-white text-black px-2 py-1 rounded-lg">
                                                 {empresa.horasUtilizadas} horas
                                             </span>
