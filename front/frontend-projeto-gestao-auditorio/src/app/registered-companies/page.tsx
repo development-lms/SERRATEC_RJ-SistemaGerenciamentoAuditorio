@@ -183,8 +183,8 @@ export default function AdminDashboard() {
                 {/* Main */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid />} label="Entrar" />
-                        <NavItem icon={<User />} label="Perfil" />
+                        <NavItem icon={<LayoutGrid />} label="Início"/>
+                        <NavItem icon={<User />} label="Perfil"  />
                         <NavItem icon={<Settings />} label="Sistema" />
                         <NavItem icon={<Building />} label="Auditórios" />
                         <NavItem icon={<ScreenShare />} label="Salas" />
