@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
     Menu,
     LayoutGrid,
@@ -17,8 +18,19 @@ import {
     Plus,
 } from 'lucide-react';
 
-const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="flex flex-col items-center gap-1 cursor-pointer group">
+const NavItem = ({
+    icon,
+    label,
+    onClick,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    onClick?: () => void;
+}) => (
+    <div
+        onClick={onClick}
+        className="flex flex-col items-center gap-1 cursor-pointer group"
+    >
         <div className="text-black dark:text-white group-hover:text-verde-t2m transition-colors">
             {icon}
         </div>
@@ -29,6 +41,7 @@ const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
 );
 
 export default function AdminDashboard() {
+    const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [filtro, setFiltro] = useState('Coworking');
     const [espacos, setEspacos] = useState([
@@ -195,16 +208,14 @@ export default function AdminDashboard() {
                     )}
                 </aside>
 
-                {/* Main content */}
+                {/* Navbar */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} />} label="Entrar" />
+                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem icon={<User size={24} />} label="Perfil" />
-                        <NavItem icon={<Settings size={24} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} />} label="Salas de reunião" />
-                        <NavItem icon={<Box size={24} />} label="Coworking" />
-                        <NavItem icon={<LogOut size={24} />} label="Sair" />
+                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
+                        <NavItem icon={<Settings size={24} />} label="Configurações"/>
+                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
