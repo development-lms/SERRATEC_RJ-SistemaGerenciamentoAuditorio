@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
     Moon,
     Menu,
@@ -89,6 +90,8 @@ export default function AdminDashboard() {
     const [modoEdicao, setModoEdicao] = useState(false);
     const [editandoNome, setEditandoNome] = useState<{ tipo: 'gestor' | 'colaborador'; nome: string } | null>(null);
 
+    const router = useRouter();
+
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
@@ -165,6 +168,7 @@ export default function AdminDashboard() {
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
+
                 {/* Sidebar */}
                 <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all`}>
                     <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
@@ -180,16 +184,14 @@ export default function AdminDashboard() {
                     )}
                 </aside>
 
-                {/* Main */}
+                {/* Navbar */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid />} label="Início"/>
+                        <NavItem icon={<LayoutGrid />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem icon={<User />} label="Perfil"  />
+                        <NavItem icon={<Box />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
                         <NavItem icon={<Settings />} label="Sistema" />
-                        <NavItem icon={<Building />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare />} label="Salas" />
-                        <NavItem icon={<Box />} label="Coworking" />
-                        <NavItem icon={<LogOut />} label="Sair" />
+                        <NavItem icon={<LogOut />} label="Sair" onClick={() => router.push('/')} />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
