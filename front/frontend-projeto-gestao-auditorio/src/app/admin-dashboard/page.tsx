@@ -156,17 +156,15 @@ export default function AdminDashboard() {
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} />} label="Entrar" />
+                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')} />
                         <NavItem
                             icon={<User size={24} />}
                             label="Perfil"
                             onClick={() => setShowProfileModal(true)}
                         />
-                        <NavItem icon={<Settings size={24} />} label="Sistema" />
-                        <NavItem icon={<Building size={24} />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare size={24} />} label="Salas de reunião" />
-                        <NavItem icon={<Box size={24} />} label="Coworking" />
-                        <NavItem icon={<LogOut size={24} />} label="Sair" />
+                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
+                        <NavItem icon={<Settings size={24} />} label="Configurações" />
+                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
                     </div>
 
                     {/* Cards */}
@@ -199,10 +197,12 @@ export default function AdminDashboard() {
                         <Card
                             icon={<PackagePlus className="w-10 h-10" />}
                             label="Cadastrar equipamentos"
+                            onClick={() => router.push('/register-equipment')}
                         />
                         <Card
                             icon={<MicVocal className="w-10 h-10" />}
                             label="Equipamentos cadastrados"
+                            onClick={() => router.push('/registered-equipment')}
                         />
                     </div>
                 </main>
