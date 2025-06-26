@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
     Menu,
     LayoutGrid,
@@ -46,6 +47,7 @@ const equipamentosIniciais = [
 ];
 
 export default function DashboardEquipamentos() {
+    const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
     const [equipamentos, setEquipamentos] = useState(
@@ -95,13 +97,11 @@ export default function DashboardEquipamentos() {
 
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid />} label="Entrar" />
+                        <NavItem icon={<LayoutGrid />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem icon={<User />} label="Perfil" />
-                        <NavItem icon={<Settings />} label="Sistema" />
-                        <NavItem icon={<Building />} label="Auditórios" />
-                        <NavItem icon={<ScreenShare />} label="Salas" />
-                        <NavItem icon={<Box />} label="Coworking" />
-                        <NavItem icon={<LogOut />} label="Sair" />
+                        <NavItem icon={<Box />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
+                        <NavItem icon={<Settings />} label="Configurações" />
+                        <NavItem icon={<LogOut />} label="Sair" onClick={() => router.push('/')} />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
