@@ -96,6 +96,7 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
+
     const abrirModal = (empresa: any) => {
         setEmpresaSelecionada({ ...empresa });
         setModoEdicao(false);
@@ -165,9 +166,11 @@ export default function AdminDashboard() {
         setEditandoNome(null);
     };
 
+
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
+
 
                 {/* Sidebar */}
                 <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all`}>
@@ -180,6 +183,7 @@ export default function AdminDashboard() {
                             <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
                             <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
                             <p>Saiba mais sobre nossas ferramentas na página inicial.</p>
+
                         </>
                     )}
                 </aside>
@@ -187,15 +191,19 @@ export default function AdminDashboard() {
                 {/* Navbar */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all">
                     <div className="flex justify-between items-center gap-5 mb-8">
+
                         <NavItem icon={<LayoutGrid />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem icon={<User />} label="Perfil"  />
                         <NavItem icon={<Box />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
                         <NavItem icon={<Settings />} label="Sistema" />
                         <NavItem icon={<LogOut />} label="Sair" onClick={() => router.push('/')} />
+
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
-                        <h1 className="text-2xl font-bold mb-6 text-center">Empresas Cadastradas</h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center">
+                            Empresas Cadastradas
+                        </h1>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {empresas.map((empresa) => (
@@ -207,14 +215,20 @@ export default function AdminDashboard() {
                                     <div className="flex items-center gap-4">
                                         <img src={empresa.logo} alt="Logo" className="h-16 w-16 rounded-full bg-white p-1" />
                                         <div>
-                                            <h2 className="text-xl font-bold">{empresa.nome}</h2>
-                                            <p className="text-sm">{empresa.cnpj}</p>
+                                            <h2 className="text-xl font-bold">
+                                                {empresa.nome}
+                                            </h2>
+                                            <p className="text-sm">
+                                                {empresa.cnpj}
+                                            </p>
                                         </div>
                                     </div>
                                     <div>
+
                                         <p><span className="font-semibold">Telefone:</span> {empresa.telefone}</p>
                                         <p><span className="font-semibold">Limite mensal:</span> {empresa.limiteHoras} horas</p>
                                         <p><span className="font-semibold">Horas utilizadas:</span> {empresa.horasUtilizadas} horas</p>
+
                                     </div>
                                 </div>
                             ))}

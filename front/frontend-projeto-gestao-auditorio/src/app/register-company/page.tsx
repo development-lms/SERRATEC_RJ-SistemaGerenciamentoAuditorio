@@ -62,8 +62,8 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -97,7 +97,11 @@ export default function AdminDashboard() {
                     <div className="flex items-center mb-8 transition-opacity duration-300">
                         {!sidebarCollapsed && (
                             <img
-                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
                                 alt="T2M logo"
                                 className="h-28 mr-2"
                             />
@@ -106,9 +110,16 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2">
+                                Olá, administrador!
+                            </h2>
+                            <p className="mb-4">
+                                Seja bem-vindo ao ambiente virtual da T2M!
+                            </p>
+                            <p>
+                                Saiba mais sobre nossas ferramentas e confira as
+                                novidades da página inicial.
+                            </p>
                         </>
                     )}
                 </aside>
@@ -117,6 +128,7 @@ export default function AdminDashboard() {
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
+
                         <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem
                             icon={<User size={24} strokeWidth={1.5} />}
@@ -126,11 +138,14 @@ export default function AdminDashboard() {
                         <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
                         <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Configurações" />
                         <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" onClick={() => router.push('/')}/>
+
                     </div>
 
                     {/* Formulário de cadastro de empresa */}
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
-                        <h1 className="text-2xl font-bold mb-6 text-center">Cadastro de Empresa</h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center">
+                            Cadastro de Empresa
+                        </h1>
 
                         <div className="flex flex-col gap-4">
                             <label className="font-medium">

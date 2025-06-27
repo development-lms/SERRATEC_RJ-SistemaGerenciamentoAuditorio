@@ -129,11 +129,11 @@ export default function AdminDashboard() {
     const [editando, setEditando] = useState(false);
     const [dadosEditaveis, setDadosEditaveis] = useState<any>({});
 
+
     const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
 
-    const espacosFiltrados = espacos.filter(
-        (espaco) => espaco.tipo === filtro
-    );
+
+    const espacosFiltrados = espacos.filter((espaco) => espaco.tipo === filtro);
 
     const handleExcluir = (id: number) => {
         setEspacos(prev => prev.filter(espaco => espaco.id !== id));
@@ -224,6 +224,7 @@ export default function AdminDashboard() {
                         </h1>
 
                         <div className="flex justify-center gap-4 mb-6">
+
                             {['Coworking', 'Auditório', 'Sala de Reunião'].map((tipo) => (
                                 <button
                                     key={tipo}
@@ -237,6 +238,7 @@ export default function AdminDashboard() {
                                     {tipo}
                                 </button>
                             ))}
+
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

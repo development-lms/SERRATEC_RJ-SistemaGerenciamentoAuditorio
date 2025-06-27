@@ -1,0 +1,108 @@
+'use client';
+
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
+
+// Interface para o payload decodificado do token
+interface DecodedToken {
+    sub: string;
+    roles: string[];
+    iat: number;
+    exp: number;
+}
+
+// Interface para os dados do usuário
+interface User {
+    email: string;
+    roles: string[];
+}
+
+// Interface para o valor do contexto
+interface AuthContextType {
+    user: User | null;
+    token: string | null;
+    login: (token: string) => void;
+    logout: () => void;
+    hasRole: (role: string) => boolean;
+    isAuthenticated: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [user, setUser] = useState<User | null>(null);
+    const [token, setToken] = useState<string | null>(null);
+    const router = useRouter();
+
+    useEffect(() => {
+        const storedToken = localStorage.getItem('token');
+        if (storedToken) {
+            try {
+                const decodedToken = jwtDecode<DecodedToken>(storedToken);
+                if (decodedToken.exp * 1000 > Date.now()) {
+                    setToken(storedToken);
+                    setUser({ email: decodedToken.sub, roles: decodedToken.roles });
+                } else {
+                    localStorage.removeItem('token');
+                }
+            } catch (error) {
+                console.error("Failed to decode token:", error);
+                localStorage.removeItem('token');
+            }
+        }
+    }, []);
+
+    const login = (newToken: string) => {
+        try {
+            const decodedToken = jwtDecode<DecodedToken>(newToken);
+            const roles = decodedToken.roles || [];
+
+            localStorage.setItem('token', newToken);
+            setToken(newToken);
+            setUser({ email: decodedToken.sub, roles: roles });
+
+            if (roles.includes('ROLE_ADMIN')) {
+                router.push('/admin-dashboard');
+            }
+             else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error("Failed to process token on login:", error);
+            logout();
+        }
+    };
+
+    const logout = () => {
+        localStorage.removeItem('token');
+        setToken(null);
+        setUser(null);
+        router.push('/login');
+    };
+
+    const hasRole = (role: string): boolean => {
+        return user?.roles.includes(role) ?? false;
+    };
+    
+    const isAuthenticated = !!user;
+
+    const value = {
+        user,
+        token,
+        login,
+        logout,
+        hasRole,
+        isAuthenticated,
+    };
+
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+    if (context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }
+    return context;
+};

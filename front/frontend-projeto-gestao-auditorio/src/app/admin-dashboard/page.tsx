@@ -24,6 +24,7 @@ import {
     MicVocal,
     PackagePlus
 } from 'lucide-react';
+import { withAuth } from '@/components/withAuth';
 
 const NavItem = ({
     icon,
@@ -69,7 +70,7 @@ const Card = ({
     </div>
 );
 
-export default function AdminDashboard() {
+function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
@@ -90,19 +91,19 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-    const toggleDarkMode = () => setDarkMode(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+        setProfileData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+            setProfileData((prev) => ({ ...prev, foto: imageUrl }));
         }
     };
 
@@ -157,15 +158,19 @@ export default function AdminDashboard() {
                     
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
+
                         <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')} />
+
                         <NavItem
                             icon={<User size={24} />}
                             label="Perfil"
                             onClick={() => setShowProfileModal(true)}
                         />
+
                         <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
                         <NavItem icon={<Settings size={24} />} label="Configurações" />
                         <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
+
                     </div>
 
                     {/* Cards */}
@@ -173,26 +178,35 @@ export default function AdminDashboard() {
                         <Card
                             icon={<Building2 className="w-10 h-10" />}
                             label="Empresas cadastradas"
+
                             onClick={() => router.push('/registered-companies')}
+
                         />
                         <Card
                             icon={<FolderPlus className="w-10 h-10" />}
                             label="Cadastrar empresas"
+
                             onClick={() => router.push('/register-company')}
+
                         />
                         <Card
                             icon={<UserPlus className="w-10 h-10" />}
                             label="Cadastrar gestor"
+
                             onClick={() => router.push('/register-manager')}
+
                         />
                         <Card
                             icon={<MapPlus className="w-10 h-10" />}
                             label="Cadastrar espaços"
+
                             onClick={() => router.push('/register-space')}
+
                         />
                         <Card
                             icon={<LayoutPanelLeft className="w-10 h-10" />}
                             label="Espaços cadastrados"
+
                             onClick={() => router.push('/registered-spaces')}
                         />
                         <Card
@@ -204,6 +218,7 @@ export default function AdminDashboard() {
                             icon={<MicVocal className="w-10 h-10" />}
                             label="Equipamentos cadastrados"
                             onClick={() => router.push('/registered-equipment')}
+
                         />
                     </div>
                 </main>
@@ -212,6 +227,7 @@ export default function AdminDashboard() {
             {/* Modal de Informações Pessoais */}
             {showProfileModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto relative">
                         <button
                             onClick={() => {
@@ -222,6 +238,7 @@ export default function AdminDashboard() {
                         >
                             <X size={24} />
                         </button>
+
 
                         <h2 className="text-2xl font-bold mb-6 text-center">
                             Informações Pessoais
@@ -256,6 +273,7 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="space-y-3">
+
                             {['nome', 'identidade', 'cpf', 'email', 'endereco'].map(
                                 (field) => (
                                     <div key={field}>
@@ -283,6 +301,7 @@ export default function AdminDashboard() {
                                     </div>
                                 )
                             )}
+
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6">
@@ -308,3 +327,5 @@ export default function AdminDashboard() {
         </div>
     );
 }
+
+export default withAuth(AdminDashboard, ['ROLE_ADMIN']);
