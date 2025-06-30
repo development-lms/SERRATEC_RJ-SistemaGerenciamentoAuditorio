@@ -13,6 +13,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.Scheduli
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -36,6 +37,13 @@ public class SchedulingApprovalService {
     public SchedulingResponseDTO approveScheduling(UUID id) {
         SchedulingRegisterRequest request = validateScheduling(id, schedulingRegisterRequestRepository);
         User currentUser = userValidator.getAuthenticatedUser();
+
+        if (!currentUser.getRole().equals(UserRole.MANAGER)) {
+            throw new IllegalArgumentException("Only managers can approve requests.");
+        }
+        if (!request.getCompany().getCompanyId().equals(currentUser.getCompany().getCompanyId())) {
+            throw new IllegalArgumentException("Only managers from the same company can approve requests.");
+        }
 
         Scheduling scheduling = buildSchedulingFromRequest(request);
         updateRequestAsApproved(request, currentUser);

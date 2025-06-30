@@ -85,4 +85,6 @@ public class ManagerSchedulingService {
 
         return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
     }
+
+
 }

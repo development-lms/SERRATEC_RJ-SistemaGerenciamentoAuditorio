@@ -52,6 +52,13 @@ public class ManagerSchedulingController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping({"/scheduling/status/pending"})
+    public ResponseEntity<List<SchedulingRegisterResponseDTO>> getSchedulingByStatusPending() {
+        var scheduling = schedulingService.getSchedulingByStatusPending();
+        return ResponseEntity.ok(scheduling);
+    }
+
+    @PreAuthorize("hasRole('MANAGER')")
     @PostMapping({"/scheduling"})
     public ResponseEntity<SchedulingRegisterResponseDTO> schedulingRegistrationRequest(@RequestBody SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
         var schedulingRegistrationRequest = managerSchedulingService.managerSchedulingRegistrationRequest(schedulingRegisterRequestDTO);
