@@ -161,18 +161,18 @@ export default function AppointmentCalendar() {
     // Pega o nome dos mêses
     const getMonthName = (month: number) => {
         const monthNames = [
-            'January',
-            'February',
-            'March',
-            'April',
-            'May',
-            'June',
-            'July',
-            'August',
-            'September',
-            'October',
-            'November',
-            'December',
+            'Janeiro',
+            'Fevereiro',
+            'Março',
+            'Abril',
+            'Maio',
+            'Junho',
+            'Julho',
+            'Agosto',
+            'Setembro',
+            'Outubro',
+            'Novembro',
+            'Dezembro',
         ];
         return monthNames[month];
     };
@@ -237,7 +237,7 @@ export default function AppointmentCalendar() {
 
     // Formata data
     const formatDate = (date: Date) => {
-        return date.toLocaleDateString('en-US', {
+        return date.toLocaleDateString('pt-BR', {
             month: 'long',
             day: 'numeric',
         });
@@ -246,7 +246,7 @@ export default function AppointmentCalendar() {
     // Pega o nome do dia
     const getDayName = (date: Date) => {
         return date
-            .toLocaleDateString('en-US', { weekday: 'short' })
+            .toLocaleDateString('pt-BR', { weekday: 'short' })
             .toUpperCase();
     };
 
@@ -318,7 +318,7 @@ export default function AppointmentCalendar() {
 
         return (
             <div className="grid grid-cols-7 gap-1">
-                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(
                     (day) => (
                         <div
                             key={day}
@@ -547,12 +547,12 @@ export default function AppointmentCalendar() {
                 <div className="flex items-center gap-2 mb-6">
                     <CalendarIcon className="h-6 w-6 text-teal-600" />
                     <h1 className="text-xl font-semibold text-gray-800">
-                        Calendar
+                        Calendário
                     </h1>
                 </div>
 
                 <Button className="mb-6 bg-blue-500 hover:bg-blue-600">
-                    <Plus className="h-4 w-4 mr-2" /> Create
+                    <Plus className="h-4 w-4 mr-2" /> Agendar
                 </Button>
 
                 {/* Mini Calendar */}
@@ -582,7 +582,7 @@ export default function AppointmentCalendar() {
                     </div>
 
                     <div className="grid grid-cols-7 gap-1 text-center">
-                        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
+                        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((day, idx) => (
                             <div
                                 key={`${day}-${idx}`}
                                 className="text-xs font-medium text-gray-500"
@@ -626,7 +626,7 @@ export default function AppointmentCalendar() {
                 {/* My Calendars */}
                 <div>
                     <h2 className="text-sm font-medium text-gray-700 mb-2">
-                        My calendars
+                        Meus Calendários
                     </h2>
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -661,7 +661,7 @@ export default function AppointmentCalendar() {
                 <div className="bg-white border-b p-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Button variant="outline" onClick={goToToday}>
-                            Today
+                            Hoje
                         </Button>
                         <div className="flex items-center gap-1">
                             <Button
@@ -712,7 +712,7 @@ export default function AppointmentCalendar() {
                         <div className="relative">
                             <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-gray-500" />
                             <Input
-                                placeholder="Search"
+                                placeholder="Pesquisar"
                                 className="pl-9 w-64 bg-gray-100 border-gray-200"
                             />
                         </div>
@@ -724,9 +724,9 @@ export default function AppointmentCalendar() {
                             onValueChange={(value) => setView(value)}
                         >
                             <TabsList>
-                                <TabsTrigger value="day">Day</TabsTrigger>
-                                <TabsTrigger value="week">Week</TabsTrigger>
-                                <TabsTrigger value="month">Month</TabsTrigger>
+                                <TabsTrigger value="day">Dia</TabsTrigger>
+                                <TabsTrigger value="week">Semana</TabsTrigger>
+                                <TabsTrigger value="month">Mês</TabsTrigger>
                             </TabsList>
                         </Tabs>
                     </div>
