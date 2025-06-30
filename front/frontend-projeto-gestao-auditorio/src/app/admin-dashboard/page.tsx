@@ -22,7 +22,7 @@ import {
     Check,
     X,
     MicVocal,
-    PackagePlus
+    PackagePlus,
 } from 'lucide-react';
 import { withAuth } from '@/components/withAuth';
 
@@ -155,11 +155,13 @@ function AdminDashboard() {
 
                 {/* Conteúdo principal */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
-                    
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-
-                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')} />
+                        <NavItem
+                            icon={<LayoutGrid size={24} />}
+                            label="Início"
+                            onClick={() => router.push('/admin-dashboard')}
+                        />
 
                         <NavItem
                             icon={<User size={24} />}
@@ -167,10 +169,20 @@ function AdminDashboard() {
                             onClick={() => setShowProfileModal(true)}
                         />
 
-                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
-                        <NavItem icon={<Settings size={24} />} label="Configurações" />
-                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
-
+                        <NavItem
+                            icon={<Box size={24} />}
+                            label="Nossos espaços"
+                            onClick={() => router.push('/our-spaces')}
+                        />
+                        <NavItem
+                            icon={<Settings size={24} />}
+                            label="Configurações"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} />}
+                            label="Sair"
+                            onClick={() => router.push('/')}
+                        />
                     </div>
 
                     {/* Cards */}
@@ -178,35 +190,26 @@ function AdminDashboard() {
                         <Card
                             icon={<Building2 className="w-10 h-10" />}
                             label="Empresas cadastradas"
-
                             onClick={() => router.push('/registered-companies')}
-
                         />
                         <Card
                             icon={<FolderPlus className="w-10 h-10" />}
                             label="Cadastrar empresas"
-
                             onClick={() => router.push('/register-company')}
-
                         />
                         <Card
                             icon={<UserPlus className="w-10 h-10" />}
                             label="Cadastrar gestor"
-
                             onClick={() => router.push('/register-manager')}
-
                         />
                         <Card
                             icon={<MapPlus className="w-10 h-10" />}
                             label="Cadastrar espaços"
-
                             onClick={() => router.push('/register-space')}
-
                         />
                         <Card
                             icon={<LayoutPanelLeft className="w-10 h-10" />}
                             label="Espaços cadastrados"
-
                             onClick={() => router.push('/registered-spaces')}
                         />
                         <Card
@@ -218,7 +221,6 @@ function AdminDashboard() {
                             icon={<MicVocal className="w-10 h-10" />}
                             label="Equipamentos cadastrados"
                             onClick={() => router.push('/registered-equipment')}
-
                         />
                     </div>
                 </main>
@@ -227,7 +229,6 @@ function AdminDashboard() {
             {/* Modal de Informações Pessoais */}
             {showProfileModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto relative">
                         <button
                             onClick={() => {
@@ -238,7 +239,6 @@ function AdminDashboard() {
                         >
                             <X size={24} />
                         </button>
-
 
                         <h2 className="text-2xl font-bold mb-6 text-center">
                             Informações Pessoais
@@ -273,35 +273,37 @@ function AdminDashboard() {
                         </div>
 
                         <div className="space-y-3">
-
-                            {['nome', 'identidade', 'cpf', 'email', 'endereco'].map(
-                                (field) => (
-                                    <div key={field}>
-                                        <label className="block text-sm font-medium capitalize">
-                                            {field === 'nome'
-                                                ? 'Nome completo:'
-                                                : field === 'endereco'
-                                                ? 'Residência:'
-                                                : field.charAt(0).toUpperCase() +
-                                                  field.slice(1) +
-                                                  ':'}
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name={field}
-                                            value={(profileData as any)[field]}
-                                            onChange={handleInputChange}
-                                            readOnly={!isEditing}
-                                            className={`mt-1 w-full rounded-md border px-3 py-2 text-sm ${
-                                                isEditing
-                                                    ? 'bg-white dark:bg-gray-700 border-gray-300'
-                                                    : 'bg-gray-100 dark:bg-gray-700 border-transparent'
-                                            }`}
-                                        />
-                                    </div>
-                                )
-                            )}
-
+                            {[
+                                'nome',
+                                'identidade',
+                                'cpf',
+                                'email',
+                                'endereco',
+                            ].map((field) => (
+                                <div key={field}>
+                                    <label className="block text-sm font-medium capitalize">
+                                        {field === 'nome'
+                                            ? 'Nome completo:'
+                                            : field === 'endereco'
+                                              ? 'Residência:'
+                                              : field.charAt(0).toUpperCase() +
+                                                field.slice(1) +
+                                                ':'}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={field}
+                                        value={(profileData as any)[field]}
+                                        onChange={handleInputChange}
+                                        readOnly={!isEditing}
+                                        className={`mt-1 w-full rounded-md border px-3 py-2 text-sm ${
+                                            isEditing
+                                                ? 'bg-white dark:bg-gray-700 border-gray-300'
+                                                : 'bg-gray-100 dark:bg-gray-700 border-transparent'
+                                        }`}
+                                    />
+                                </div>
+                            ))}
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6">

@@ -33,39 +33,53 @@ export default function Home() {
                                 {
                                     icon: <Box className="h-6 w-6" />,
                                     label: 'Nossos espaços',
+                                    href: '/our-spaces',
                                 },
                                 {
                                     icon: (
                                         <UsersRoundIcon className="h-6 w-6" />
                                     ),
                                     label: 'Associados',
+                                    href: '/error-404',
                                 },
                                 {
                                     icon: <MapPin className="h-6 w-6" />,
                                     label: 'Localizações',
+                                    href: '/error-404',
                                 },
                                 {
                                     icon: <Headphones className="h-6 w-6" />,
                                     label: 'Contato',
+                                    href: '/error-404',
                                 },
                                 {
                                     icon: <Users className="h-6 w-6" />,
                                     label: 'Nosso time',
+                                    href: '/about-us',
                                 },
-                            ].map((item, i) => (
-                                <div
-                                    key={i}
-                                    className="group flex flex-col items-center gap-2 p-3 hover:cursor-pointer"
-                                    data-tooltip-content={`Ver ${item.label}`}
-                                >
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-700 group-hover:bg-teal-50 group-hover:text-teal-600 transition-colors">
-                                        {item.icon}
+                            ].map((item, i) => {
+                                const itemContent = (
+                                    <div
+                                        className="group flex flex-col items-center gap-2 p-3 hover:cursor-pointer"
+                                        data-tooltip-content={`Ver ${item.label}`}
+                                    >
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-700 group-hover:bg-teal-50 group-hover:text-teal-600 transition-colors">
+                                            {item.icon}
+                                        </div>
+                                        <span className="text-sm font-medium text-gray-700">
+                                            {item.label}
+                                        </span>
                                     </div>
-                                    <span className="text-sm font-medium text-gray-700">
-                                        {item.label}
-                                    </span>
-                                </div>
-                            ))}
+                                );
+                                if (item.href) {
+                                    return (
+                                        <Link key={i} href={item.href}>
+                                            {itemContent}
+                                        </Link>
+                                    );
+                                }
+                                return <div key={i}>{itemContent}</div>;
+                            })}
                         </div>
                     </div>
                 </section>
@@ -156,7 +170,7 @@ export default function Home() {
                         </div>
                     </div>
                 </section>
-                
+
                 {/* Cartões de Conteúdo */}
                 <section className="py-16">
                     <div className="container mx-auto px-4 sm:px-6 lg:px-8">

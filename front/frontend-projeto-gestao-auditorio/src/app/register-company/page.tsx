@@ -57,7 +57,6 @@ export default function AdminDashboard() {
 
     const router = useRouter();
 
-
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
@@ -67,14 +66,14 @@ export default function AdminDashboard() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+        setProfileData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+            setProfileData((prev) => ({ ...prev, foto: imageUrl }));
         }
     };
 
@@ -128,17 +127,30 @@ export default function AdminDashboard() {
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
-
-                        <NavItem icon={<LayoutGrid size={24} strokeWidth={1.5} />} label="início" onClick={() => router.push('/admin-dashboard')}/>
+                        <NavItem
+                            icon={<LayoutGrid size={24} strokeWidth={1.5} />}
+                            label="início"
+                            onClick={() => router.push('/admin-dashboard')}
+                        />
                         <NavItem
                             icon={<User size={24} strokeWidth={1.5} />}
                             label="Perfil"
                             onClick={() => setShowProfileModal(true)}
                         />
-                        <NavItem icon={<Box size={24} strokeWidth={1.5} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
-                        <NavItem icon={<Settings size={24} strokeWidth={1.5} />} label="Configurações" />
-                        <NavItem icon={<LogOut size={24} strokeWidth={1.5} />} label="Sair" onClick={() => router.push('/')}/>
-
+                        <NavItem
+                            icon={<Box size={24} strokeWidth={1.5} />}
+                            label="Nossos espaços"
+                            onClick={() => router.push('/our-spaces')}
+                        />
+                        <NavItem
+                            icon={<Settings size={24} strokeWidth={1.5} />}
+                            label="Configurações"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} strokeWidth={1.5} />}
+                            label="Sair"
+                            onClick={() => router.push('/')}
+                        />
                     </div>
 
                     {/* Formulário de cadastro de empresa */}
@@ -234,7 +246,9 @@ export default function AdminDashboard() {
                             <X size={24} />
                         </button>
 
-                        <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
+                        <h2 className="text-2xl font-bold mb-6 text-center">
+                            Informações Pessoais
+                        </h2>
 
                         {/* Foto */}
                         <div className="flex flex-col items-center mb-4">
@@ -267,14 +281,22 @@ export default function AdminDashboard() {
 
                         {/* Campos */}
                         <div className="space-y-3">
-                            {['nome', 'identidade', 'cpf', 'email', 'endereco'].map((field) => (
+                            {[
+                                'nome',
+                                'identidade',
+                                'cpf',
+                                'email',
+                                'endereco',
+                            ].map((field) => (
                                 <div key={field}>
                                     <label className="block text-sm font-medium capitalize">
                                         {field === 'nome'
                                             ? 'Nome completo:'
                                             : field === 'endereco'
-                                            ? 'Residência:'
-                                            : field.charAt(0).toUpperCase() + field.slice(1) + ':'}
+                                              ? 'Residência:'
+                                              : field.charAt(0).toUpperCase() +
+                                                field.slice(1) +
+                                                ':'}
                                     </label>
                                     <input
                                         type="text"

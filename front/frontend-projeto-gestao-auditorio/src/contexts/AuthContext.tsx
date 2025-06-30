@@ -1,6 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    ReactNode,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 
@@ -42,12 +48,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 const decodedToken = jwtDecode<DecodedToken>(storedToken);
                 if (decodedToken.exp * 1000 > Date.now()) {
                     setToken(storedToken);
-                    setUser({ email: decodedToken.sub, roles: decodedToken.roles });
+                    setUser({
+                        email: decodedToken.sub,
+                        roles: decodedToken.roles,
+                    });
                 } else {
                     localStorage.removeItem('token');
                 }
             } catch (error) {
-                console.error("Failed to decode token:", error);
+                console.error('Failed to decode token:', error);
                 localStorage.removeItem('token');
             }
         }
@@ -64,12 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             if (roles.includes('ROLE_ADMIN')) {
                 router.push('/admin-dashboard');
-            }
-             else {
+            } else {
                 router.push('/');
             }
         } catch (error) {
-            console.error("Failed to process token on login:", error);
+            console.error('Failed to process token on login:', error);
             logout();
         }
     };
@@ -84,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const hasRole = (role: string): boolean => {
         return user?.roles.includes(role) ?? false;
     };
-    
+
     const isAuthenticated = !!user;
 
     const value = {
@@ -96,7 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
     };
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    );
 }
 
 export const useAuth = () => {

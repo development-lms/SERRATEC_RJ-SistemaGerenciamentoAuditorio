@@ -52,11 +52,13 @@ export default function CadastroEquipamentos() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    ) => {
         const { name, value } = e.target;
-        setDetalhes(prev => ({ ...prev, [name]: value }));
+        setDetalhes((prev) => ({ ...prev, [name]: value }));
     };
 
     const equipamentos = [
@@ -147,7 +149,11 @@ export default function CadastroEquipamentos() {
                     <div className="flex items-center mb-8 transition-opacity duration-300">
                         {!sidebarCollapsed && (
                             <img
-                                src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'}
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
                                 alt="T2M logo"
                                 className="h-28 mr-2"
                             />
@@ -156,10 +162,15 @@ export default function CadastroEquipamentos() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <h2 className="text-xl font-bold mb-2">
+                                Olá, administrador!
+                            </h2>
+                            <p className="mb-4">
+                                Seja bem-vindo ao ambiente virtual da T2M!
+                            </p>
                             <p>
-                                Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.
+                                Saiba mais sobre nossas ferramentas e confira as
+                                novidades da página inicial.
                             </p>
                         </>
                     )}
@@ -168,11 +179,26 @@ export default function CadastroEquipamentos() {
                 {/* Navbar */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
+                        <NavItem
+                            icon={<LayoutGrid size={24} />}
+                            label="Início"
+                            onClick={() => router.push('/admin-dashboard')}
+                        />
                         <NavItem icon={<User size={24} />} label="Perfil" />
-                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
-                        <NavItem icon={<Settings size={24} />} label="Configurações" />
-                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')}/>
+                        <NavItem
+                            icon={<Box size={24} />}
+                            label="Nossos espaços"
+                            onClick={() => router.push('/our-spaces')}
+                        />
+                        <NavItem
+                            icon={<Settings size={24} />}
+                            label="Configurações"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} />}
+                            label="Sair"
+                            onClick={() => router.push('/')}
+                        />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
@@ -186,7 +212,11 @@ export default function CadastroEquipamentos() {
                                 <select
                                     name="equipamento"
                                     value={equipamentoSelecionado}
-                                    onChange={e => setEquipamentoSelecionado(e.target.value)}
+                                    onChange={(e) =>
+                                        setEquipamentoSelecionado(
+                                            e.target.value,
+                                        )
+                                    }
                                     className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:text-white"
                                 >
                                     <option value="">Selecione</option>
@@ -250,7 +280,9 @@ export default function CadastroEquipamentos() {
 
                             <button
                                 className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300"
-                                onClick={() => alert('Equipamento cadastrado com sucesso!')}
+                                onClick={() =>
+                                    alert('Equipamento cadastrado com sucesso!')
+                                }
                             >
                                 Cadastrar{' '}
                                 {equipamentoSelecionado

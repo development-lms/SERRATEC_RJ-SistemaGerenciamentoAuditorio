@@ -45,14 +45,15 @@ function UserAuthButton() {
                     className="flex items-center gap-2 rounded-md bg-teal-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-600 transition-colors"
                 >
                     <UserCircle size={16} />
-                    {userRole.charAt(0).toUpperCase() + userRole.slice(1).toLowerCase()}
+                    {userRole.charAt(0).toUpperCase() +
+                        userRole.slice(1).toLowerCase()}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                         <p className="text-sm font-medium leading-none">
-                           {user?.email}
+                            {user?.email}
                         </p>
                         <p className="text-xs leading-none text-muted-foreground">
                             Conectado como {userRole.toLowerCase()}
@@ -66,8 +67,8 @@ function UserAuthButton() {
                         <span>Meu Perfil</span>
                     </Link>
                 </DropdownMenuItem>
-                 <DropdownMenuItem>
-                     <Link href="/settings" className="flex items-center w-full">
+                <DropdownMenuItem>
+                    <Link href="/settings" className="flex items-center w-full">
                         <Settings className="mr-2 h-4 w-4" />
                         <span>Configurações</span>
                     </Link>
@@ -81,7 +82,6 @@ function UserAuthButton() {
         </DropdownMenu>
     );
 }
-
 
 export default function Header() {
     const { hasRole } = useAuth();
@@ -108,14 +108,14 @@ export default function Header() {
                         </Link>
 
                         {(hasRole('ADMIN') || hasRole('GESTOR')) && (
-                             <Link
+                            <Link
                                 href="/register"
                                 className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
                             >
                                 Cadastrar Colaborador
                             </Link>
                         )}
-                       
+
                         <Link
                             href="/contact"
                             className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
@@ -134,7 +134,6 @@ export default function Header() {
                         </button>
 
                         <UserAuthButton />
-
                     </div>
                     <button className="flex md:hidden items-center justify-center rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
                         <ChevronRight size={20} />

@@ -67,14 +67,14 @@ export default function AdminDashboard() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+        setProfileData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+            setProfileData((prev) => ({ ...prev, foto: imageUrl }));
         }
     };
 
@@ -123,13 +123,30 @@ export default function AdminDashboard() {
 
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     <div className="flex justify-between items-center gap-5 mb-8">
-
-                        <NavItem icon={<LayoutGrid size={24} />} label="início" onClick={() => router.push('/admin-dashboard')}  />
-                        <NavItem icon={<User size={24} />} label="Perfil" onClick={() => setShowProfileModal(true)} />
-                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
-                        <NavItem icon={<Settings size={24} />} label="Configurações" />
-                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
-
+                        <NavItem
+                            icon={<LayoutGrid size={24} />}
+                            label="início"
+                            onClick={() => router.push('/admin-dashboard')}
+                        />
+                        <NavItem
+                            icon={<User size={24} />}
+                            label="Perfil"
+                            onClick={() => setShowProfileModal(true)}
+                        />
+                        <NavItem
+                            icon={<Box size={24} />}
+                            label="Nossos espaços"
+                            onClick={() => router.push('/our-spaces')}
+                        />
+                        <NavItem
+                            icon={<Settings size={24} />}
+                            label="Configurações"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} />}
+                            label="Sair"
+                            onClick={() => router.push('/')}
+                        />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
@@ -256,7 +273,9 @@ export default function AdminDashboard() {
                         >
                             <X />
                         </button>
-                        <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
+                        <h2 className="text-2xl font-bold mb-6 text-center">
+                            Informações Pessoais
+                        </h2>
 
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-300">
@@ -287,7 +306,13 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="space-y-3">
-                            {['nome', 'identidade', 'cpf', 'endereco', 'email'].map((field) => (
+                            {[
+                                'nome',
+                                'identidade',
+                                'cpf',
+                                'endereco',
+                                'email',
+                            ].map((field) => (
                                 <div key={field}>
                                     <label className="block text-sm font-medium capitalize">
                                         {field}:
