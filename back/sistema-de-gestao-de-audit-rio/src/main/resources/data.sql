@@ -330,7 +330,3 @@ INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, crea
              '420e936b-f84b-4c1b-a253-c9ac0e99eccc',
              'MORNING'
          );
-
-
-
-

@@ -2,6 +2,9 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,5 +17,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByCpfAndCompany(String cpf, Company company);
     boolean existsByCpfAndCompanyCompanyId(String cpf, UUID company);
     Optional<User> findByEmail(String email);
-
+    Page<User> findByCompanyCompanyId(UUID companyId, Pageable pageable);
+    boolean existsByUserIdAndCompanyCompanyId(UUID userId, UUID companyId);
 }

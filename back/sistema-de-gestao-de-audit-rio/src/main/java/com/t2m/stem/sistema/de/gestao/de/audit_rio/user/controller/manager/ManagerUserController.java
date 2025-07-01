@@ -47,7 +47,7 @@ public class ManagerUserController {
                     sort = {"username"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllUsers(pageable);
+        var users = userService.getAllUsersByCompany(pageable);
         return ResponseEntity.ok(users);
     }
 
@@ -59,14 +59,14 @@ public class ManagerUserController {
                     sort = {"username"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllRequestUsers(pageable);
+        var users = userService.getAllRequestUsersByCompany(pageable);
         return ResponseEntity.ok(users);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/user/{userId}"})
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable UUID userId) {
-        var user = userService.getUserById(userId);
+        var user = userService.getUserByIdManager(userId);
         return ResponseEntity.ok(user);
     }
 
