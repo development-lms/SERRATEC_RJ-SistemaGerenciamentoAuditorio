@@ -70,4 +70,10 @@ public class SchedulingRegisterRequest {
 
     @OneToOne(mappedBy = "registerRequest")
     private Scheduling scheduling;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        this.status = SchedulingRequestStatus.PENDING;
+    }
 }
