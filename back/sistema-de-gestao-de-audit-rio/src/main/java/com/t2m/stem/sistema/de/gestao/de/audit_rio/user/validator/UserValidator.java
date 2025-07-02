@@ -54,4 +54,11 @@ public class UserValidator {
         }
         return request;
     }
+
+    public void validateManagerAccess() {
+        User user = getAuthenticatedUser();
+        if (!user.isManager()) {
+            throw new IllegalArgumentException("Access denied. Only managers can perform this action.");
+        }
+    }
 }

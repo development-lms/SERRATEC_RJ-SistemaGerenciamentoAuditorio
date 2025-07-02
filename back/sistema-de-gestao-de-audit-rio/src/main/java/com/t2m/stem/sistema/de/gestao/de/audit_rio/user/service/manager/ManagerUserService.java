@@ -25,6 +25,7 @@ public class ManagerUserService {
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
     public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
@@ -33,6 +34,7 @@ public class ManagerUserService {
     }
 
     public Page<UserRegistrationResponseDTO> getAllRequestUsers(Pageable pageable) {
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
@@ -41,6 +43,7 @@ public class ManagerUserService {
     }
 
     public List<UserRegistrationResponseDTO> getUsersByStatusPending(){
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
@@ -53,6 +56,7 @@ public class ManagerUserService {
     }
 
     public List<UserResponseDTO> getUsersByUsername(String username) {
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
@@ -64,6 +68,7 @@ public class ManagerUserService {
     }
 
     public List<UserRegistrationResponseDTO> getUsersByStatus(RequestStatus status){
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
@@ -76,6 +81,7 @@ public class ManagerUserService {
     }
 
     public UserResponseDTO getUserById(UUID userId) {
+        userValidator.validateManagerAccess();
         User currentUser = userValidator.getAuthenticatedUser();
         UUID companyId = currentUser.getCompany().getCompanyId();
 
