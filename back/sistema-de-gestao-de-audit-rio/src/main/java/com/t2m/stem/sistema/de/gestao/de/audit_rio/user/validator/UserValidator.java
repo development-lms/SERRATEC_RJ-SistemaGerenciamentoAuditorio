@@ -58,7 +58,18 @@ public class UserValidator {
     public void validateManagerAccess() {
         User user = getAuthenticatedUser();
         if (!user.isManager()) {
-            throw new IllegalArgumentException("Access denied. Only managers can perform this action.");
+            throw new IllegalArgumentException("Only managers can perform this action.");
+        }
+    }
+
+    public void validateCollaborator(UUID userId) {
+        User currentUser = getAuthenticatedUser();
+
+        if (!currentUser.getUserId().equals(userId)) {
+            throw new IllegalArgumentException("Only the employee himself can perform this action.");
+        }
+        if (!currentUser.isCollaborator()) {
+            throw new IllegalArgumentException("Only managers can perform this action.");
         }
     }
 }

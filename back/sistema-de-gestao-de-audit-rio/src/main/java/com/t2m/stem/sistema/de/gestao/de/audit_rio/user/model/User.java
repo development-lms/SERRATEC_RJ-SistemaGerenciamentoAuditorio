@@ -58,11 +58,13 @@ public class User {
     @Column(name = "rg_number", nullable = false)
     private String rgNumber;
 
-    public boolean isManager() {
-        return this.role.equals(UserRole.MANAGER);
-    }
+    public boolean isManager() {return this.role.equals(UserRole.MANAGER);}
 
     public boolean isAdmin() {
         return this.role.equals(UserRole.ADMIN);
+    }
+
+    public boolean isCollaborator() {
+        return this.role.equals(UserRole.COLLABORATOR);
     }
 }
