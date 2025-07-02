@@ -55,6 +55,13 @@ public class UserValidator {
         return request;
     }
 
+    public void validateAdminAccess() {
+        User user = getAuthenticatedUser();
+        if (!user.isAdmin()) {
+            throw new IllegalArgumentException("Only admin can perform this action.");
+        }
+    }
+
     public void validateManagerAccess() {
         User user = getAuthenticatedUser();
         if (!user.isManager()) {

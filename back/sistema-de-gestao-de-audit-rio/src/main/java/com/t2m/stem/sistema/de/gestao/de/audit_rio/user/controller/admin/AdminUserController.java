@@ -3,8 +3,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.admin;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.admin.AdminUserService;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,8 +24,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class AdminUserController {
     private AdminUserService adminUserService;
-    private UserService userService;
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/user"})
@@ -42,7 +40,7 @@ public class AdminUserController {
                     sort = {"company.name"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllUsers(pageable);
+        var users = adminUserService.getAllUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
@@ -54,21 +52,28 @@ public class AdminUserController {
                     sort = {"username"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllRequestUsers(pageable);
+        var users = adminUserService.getAllRequestUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/user/{userId}"})
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable UUID userId) {
-        var user = userService.getUserById(userId);
+        var user = adminUserService.getUserById(userId);
         return ResponseEntity.ok(user);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/user/username/{username}"})
     public ResponseEntity<List<UserResponseDTO>> getUserByUsername(@PathVariable String username) {
-        var user = userService.getUserByUsername(username);
+        var user = adminUserService.getUserByUsername(username);
         return ResponseEntity.ok(user);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/users/{status}"})
+    public ResponseEntity<List<UserRegistrationResponseDTO>> getUsersByStatus(@PathVariable RequestStatus status) {
+        var users = adminUserService.getUsersByStatus(status);
+        return ResponseEntity.ok(users);
     }
 }
