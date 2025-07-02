@@ -13,8 +13,10 @@ import java.util.UUID;
 
 @Repository
 public interface UserRegistrationRequestRepository extends JpaRepository<UserRegistrationRequest, UUID> {
-    Optional<List<UserRegistrationRequest>> findByStatus(RequestStatus status);
+    List<UserRegistrationRequest> findByStatus(RequestStatus status);
     List<UserRegistrationRequest> findByCompanyCompanyId(UUID companyId);
     Page<UserRegistrationRequest> findByCompanyCompanyId(UUID companyId, Pageable pageable);
     boolean existsByStatusAndCompanyCompanyId(RequestStatus status, UUID companyId);
+    boolean existsByCompanyCompanyId(UUID companyId);
+    List<UserRegistrationRequest> findByStatusAndCompanyCompanyId(RequestStatus requestStatus, UUID companyId);
 }

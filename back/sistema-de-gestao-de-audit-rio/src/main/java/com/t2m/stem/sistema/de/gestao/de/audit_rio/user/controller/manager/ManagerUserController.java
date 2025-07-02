@@ -2,7 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.controller.manager;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user.UserService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager.ManagerUserService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,19 +23,19 @@ import java.util.UUID;
 @RequestMapping("/manager")
 @AllArgsConstructor
 public class ManagerUserController {
-    private UserService userService;
+    private ManagerUserService managerUserService;
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/users/{status}"})
     public ResponseEntity<List<UserRegistrationResponseDTO>> getUsersByStatus(@PathVariable RequestStatus status) {
-        var users = userService.getUserByStatus(status);
+        var users = managerUserService.getUsersByStatus(status);
         return ResponseEntity.ok(users);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/users/pending"})
     public ResponseEntity<List<UserRegistrationResponseDTO>> getUserByStatusPending() {
-        var users = userService.getUserByStatusPending();
+        var users = managerUserService.getUsersByStatusPending();
         return ResponseEntity.ok(users);
     }
 
@@ -47,7 +47,7 @@ public class ManagerUserController {
                     sort = {"username"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllUsersByCompany(pageable);
+        var users = managerUserService.getAllUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
@@ -59,21 +59,21 @@ public class ManagerUserController {
                     sort = {"username"},
                     direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        var users = userService.getAllRequestUsersByCompany(pageable);
+        var users = managerUserService.getAllRequestUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/user/{userId}"})
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable UUID userId) {
-        var user = userService.getUserByIdManager(userId);
+        var user = managerUserService.getUserById(userId);
         return ResponseEntity.ok(user);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping({"/user/username/{username}"})
     public ResponseEntity<List<UserResponseDTO>> getUserByUsername(@PathVariable String username) {
-        var user = userService.getUserByUsername(username);
+        var user = managerUserService.getUsersByUsername(username);
         return ResponseEntity.ok(user);
     }
 }

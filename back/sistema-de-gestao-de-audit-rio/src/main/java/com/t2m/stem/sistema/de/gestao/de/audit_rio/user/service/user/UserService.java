@@ -3,7 +3,6 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.user;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
@@ -36,31 +35,14 @@ public class UserService {
                 .map(UserResponseDTO::from);
     }
 
-    public Page<UserResponseDTO> getAllUsersByCompany(Pageable pageable) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        UUID companyId = currentUser.getCompany().getCompanyId();
-
-        return userRepository.findByCompanyCompanyId(companyId, pageable)
-                .map(UserResponseDTO::from);
-    }
-
     public Page<UserRegistrationResponseDTO> getAllRequestUsers(Pageable pageable) {
         return userRegistrationRequestRepository.findAll(pageable)
                 .map(UserRegistrationResponseDTO::from);
     }
 
-    public Page<UserRegistrationResponseDTO> getAllRequestUsersByCompany(Pageable pageable) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        UUID companyId = currentUser.getCompany().getCompanyId();
-
-        return userRegistrationRequestRepository.findByCompanyCompanyId(companyId, pageable)
-                .map(UserRegistrationResponseDTO::from);
-    }
-
     public List<UserRegistrationResponseDTO> getUserByStatusPending(){
         List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository
-                .findByStatus(RequestStatus.PENDING)
-                .orElseThrow(() -> new NotFoundException("No user registration requests found as pending."));
+                .findByStatus(RequestStatus.PENDING);
 
         return userRegistrationRequests.stream()
                 .map(UserRegistrationResponseDTO::from)
@@ -73,19 +55,6 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found."));
     }
 
-    public UserResponseDTO getUserByIdManager(UUID userId) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        UUID companyId = currentUser.getCompany().getCompanyId();
-
-        if( !userRepository.existsByUserIdAndCompanyCompanyId(userId, companyId)) {
-            throw new NotFoundException("User not found in the current company.");
-        }
-
-        return userRepository.findById(userId)
-                .map(UserResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("User not found."));
-    }
-
     public List<UserResponseDTO> getUserByUsername(String username) {
         return Collections.singletonList(userRepository.findByUsername(username)
                 .map(UserResponseDTO::from)
@@ -93,29 +62,12 @@ public class UserService {
     }
 
     public List<UserRegistrationResponseDTO> getUserByStatus(RequestStatus status){
-        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status)
-                .orElseThrow(() -> new NotFoundException("No user registration requests found with the specified status."));
+        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status);
 
         return userRegistrationRequests.stream()
                 .map(UserRegistrationResponseDTO::from)
                 .toList();
     }
-
-//    public List<UserRegistrationResponseDTO> getUserByStatusByCompany(RequestStatus status){
-//        User currentUser = userValidator.getAuthenticatedUser();
-//        UUID companyId = currentUser.getCompany().getCompanyId();
-//
-//        if( !userRegistrationRequestRepository.existsByStatusAndCompanyCompanyId(userId, companyId)) {
-//            throw new NotFoundException("User not found in the current company.");
-//        }
-//
-//        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status)
-//                .orElseThrow(() -> new NotFoundException("No user registration requests found with the specified status."));
-//
-//        return userRegistrationRequests.stream()
-//                .map(UserRegistrationResponseDTO::from)
-//                .toList();
-//    }
 
     public UserRegistrationResponseDTO userRegistrationRequest(UserRegistrationRequestDTO userRegistrationRequestDTO){
         String encryptedPassword = passwordEncoder.encode(userRegistrationRequestDTO.password());
