@@ -76,7 +76,7 @@ export default function CadastroEquipamentos() {
         'Iluminação Direcional Suave',
         'Cadeiras Ergonômicas',
         'Máquina de Café',
-        'Outros',
+        'Novo equipamento',
     ];
 
     const renderCampoEspecifico = () => {
