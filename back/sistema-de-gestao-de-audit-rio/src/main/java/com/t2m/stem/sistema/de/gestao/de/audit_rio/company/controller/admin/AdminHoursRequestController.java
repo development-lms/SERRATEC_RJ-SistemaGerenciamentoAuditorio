@@ -3,7 +3,6 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.AdditionalHoursRequestService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin.AdminHoursRequestService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,7 +20,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class AdminHoursRequestController {
     private AdminHoursRequestService adminHoursRequestService;
-    private AdditionalHoursRequestService additionalHoursRequestService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/review")
@@ -37,7 +35,7 @@ public class AdminHoursRequestController {
             @PageableDefault(
                     size = 20,
                     sort = "createdAt") Pageable pageable){
-        var additionalHoursRequest = additionalHoursRequestService.getAllAdditionalHoursRequest(pageable);
+        var additionalHoursRequest = adminHoursRequestService.getAllAdditionalHoursRequest(pageable);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -51,7 +49,7 @@ public class AdminHoursRequestController {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/status/{status}"})
     public ResponseEntity<List<AdditionalHoursResponseDTO>> getAdditionalRequestByStatus(@PathVariable AdditionalHoursRequestStatus status) {
-        var additionalHoursRequest = additionalHoursRequestService.getAdditionalRequestByStatus(status);
+        var additionalHoursRequest = adminHoursRequestService.getAdditionalRequestByStatus(status);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -59,7 +57,7 @@ public class AdminHoursRequestController {
     @GetMapping({"/{additionalHoursRequestId}"})
     public ResponseEntity<AdditionalHoursResponseDTO> getAdditionalHoursRequestById(
             @PathVariable UUID additionalHoursRequestId) {
-        var additionalHoursRequest = additionalHoursRequestService.getAdditionalHoursRequestById(additionalHoursRequestId);
+        var additionalHoursRequest = adminHoursRequestService.getAdditionalHoursRequestById(additionalHoursRequestId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -67,7 +65,7 @@ public class AdminHoursRequestController {
     @GetMapping({"/user/{userId}"})
     public ResponseEntity<List<AdditionalHoursResponseDTO>> getAllAdditionalHoursRequestsByUserId(
             @PathVariable UUID userId) {
-        var additionalHoursRequest = additionalHoursRequestService.getAllAdditionalHoursRequestsByUserId(userId);
+        var additionalHoursRequest = adminHoursRequestService.getAllAdditionalHoursRequestsByUserId(userId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -75,7 +73,7 @@ public class AdminHoursRequestController {
     @GetMapping({"/company/{companyId}"})
     public ResponseEntity<List<AdditionalHoursResponseDTO>> getAllAdditionalHoursRequestsByCompanyId(
             @PathVariable UUID companyId) {
-        var additionalHoursRequest = additionalHoursRequestService.getAllAdditionalHoursRequestsByCompanyId(companyId);
+        var additionalHoursRequest = adminHoursRequestService.getAllAdditionalHoursRequestsByCompanyId(companyId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 }

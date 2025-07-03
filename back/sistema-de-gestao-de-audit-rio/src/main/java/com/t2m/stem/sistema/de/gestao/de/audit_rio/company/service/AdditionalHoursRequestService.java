@@ -31,8 +31,7 @@ public class AdditionalHoursRequestService {
     }
 
     public List<AdditionalHoursResponseDTO> getAdditionalRequestByStatus(AdditionalHoursRequestStatus status){
-        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByStatus(status)
-                .orElseThrow(() -> new NotFoundException("No Additional Hours Requests found with the specified status."));
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByStatus(status);
 
         return additionalHoursRequests.stream()
                 .map(AdditionalHoursResponseDTO::from)

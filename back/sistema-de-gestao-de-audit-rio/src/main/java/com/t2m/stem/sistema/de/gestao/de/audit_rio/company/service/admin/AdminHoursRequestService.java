@@ -15,10 +15,13 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -29,6 +32,62 @@ public class AdminHoursRequestService {
     private CompanyHoursQuotaService companyHoursQuotaService;
     private AdditionalHoursRequestService additionalHoursRequestService;
     private AdditionalHoursRequestRepository additionalHoursRequestRepository;
+
+    public Page<AdditionalHoursResponseDTO> getAllAdditionalHoursRequest(Pageable pageable) {
+        userValidator.validateAdminAccess();
+
+        return additionalHoursRequestRepository.findAll(pageable)
+                .map(AdditionalHoursResponseDTO::from);
+    }
+
+    public List<AdditionalHoursResponseDTO> getAdditionalRequestByStatus(AdditionalHoursRequestStatus status){
+        userValidator.validateAdminAccess();
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByStatus(status);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
+
+    public AdditionalHoursResponseDTO getAdditionalHoursRequestById(UUID additionalHoursRequestId) {
+        userValidator.validateAdminAccess();
+
+        return additionalHoursRequestRepository.findById(additionalHoursRequestId)
+                .map(AdditionalHoursResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Additional Hours Request not found"));
+    }
+
+    public List<AdditionalHoursResponseDTO> getAllAdditionalHoursRequestsByUserId(UUID userId) {
+        userValidator.validateAdminAccess();
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByRequesterId(userId);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
+
+    public List<AdditionalHoursResponseDTO> getAllAdditionalHoursRequestsByCompanyId(UUID companyId) {
+        userValidator.validateAdminAccess();
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository.findByCompanyId(companyId);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
+
+    public List<AdditionalHoursResponseDTO> getReviewRequest(){
+        userValidator.validateAdminAccess();
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository
+                .findByStatus(AdditionalHoursRequestStatus.PENDING_ADMIN_REVIEW);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
 
     @Transactional
     public void adminReviewRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO){
@@ -59,15 +118,5 @@ public class AdminHoursRequestService {
         approvalHistory.setComments(additionalHoursRequestDTO.justification());
 
         hoursApprovalHistoryRepository.save(approvalHistory);
-    }
-
-    public List<AdditionalHoursResponseDTO> getReviewRequest(){
-        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository
-                .findByStatus(AdditionalHoursRequestStatus.PENDING_ADMIN_REVIEW)
-                .orElseThrow(() -> new NotFoundException("No pending manager review requests found."));
-
-        return additionalHoursRequests.stream()
-                .map(AdditionalHoursResponseDTO::from)
-                .toList();
     }
 }

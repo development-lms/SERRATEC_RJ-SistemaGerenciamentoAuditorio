@@ -17,7 +17,7 @@ public interface AdditionalHoursRequestRepository extends JpaRepository<Addition
     List<AdditionalHoursRequest> findByRequesterIdAndCompanyId(UUID requesterId, UUID companyId);
     Page<AdditionalHoursRequest> findByRequesterIdAndCompanyId(UUID requesterId, Pageable pageable, UUID companyId);
     List<AdditionalHoursRequest> findByCompanyId(UUID companyId);
-    Optional<List<AdditionalHoursRequest>> findByStatus(AdditionalHoursRequestStatus status);
+    List<AdditionalHoursRequest> findByStatus(AdditionalHoursRequestStatus status);
     Optional<AdditionalHoursRequest> findByAdditionalHoursRequestIdAndRequesterIdAndCompanyId(UUID additionalHoursRequestId,
                                                                                               UUID RequesterId,
                                                                                               UUID companyId);
