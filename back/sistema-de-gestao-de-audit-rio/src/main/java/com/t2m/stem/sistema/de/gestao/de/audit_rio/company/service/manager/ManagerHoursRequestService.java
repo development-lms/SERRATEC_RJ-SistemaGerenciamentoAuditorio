@@ -12,7 +12,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.AdditionalHou
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.validator.CompanyMembershipValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -32,7 +31,6 @@ public class ManagerHoursRequestService {
     private HoursApprovalHistoryRepository hoursApprovalHistoryRepository;
     private UserValidator userValidator;
     private AdditionalHoursRequestService additionalHoursRequestService;
-    private UserRepository userRepository;
 
     public Page<AdditionalHoursResponseDTO> getAllAdditionalHoursRequest(Pageable pageable) {
         userValidator.validateManagerAccess();
@@ -86,33 +84,9 @@ public class ManagerHoursRequestService {
                 .toList();
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     //TODO:Retornar DTO
     @Transactional
-    public AdditionalHoursRequest managerDirectRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {
+    public AdditionalHoursResponseDTO managerDirectRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {
         companyMembershipValidator.validateManagerCompany(userValidator.getAuthenticatedUser().getUserId(),
                 userValidator.getAuthenticatedUser().getCompany().getCompanyId());
 
@@ -133,8 +107,9 @@ public class ManagerHoursRequestService {
         approvalHistory.setAction(ApprovalAction.REQUESTED);
 
         hoursApprovalHistoryRepository.save(approvalHistory);
+        AdditionalHoursRequest created = additionalHoursRequestRepository.save(additionalHoursRequest);
 
-        return additionalHoursRequestRepository.save(additionalHoursRequest);
+        return AdditionalHoursResponseDTO.from(created);
     }
 
     @Transactional

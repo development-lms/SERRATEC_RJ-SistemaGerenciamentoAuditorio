@@ -25,9 +25,9 @@ public class CollaboratorHoursRequestController {
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @PostMapping
-    public ResponseEntity<String> collaboratorRequest(@Valid @RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
+    public ResponseEntity<AdditionalHoursResponseDTO> collaboratorRequest(@Valid @RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
         var additionalHoursRequest = collaboratorHoursRequestService.collaboratorRequest(additionalHoursRequestDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(additionalHoursRequest.toString());
+        return ResponseEntity.status(HttpStatus.CREATED).body(additionalHoursRequest);
     }
 
     @PreAuthorize("hasRole('COLLABORATOR')")
