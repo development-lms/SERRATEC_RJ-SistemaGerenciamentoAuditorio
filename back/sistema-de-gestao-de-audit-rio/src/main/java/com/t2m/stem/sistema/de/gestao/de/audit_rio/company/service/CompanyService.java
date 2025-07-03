@@ -74,7 +74,6 @@ public class CompanyService {
         return CompanyResponseDTO.from(company);
     }
 
-    //TODO: Testar.
     @Transactional
     public CompanyResponseDTO updateCompany(UUID companyId, CompanyRequestDTO companyDTO) {
         userValidator.validateAdminAccess();
