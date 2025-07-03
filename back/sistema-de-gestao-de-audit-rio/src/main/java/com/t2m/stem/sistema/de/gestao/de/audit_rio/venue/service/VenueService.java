@@ -3,6 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.Accessibility;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.repository.AccessibilityRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
@@ -23,14 +24,18 @@ import java.util.UUID;
 public class VenueService {
     private VenueRepository venueRepository;
     private AccessibilityRepository accessibilityRepository;
-    private SubVenueRepository subVenueRepository;
+    private UserValidator userValidator;
 
     public Page<VenueResponseDTO> getAllVenues(Pageable pageable){
+        userValidator.validateAdminAccess();
+
         return venueRepository.findAll(pageable)
                 .map(VenueResponseDTO::from);
     }
 
     public VenueResponseDTO getVenueById(UUID venueId){
+        userValidator.validateAdminAccess();
+
         return venueRepository.findById(venueId)
                 .map(VenueResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
@@ -38,6 +43,8 @@ public class VenueService {
 
     //TODO: Esse aqui está sendo utilizado em outras classes.
     public Venue findById(UUID venueId) {
+        userValidator.validateAdminAccess();
+
         return venueRepository.findById(venueId)
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
@@ -54,6 +61,8 @@ public class VenueService {
 
     @Transactional
     public VenueResponseDTO createVenue(VenueRequestDTO venueDTO) {
+        userValidator.validateAdminAccess();
+
         Accessibility accessibility = accessibilityRepository.findById(venueDTO.accessibilityId())
                 .orElseThrow(() -> new NotFoundException("Company not found."));
 
@@ -97,6 +106,8 @@ public class VenueService {
 
     @Transactional
     public VenueResponseDTO updateVenue(UUID venueId, VenueRequestDTO venueDTO){
+        userValidator.validateAdminAccess();
+
         Venue venue = venueRepository.findById(venueId).orElseThrow(() ->
                 new NotFoundException("Venue not found"));
 
@@ -122,6 +133,8 @@ public class VenueService {
 
     @Transactional
     public void deleteVenue(UUID venueId){
+        userValidator.validateAdminAccess();
+
         venueRepository.findById(venueId)
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
 
