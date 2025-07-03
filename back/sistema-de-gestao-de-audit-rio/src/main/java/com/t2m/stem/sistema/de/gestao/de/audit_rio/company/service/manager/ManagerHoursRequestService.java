@@ -84,7 +84,20 @@ public class ManagerHoursRequestService {
                 .toList();
     }
 
-    //TODO:Retornar DTO
+    public List<AdditionalHoursResponseDTO> getReviewRequest(){
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository
+                .findByStatusAndCompanyId(AdditionalHoursRequestStatus.PENDING_MANAGER_REVIEW, companyId);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
+
     @Transactional
     public AdditionalHoursResponseDTO managerDirectRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {
         companyMembershipValidator.validateManagerCompany(userValidator.getAuthenticatedUser().getUserId(),
@@ -142,15 +155,5 @@ public class ManagerHoursRequestService {
         approvalHistory.setComments(additionalHoursRequestDTO.justification());
 
         hoursApprovalHistoryRepository.save(approvalHistory);
-    }
-
-    public List<AdditionalHoursResponseDTO> getReviewRequest(){
-        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository
-                .findByStatus(AdditionalHoursRequestStatus.PENDING_MANAGER_REVIEW)
-                .orElseThrow(() -> new NotFoundException("No pending manager review requests found."));
-
-        return additionalHoursRequests.stream()
-                .map(AdditionalHoursResponseDTO::from)
-                .toList();
     }
 }
