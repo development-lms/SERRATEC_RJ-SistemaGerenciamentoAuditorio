@@ -44,7 +44,7 @@ public class ManagerHoursRequestService {
 
         HoursApprovalHistory approvalHistory = new HoursApprovalHistory();
 
-        approvalHistory.setRequestId(userValidator.getAuthenticatedUser().getUserId());
+        approvalHistory.setRequestId(additionalHoursRequest.getRequesterId());
         approvalHistory.setCompanyId(userValidator.getAuthenticatedUser().getCompany().getCompanyId());
         approvalHistory.setActionDate(LocalDateTime.now());
         approvalHistory.setComments(additionalHoursRequestDTO.comments());

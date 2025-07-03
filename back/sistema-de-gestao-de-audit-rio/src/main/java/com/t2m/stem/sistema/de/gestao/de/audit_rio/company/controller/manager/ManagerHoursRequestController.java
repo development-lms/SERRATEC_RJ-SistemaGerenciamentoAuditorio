@@ -27,7 +27,7 @@ public class ManagerHoursRequestController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @PostMapping
-    public ResponseEntity<String> collaboratorRequest(@Valid @RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
+    public ResponseEntity<String> managerRequest(@Valid @RequestBody AdditionalHoursRequestDTO additionalHoursRequestDTO){
         var additionalHoursRequest = managerHoursRequestService.managerDirectRequest(additionalHoursRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(additionalHoursRequest.toString());
     }
