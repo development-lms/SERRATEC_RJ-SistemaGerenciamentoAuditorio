@@ -9,12 +9,18 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.ApprovalA
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.AdditionalHoursRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.HoursApprovalHistoryRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.validator.CompanyMembershipValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -23,6 +29,43 @@ public class CollaboratorHoursRequestService {
     private AdditionalHoursRequestRepository additionalHoursRequestRepository;
     private HoursApprovalHistoryRepository hoursApprovalHistoryRepository;
     private UserValidator userValidator;
+
+    public Page<AdditionalHoursResponseDTO> getAllAdditionalHoursRequest(Pageable pageable) {
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        userValidator.validateCollaborator(currentUser.getUserId());
+
+        return additionalHoursRequestRepository.findByRequesterIdAndCompanyId(currentUser.getUserId(), pageable, companyId)
+                .map(AdditionalHoursResponseDTO::from);
+    }
+
+    public List<AdditionalHoursResponseDTO> getAdditionalRequestByStatus(AdditionalHoursRequestStatus status){
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        userValidator.validateCollaborator(currentUser.getUserId());
+
+        List<AdditionalHoursRequest> additionalHoursRequests = additionalHoursRequestRepository
+                .findByStatusAndRequesterIdAndCompanyId(status, currentUser.getUserId(), companyId);
+
+        return additionalHoursRequests.stream()
+                .map(AdditionalHoursResponseDTO::from)
+                .toList();
+    }
+
+    public AdditionalHoursResponseDTO getAdditionalHoursRequestById(UUID additionalHoursRequestId) {
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        userValidator.validateCollaborator(currentUser.getUserId());
+
+        return additionalHoursRequestRepository
+                .findByAdditionalHoursRequestIdAndRequesterIdAndCompanyId(additionalHoursRequestId,
+                        currentUser.getUserId(), companyId)
+                .map(AdditionalHoursResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Additional Hours Request not found"));
+    }
 
     @Transactional
     public AdditionalHoursResponseDTO collaboratorRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO) {

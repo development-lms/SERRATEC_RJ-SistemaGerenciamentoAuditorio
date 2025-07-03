@@ -2,8 +2,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.AdditionalHoursRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,6 +14,12 @@ import java.util.UUID;
 @Repository
 public interface AdditionalHoursRequestRepository extends JpaRepository<AdditionalHoursRequest, UUID> {
     List<AdditionalHoursRequest> findByRequesterId(UUID requesterId);
+    Page<AdditionalHoursRequest> findByRequesterIdAndCompanyId(UUID requesterId, Pageable pageable, UUID companyId);
     List<AdditionalHoursRequest> findByCompanyId(UUID companyId);
     Optional<List<AdditionalHoursRequest>> findByStatus(AdditionalHoursRequestStatus status);
+    Optional<AdditionalHoursRequest> findByAdditionalHoursRequestIdAndRequesterIdAndCompanyId(UUID additionalHoursRequestId,
+                                                                                              UUID RequesterId,
+                                                                                              UUID companyId);
+    List<AdditionalHoursRequest> findByStatusAndRequesterIdAndCompanyId(AdditionalHoursRequestStatus status,
+                                                                        UUID userId, UUID companyId);
 }

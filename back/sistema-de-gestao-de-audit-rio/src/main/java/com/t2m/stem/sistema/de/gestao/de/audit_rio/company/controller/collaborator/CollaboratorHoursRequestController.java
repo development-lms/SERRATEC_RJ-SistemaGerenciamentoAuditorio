@@ -23,7 +23,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CollaboratorHoursRequestController {
     private CollaboratorHoursRequestService collaboratorHoursRequestService;
-    private AdditionalHoursRequestService additionalHoursRequestService;
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @PostMapping
@@ -38,14 +37,14 @@ public class CollaboratorHoursRequestController {
             @PageableDefault(
                     size = 20,
                     sort = "createdAt") Pageable pageable){
-        var additionalHoursRequest = additionalHoursRequestService.getAllAdditionalHoursRequest(pageable);
+        var additionalHoursRequest = collaboratorHoursRequestService.getAllAdditionalHoursRequest(pageable);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @GetMapping({"/status/{status}"})
     public ResponseEntity<List<AdditionalHoursResponseDTO>> getAdditionalRequestByStatus(@PathVariable AdditionalHoursRequestStatus status) {
-        var additionalHoursRequest = additionalHoursRequestService.getAdditionalRequestByStatus(status);
+        var additionalHoursRequest = collaboratorHoursRequestService.getAdditionalRequestByStatus(status);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -53,7 +52,7 @@ public class CollaboratorHoursRequestController {
     @GetMapping({"/{additionalHoursRequestId}"})
     public ResponseEntity<AdditionalHoursResponseDTO> getAdditionalHoursRequestById(
             @PathVariable UUID additionalHoursRequestId) {
-        var additionalHoursRequest = additionalHoursRequestService.getAdditionalHoursRequestById(additionalHoursRequestId);
+        var additionalHoursRequest = collaboratorHoursRequestService.getAdditionalHoursRequestById(additionalHoursRequestId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 }

@@ -76,7 +76,7 @@ public class UserValidator {
             throw new IllegalArgumentException("Only the employee himself can perform this action.");
         }
         if (!currentUser.isCollaborator()) {
-            throw new IllegalArgumentException("Only managers can perform this action.");
+            throw new IllegalArgumentException("Only collaborator can perform this action.");
         }
     }
 }
