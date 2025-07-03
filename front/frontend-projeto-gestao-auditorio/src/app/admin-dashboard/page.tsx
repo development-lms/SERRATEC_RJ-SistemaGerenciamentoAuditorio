@@ -205,6 +205,11 @@ export default function AdminDashboard() {
                             label="Equipamentos cadastrados"
                             onClick={() => router.push('/registered-equipment')}
                         />
+                        <Card
+                            icon={<MicVocal className="w-10 h-10" />}
+                            label="Equipamentos"
+                            onClick={() => router.push('/equipment')}
+                        />
                     </div>
                 </main>
             </div>
