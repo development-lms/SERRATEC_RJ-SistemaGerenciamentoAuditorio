@@ -3,7 +3,6 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.collabora
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.AdditionalHoursRequestService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.collaborator.CollaboratorHoursRequestService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;

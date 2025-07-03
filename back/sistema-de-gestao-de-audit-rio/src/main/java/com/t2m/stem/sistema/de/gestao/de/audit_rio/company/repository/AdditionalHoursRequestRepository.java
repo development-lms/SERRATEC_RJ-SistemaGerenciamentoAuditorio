@@ -14,6 +14,7 @@ import java.util.UUID;
 @Repository
 public interface AdditionalHoursRequestRepository extends JpaRepository<AdditionalHoursRequest, UUID> {
     List<AdditionalHoursRequest> findByRequesterId(UUID requesterId);
+    List<AdditionalHoursRequest> findByRequesterIdAndCompanyId(UUID requesterId, UUID companyId);
     Page<AdditionalHoursRequest> findByRequesterIdAndCompanyId(UUID requesterId, Pageable pageable, UUID companyId);
     List<AdditionalHoursRequest> findByCompanyId(UUID companyId);
     Optional<List<AdditionalHoursRequest>> findByStatus(AdditionalHoursRequestStatus status);
@@ -22,4 +23,11 @@ public interface AdditionalHoursRequestRepository extends JpaRepository<Addition
                                                                                               UUID companyId);
     List<AdditionalHoursRequest> findByStatusAndRequesterIdAndCompanyId(AdditionalHoursRequestStatus status,
                                                                         UUID userId, UUID companyId);
+
+    Page<AdditionalHoursRequest> findByCompanyId(UUID companyId, Pageable pageable);
+
+    List<AdditionalHoursRequest> findByStatusAndCompanyId(AdditionalHoursRequestStatus status, UUID companyId);
+
+    Optional<AdditionalHoursRequest> findByAdditionalHoursRequestIdAndCompanyId(UUID additionalHoursRequestId,
+                                                                                UUID companyId);
 }

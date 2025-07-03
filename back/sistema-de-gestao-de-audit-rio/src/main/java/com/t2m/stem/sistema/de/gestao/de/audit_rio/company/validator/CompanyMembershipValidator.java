@@ -46,4 +46,13 @@ public class CompanyMembershipValidator {
             throw new IllegalArgumentException("User does not belong to the company");
         }
     }
+
+    public void validateUserCompany(UUID collaboratorId, UUID companyId){
+        User collaborator = userRepository.findById(collaboratorId).orElseThrow(() ->
+                new NotFoundException("User not found"));
+
+        if (!collaborator.getCompany().getCompanyId().equals(companyId)) {
+            throw new IllegalArgumentException("User does not belong to the company");
+        }
+    }
 }
