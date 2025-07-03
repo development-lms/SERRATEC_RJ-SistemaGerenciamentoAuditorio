@@ -42,6 +42,16 @@ public class ManagerHoursRequestService {
         additionalHoursRequest.setJustification(additionalHoursRequestDTO.justification());
         additionalHoursRequest.setStatus(AdditionalHoursRequestStatus.PENDING_ADMIN_REVIEW);
 
+        HoursApprovalHistory approvalHistory = new HoursApprovalHistory();
+
+        approvalHistory.setRequestId(userValidator.getAuthenticatedUser().getUserId());
+        approvalHistory.setCompanyId(userValidator.getAuthenticatedUser().getCompany().getCompanyId());
+        approvalHistory.setActionDate(LocalDateTime.now());
+        approvalHistory.setComments(additionalHoursRequestDTO.comments());
+        approvalHistory.setAction(ApprovalAction.REQUESTED);
+
+        hoursApprovalHistoryRepository.save(approvalHistory);
+
         return additionalHoursRequestRepository.save(additionalHoursRequest);
     }
 
@@ -63,6 +73,7 @@ public class ManagerHoursRequestService {
 
         approvalHistory.setRequestId(additionalHoursRequestDTO.requesterId());
         approvalHistory.setApprovedBy(userValidator.getAuthenticatedUser().getUserId());
+        approvalHistory.setCompanyId(userValidator.getAuthenticatedUser().getCompany().getCompanyId());
         approvalHistory.setActionDate(LocalDateTime.now());
         approvalHistory.setComments(additionalHoursRequestDTO.comments());
 

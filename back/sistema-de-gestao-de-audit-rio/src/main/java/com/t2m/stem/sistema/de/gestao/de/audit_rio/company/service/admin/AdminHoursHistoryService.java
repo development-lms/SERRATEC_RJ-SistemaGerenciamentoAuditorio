@@ -17,14 +17,14 @@ public class AdminHoursHistoryService {
     private HoursApprovalHistoryRepository hoursApprovalHistoryRepository;
     private UserValidator userValidator;
 
-    public Page<HoursApprovalResponseDTO> getAllHoursApproval(Pageable pageable){
+    public Page<HoursApprovalResponseDTO> getAllHoursHistory(Pageable pageable){
         userValidator.validateAdminAccess();
 
         return hoursApprovalHistoryRepository.findAll(pageable)
                 .map(HoursApprovalResponseDTO::from);
     }
 
-    public HoursApprovalResponseDTO getHoursApprovalById(UUID hoursApprovalId){
+    public HoursApprovalResponseDTO getHoursHistoryById(UUID hoursApprovalId){
         userValidator.validateAdminAccess();
 
         return hoursApprovalHistoryRepository.findById(hoursApprovalId)

@@ -20,18 +20,18 @@ public class AdminHoursHistoryController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ResponseEntity<Page<HoursApprovalResponseDTO>> getAllHoursApproval(
+    public ResponseEntity<Page<HoursApprovalResponseDTO>> getAllHoursHistory(
             @PageableDefault(
                     size = 20,
                     sort = "actionDate") Pageable pageable){
-        var hoursApproval = adminHoursHistoryService.getAllHoursApproval(pageable);
+        var hoursApproval = adminHoursHistoryService.getAllHoursHistory(pageable);
         return ResponseEntity.ok(hoursApproval);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/{hoursApprovalId}"})
-    public ResponseEntity<HoursApprovalResponseDTO> getHoursApprovalByCompanyId(@PathVariable UUID hoursApprovalId){
-        var hoursApproval = adminHoursHistoryService.getHoursApprovalById(hoursApprovalId);
+    public ResponseEntity<HoursApprovalResponseDTO> getHoursHistoryById(@PathVariable UUID hoursApprovalId){
+        var hoursApproval = adminHoursHistoryService.getHoursHistoryById(hoursApprovalId);
         return ResponseEntity.ok(hoursApproval);
     }
 }

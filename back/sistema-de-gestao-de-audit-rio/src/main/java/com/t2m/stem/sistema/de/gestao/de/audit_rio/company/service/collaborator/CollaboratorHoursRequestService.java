@@ -1,9 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.collaborator;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.AdditionalHoursRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.HoursApprovalHistory;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.AdditionalHoursRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.AdditionalHoursRequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.enums.ApprovalAction;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.AdditionalHoursRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.HoursApprovalHistoryRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.validator.CompanyMembershipValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
@@ -17,6 +20,7 @@ import java.time.LocalDateTime;
 public class CollaboratorHoursRequestService {
     private CompanyMembershipValidator companyMembershipValidator;
     private AdditionalHoursRequestRepository additionalHoursRequestRepository;
+    private HoursApprovalHistoryRepository hoursApprovalHistoryRepository;
     private UserValidator userValidator;
 
     //TODO:Retornar DTO
@@ -33,6 +37,16 @@ public class CollaboratorHoursRequestService {
         additionalHoursRequest.setJustification(additionalHoursRequestDTO.justification());
         additionalHoursRequest.setStatus(AdditionalHoursRequestStatus.PENDING_MANAGER_REVIEW);
         additionalHoursRequest.setCreatedAt(LocalDateTime.now());
+
+        HoursApprovalHistory approvalHistory = new HoursApprovalHistory();
+
+        approvalHistory.setRequestId(userValidator.getAuthenticatedUser().getUserId());
+        approvalHistory.setCompanyId(userValidator.getAuthenticatedUser().getCompany().getCompanyId());
+        approvalHistory.setActionDate(LocalDateTime.now());
+        approvalHistory.setComments(additionalHoursRequestDTO.comments());
+        approvalHistory.setAction(ApprovalAction.REQUESTED);
+
+        hoursApprovalHistoryRepository.save(approvalHistory);
 
         return additionalHoursRequestRepository.save(additionalHoursRequest);
     }
