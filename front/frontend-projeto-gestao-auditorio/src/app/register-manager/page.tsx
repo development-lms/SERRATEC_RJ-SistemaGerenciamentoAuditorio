@@ -127,7 +127,7 @@ export default function AdminDashboard() {
                 {/* Main */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     {/* Navbar */}
-                    <div className="flex justify-between items-center gap-5 mb-8"><<<<<<< screen-changes
+                    <div className="flex justify-between items-center gap-5 mb-8">
                         <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
                         <NavItem
                             icon={<User size={24} />}
