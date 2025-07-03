@@ -182,7 +182,7 @@ export default function AdminDashboard() {
                         />
                         <Card
                             icon={<UserPlus className="w-10 h-10" />}
-                            label="Cadastrar gestor"
+                            label="Gestor"
                             onClick={() => router.push('/register-manager')}
                         />
                         <Card
@@ -194,16 +194,6 @@ export default function AdminDashboard() {
                             icon={<LayoutPanelLeft className="w-10 h-10" />}
                             label="Espaços cadastrados"
                             onClick={() => router.push('/registered-spaces')}
-                        />
-                        <Card
-                            icon={<PackagePlus className="w-10 h-10" />}
-                            label="Cadastrar equipamentos"
-                            onClick={() => router.push('/register-equipment')}
-                        />
-                        <Card
-                            icon={<MicVocal className="w-10 h-10" />}
-                            label="Equipamentos cadastrados"
-                            onClick={() => router.push('/registered-equipment')}
                         />
                         <Card
                             icon={<MicVocal className="w-10 h-10" />}
