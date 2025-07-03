@@ -8,6 +8,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWith
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,24 +23,28 @@ import java.util.UUID;
 public class CompanyService {
     private CompanyRepository companyRepository;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
+    private UserValidator userValidator;
 
     public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
+        userValidator.validateAdminAccess();
+
         return companyRepository.findAll(pageable)
                 .map(CompanyResponseDTO::from);
     }
 
     public CompanyResponseDTO getCompanyById(UUID companyId){
+        userValidator.validateAdminAccess();
+
         return companyRepository.findById(companyId)
                 .map(CompanyResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
     }
 
-    // TODO Bianca, testar para ver se o resultado é o esperado.
     public List<CompanyResponseDTO> getCompanyByName(String name){
+        userValidator.validateAdminAccess();
+
         List<Company> companies = companyRepository.findByName(name);
-        if (companies.isEmpty()) {
-            throw new NotFoundException("Company not found");
-        }
+
         return companies.stream()
                 .map(CompanyResponseDTO::from)
                 .toList();
@@ -47,6 +52,8 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponseDTO createCompany(CompanyWithQuotaRequestDTO requestDTO) {
+        userValidator.validateAdminAccess();
+
         Company company = new Company();
 
         company.setName(requestDTO.name());
@@ -70,6 +77,8 @@ public class CompanyService {
     //TODO: Testar.
     @Transactional
     public CompanyResponseDTO updateCompany(UUID companyId, CompanyRequestDTO companyDTO) {
+        userValidator.validateAdminAccess();
+
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
@@ -92,6 +101,8 @@ public class CompanyService {
 
     @Transactional
     public void deleteCompany(UUID companyId){
+        userValidator.validateAdminAccess();
+
         companyRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
