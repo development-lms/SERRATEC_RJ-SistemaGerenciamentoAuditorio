@@ -50,65 +50,123 @@ VALUES
     );
 
 INSERT INTO venues (venue_id, name, capacity, size, image, minimum_hours_to_cancel, parking, accessibility_id, venue_type,
-                   divisible, maximum_months, opening_time, closing_time, cancellation_deadline_hours)
+                    divisible, maximum_months, cancellation_deadline_hours)
 VALUES
     (
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'Complexo de Salas',
-             500,
-             300.0,
-             'https://example.com/complexo.jpg',
-             96,
-             true,
-             'edb026ef-09c2-4d0a-9cf2-9318bb84ca50',
-             'AUDITORIUM',
-             true,
-             6,
-             '07:00:00',
-             '23:00:00',
-             96
-         );
+        '90f84536-4eee-4a69-a37f-b31d425741fa',
+        'Complexo de Salas',
+        500,
+        300.0,
+        'https://example.com/complexo.jpg',
+        96,
+        true,
+        'edb026ef-09c2-4d0a-9cf2-9318bb84ca50',
+        'AUDITORIUM',
+        true,
+        6,
+        96
+    );
 
-INSERT INTO sub_venues (sub_venue_id, venue_id, name, capacity, maximum_months, opening_time, closing_time
-) VALUES (
-             'ee5d931a-83e1-49be-946a-1c3b3c920c79',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'Sala A',
-             100,
-             6,
-             '07:00:00',
-             '23:00:00'
-         );
+INSERT INTO sub_venues (sub_venue_id, venue_id, name, capacity, maximum_months)
+VALUES (
+           'ee5d931a-83e1-49be-946a-1c3b3c920c79',
+           '90f84536-4eee-4a69-a37f-b31d425741fa',
+           'Sala A',
+           100,
+           6
+       );
 
-INSERT INTO sub_venues (sub_venue_id, venue_id, name, capacity, maximum_months, opening_time, closing_time
-) VALUES (
-             'faf2bab0-f8b6-4e80-955d-20e5d2c9d209',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'Sala B',
-             150,
-             6,
-             '07:00:00',
-             '23:00:00'
-         );
+INSERT INTO sub_venues (sub_venue_id, venue_id, name, capacity, maximum_months)
+VALUES (
+           'faf2bab0-f8b6-4e80-955d-20e5d2c9d209',
+           '90f84536-4eee-4a69-a37f-b31d425741fa',
+           'Sala B',
+           150,
+           6
+       );
+
 
 INSERT INTO venues (venue_id, name, capacity, size, image, parking, accessibility_id, venue_type, divisible, maximum_months,
-                    opening_time, closing_time, minimum_hours_to_cancel, cancellation_deadline_hours
-) VALUES (
-             'f5867870-52c3-4e78-885a-6618540a28a9',
-             'Auditório Principal',
-             150,
-             '10x10',
-             'string',
-             true,
-             'edb026ef-09c2-4d0a-9cf2-9318bb84ca50',
-             'MEETING_ROOM',
-             false,
-             6,
-             '08:00:00',
-             '22:00:00',
-             96,
-             96
-         );
+                    minimum_hours_to_cancel, cancellation_deadline_hours)
+VALUES (
+           'f5867870-52c3-4e78-885a-6618540a28a9',
+           'Auditório Principal',
+           150,
+           '10x10',
+           'string',
+           true,
+           'edb026ef-09c2-4d0a-9cf2-9318bb84ca50',
+           'MEETING_ROOM',
+           false,
+           6,
+           96,
+           96
+       );
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('87be0cbe-4b48-463d-9f6a-8921e13bfd17', 'MONDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('b3d8517b-19c4-481e-9974-5344e8d45400', 'MONDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('b55a78f0-059c-43a8-a8dc-15e3112ba551', 'TUESDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('b8e376c4-3b8f-47cc-bf85-80fd25085bd5', 'TUESDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('9a5c91a9-1aca-4c94-adba-c7a4b2a89f30', 'WEDNESDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('b94c7e71-fb5e-448d-b787-ad9cbf16beea', 'WEDNESDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('55fa86b4-3fc8-422f-8c13-ae8dc6433329', 'THURSDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('b7d012f3-3ffc-4797-8e44-ce2fe3a5843c', 'THURSDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('3800d43e-091b-4ce9-a5f6-6081df854f07', 'FRIDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('84d267a6-f520-4e08-b620-fbbb8bab6af6', 'FRIDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('14526407-771a-4255-aa69-92784848e323', 'SATURDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('6d47fcda-f9ca-4444-9c58-8f0d666aa1b4', 'SATURDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('fb25162f-bace-4815-b6e1-5b5f400f88fb', 'SUNDAY', '07:00:00', '12:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa'),
+    ('edeb9641-0eeb-47e7-884d-78e62e0bc4d7', 'SUNDAY', '14:00:00', '22:00:00', '90f84536-4eee-4a69-a37f-b31d425741fa');
+
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('7a51428f-189b-4789-8350-e57401c92e47', 'MONDAY', '08:00:00', '22:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('ee7256ec-0d1d-4d9f-a786-3546b9186cc1', 'TUESDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('62b26cf8-6809-44d0-900c-c8cf4bac6a8a', 'WEDNESDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('15fc1079-a519-4962-82d0-a630cd6aea1d', 'THURSDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('c1c56a6b-b5f6-4f95-8832-3c90876b8a79', 'FRIDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('47c2b4ec-fad2-4987-aa22-a188824898e9', 'SATURDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
+INSERT INTO opening_hours (opening_hours_id, day_of_week, opening_time, closing_time, venue_id)
+VALUES
+    ('dc7237c7-f799-4079-a090-78feb18b5558','SUNDAY', '08:00:00', '18:00:00', 'f5867870-52c3-4e78-885a-6618540a28a9');
+
 
 INSERT INTO users (user_id, username, email, password, cpf, role, company_id, photo_url, phone_number, rg_number)
 VALUES ('550e8400-e29b-41d4-a716-446655440000',
@@ -238,7 +296,7 @@ INSERT INTO scheduling_register_request (
              'reunião',
              'reunião',
              '2025-07-22T08:00:23.344',
-             '2025-07-22T12:01:23.344',
+             '2025-07-22T11:01:23.344',
              NOW(),
              'fa89de52-3410-4378-933a-b0c42349c07f',
              'db72b375-bd1b-4257-91ca-040fdd807f55',
@@ -254,7 +312,7 @@ INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, crea
              'reunião',
              'reunião',
              '2025-07-22T08:00:23.344',
-             '2025-07-22T12:01:23.344',
+             '2025-07-22T11:01:23.344',
              NOW(),
              'fa89de52-3410-4378-933a-b0c42349c07f',
              'db72b375-bd1b-4257-91ca-040fdd807f55',
@@ -270,7 +328,7 @@ INSERT INTO scheduling_register_request (scheduling_id, name, description, start
              'reunião',
              'reunião',
              '2025-07-30T08:00:37.254',
-             '2025-07-30T12:00:37.254',
+             '2025-07-30T11:00:37.254',
              NOW(),
              'fa89de52-3410-4378-933a-b0c42349c07f',
              'db72b375-bd1b-4257-91ca-040fdd807f55',
@@ -287,7 +345,7 @@ INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, crea
              'reunião',
              'reunião',
              '2025-06-30T08:00:37.254',
-             '2025-06-30T12:00:37.254',
+             '2025-06-30T11:00:37.254',
              NOW(),
              'fa89de52-3410-4378-933a-b0c42349c07f',
              'db72b375-bd1b-4257-91ca-040fdd807f55',
@@ -304,7 +362,7 @@ INSERT INTO scheduling_register_request (scheduling_id, name, description, start
              'reunião',
              'reunião',
              '2025-07-30T08:00:37.254',
-             '2025-07-30T12:00:37.254',
+             '2025-07-30T11:00:37.254',
              NOW(),
              'd7422380-82db-4255-95da-a08badfb5291',
              '58a5bfab-eacd-49e9-b1b3-58f43b954056',
@@ -321,7 +379,7 @@ INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, crea
              'reunião',
              'reunião',
              '2025-06-30T08:00:37.254',
-             '2025-06-30T12:00:37.254',
+             '2025-06-30T11:00:37.254',
              NOW(),
              'd7422380-82db-4255-95da-a08badfb5291',
              '58a5bfab-eacd-49e9-b1b3-58f43b954056',

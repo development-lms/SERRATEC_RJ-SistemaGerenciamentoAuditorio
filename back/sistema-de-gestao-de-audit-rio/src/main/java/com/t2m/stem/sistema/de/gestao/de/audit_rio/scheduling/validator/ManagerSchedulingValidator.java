@@ -47,6 +47,7 @@ public class ManagerSchedulingValidator{
         if (schedulingUpdateDTO.startAt() != null && schedulingUpdateDTO.endAt() != null) {
             schedulingUpdateValidator.validateEndAt(schedulingUpdateDTO.startAt(), schedulingUpdateDTO.endAt());
         }
+        //todo:
         if (schedulingUpdateDTO.startAt() != null || schedulingUpdateDTO.endAt() != null) {
             schedulingUpdateValidator.validateOperatingHours(schedulingUpdateDTO, venue);
         }

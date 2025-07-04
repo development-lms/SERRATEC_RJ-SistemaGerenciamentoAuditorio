@@ -22,21 +22,7 @@ public class SubVenue {
     @Column(name = "maximum_months")
     private Integer maximumMonths;
 
-    @Column(name = "opening_time")
-    private LocalTime openingTime;
-
-    @Column(name = "closing_time")
-    private LocalTime closingTime;
-
     @ManyToOne
     @JoinColumn(name = "venue_id")
     private Venue venue;
-
-    public LocalTime getOpeningTime() {
-        return openingTime != null ? openingTime : LocalTime.of(8, 0);
-    }
-
-    public LocalTime getClosingTime() {
-        return closingTime != null ? closingTime : LocalTime.of(17, 0);
-    }
 }

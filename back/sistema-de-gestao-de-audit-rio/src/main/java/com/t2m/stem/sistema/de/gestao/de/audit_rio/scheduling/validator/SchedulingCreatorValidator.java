@@ -7,13 +7,16 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.OpeningHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.OpeningHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -27,6 +30,7 @@ public class SchedulingCreatorValidator {
     private VenueService venueService;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
+    private     OpeningHoursRepository openingHoursRepository;
 
     public void validateStartAt(SchedulingRegisterRequestDTO requestDTO, Venue venue){
         int minAdvanceHours = venue.getMinimumHoursToCancel() != null ? venue.getMinimumHoursToCancel() : 96;
@@ -75,28 +79,28 @@ public class SchedulingCreatorValidator {
         }
         return venue.getMaximumMonths();
     }
-
-    public void validateOperatingHours(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-        if (requestDTO.subVenueId() != null && venue.isDivisible()) {
-            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
-            validateTimeRange(
-                    requestDTO,
-                    requestDTO.startAt().toLocalTime(),
-                    requestDTO.endAt().toLocalTime(),
-                    subVenue.getOpeningTime(),
-                    subVenue.getClosingTime()
-            );
-
-        }else {
-            validateTimeRange(
-                    requestDTO,
-                    requestDTO.startAt().toLocalTime(),
-                    requestDTO.endAt().toLocalTime(),
-                    venue.getOpeningTime(),
-                    venue.getClosingTime()
-            );
-        }
-    }
+//todo:
+//    public void validateOperatingHours(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
+//        if (requestDTO.subVenueId() != null && venue.isDivisible()) {
+//            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
+//            validateTimeRange(
+//                    requestDTO,
+//                    requestDTO.startAt().toLocalTime(),
+//                    requestDTO.endAt().toLocalTime(),
+//                    subVenue.getOpeningTime(),
+//                    subVenue.getClosingTime()
+//            );
+//
+//        }else {
+//            validateTimeRange(
+//                    requestDTO,
+//                    requestDTO.startAt().toLocalTime(),
+//                    requestDTO.endAt().toLocalTime(),
+//                    venue.getOpeningTime(),
+//                    venue.getClosingTime()
+//            );
+//        }
+//    }
 
     private void validateTimeRange(SchedulingRegisterRequestDTO requestDTO,
                                    LocalTime start,
@@ -105,16 +109,44 @@ public class SchedulingCreatorValidator {
                                    LocalTime closing) {
 
         if (start.isBefore(opening)) {
-            throw new IllegalArgumentException("Start time must be after %s");
+            throw new IllegalArgumentException("Start time must be after opening time");
         }
         if (end.isAfter(closing)) {
-            throw new IllegalArgumentException("The end time must be before %s");
+            throw new IllegalArgumentException("The end time must be before closing time");
         }
         if (requestDTO.startAt().toLocalDate().equals(requestDTO.endAt().toLocalDate())) {
             if (start.isAfter(end)) {
                 throw new IllegalArgumentException("End time cannot be before start time");
             }
         }
+    }
+
+    private void validateTimeWithinOpeningHours(
+            LocalTime start,
+            LocalTime end,
+            List<OpeningHours> openingHoursForDay
+    ) {
+        boolean isValid = openingHoursForDay.stream().anyMatch(hours ->
+                !start.isBefore(hours.getOpeningTime()) && !end.isAfter(hours.getClosingTime())
+        );
+
+        if (!isValid) {
+            throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours.");
+        }
+    }
+
+    public void validateOperatingHours(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
+        DayOfWeek day = requestDTO.startAt().getDayOfWeek();
+        LocalTime start = requestDTO.startAt().toLocalTime();
+        LocalTime end = requestDTO.endAt().toLocalTime();
+
+        List<OpeningHours> openingHoursForDay = openingHoursRepository.findByVenue_VenueIdAndDayOfWeek(venue.getVenueId(), day);
+
+        if (openingHoursForDay.isEmpty()) {
+            throw new NotFoundException("No operating hours defined for the selected day.");
+        }
+
+        validateTimeWithinOpeningHours(start, end, openingHoursForDay);
     }
 
     public void validateCompanyQuota(SchedulingRegisterRequestDTO requestDTO, Venue venue, Company company) {

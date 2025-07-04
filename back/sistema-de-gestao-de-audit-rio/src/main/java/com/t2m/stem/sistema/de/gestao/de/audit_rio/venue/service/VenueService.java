@@ -4,10 +4,12 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.Accessibi
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.repository.AccessibilityRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.OpeningHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.OpeningHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.VenueRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import jakarta.transaction.Transactional;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -24,6 +27,7 @@ public class VenueService {
     private VenueRepository venueRepository;
     private AccessibilityRepository accessibilityRepository;
     private UserValidator userValidator;
+    private OpeningHoursRepository openingHoursRepository;
 
     public Page<VenueResponseDTO> getAllVenues(Pageable pageable){
         userValidator.validateAdminAccess();
@@ -33,7 +37,7 @@ public class VenueService {
     }
 
     public VenueResponseDTO getVenueById(UUID venueId){
-        userValidator.validateAdminAccess();
+//        userValidator.validateAdminAccess();
 
         return venueRepository.findById(venueId)
                 .map(VenueResponseDTO::from)
@@ -42,13 +46,12 @@ public class VenueService {
 
     //TODO: Esse aqui está sendo utilizado em outras classes.
     public Venue findById(UUID venueId) {
-        userValidator.validateAdminAccess();
+//        userValidator.validateAdminAccess();
 
         return venueRepository.findById(venueId)
                 .orElseThrow(() -> new NotFoundException("Venue not found"));
     }
 
-    //TODO: Colocar na SubVenueService.
     //Centralizar a busca e validação de sub-auditórios.
     public SubVenue findSubVenueOrThrow(UUID subVenueId, Venue venue) {
         return venue.getSubVenues().stream()
@@ -81,11 +84,22 @@ public class VenueService {
         venue.setVenueType(venueDTO.venueType());
         venue.setDivisible(venueDTO.divisible());
         venue.setMaximumMonths(venueDTO.maximumMonths());
-        venue.setOpeningTime(venueDTO.openingTime());
-        venue.setClosingTime(venueDTO.closingTime());
         venue.setMinimumHoursToCancel(venueDTO.minimumHoursToCancel());
 
         Venue savedVenue = venueRepository.save(venue);
+
+        if (venueDTO.openingHours() != null && !venueDTO.openingHours().isEmpty()) {
+            List<OpeningHours> openingHoursList = venueDTO.openingHours().stream().map(openingHoursDTO -> {
+                OpeningHours openingHours = new OpeningHours();
+                openingHours.setDayOfWeek(openingHoursDTO.dayOfWeek());
+                openingHours.setOpeningTime(openingHoursDTO.openingTime());
+                openingHours.setClosingTime(openingHoursDTO.closingTime());
+                openingHours.setVenue(savedVenue);
+                return openingHours;
+            }).toList();
+
+            openingHoursRepository.saveAll(openingHoursList);
+        }
 
         if (venueDTO.divisible()) {
             venueDTO.subVenues().forEach(subVenueDto -> {
@@ -93,8 +107,6 @@ public class VenueService {
                 subVenue.setName(subVenueDto.name());
                 subVenue.setCapacity(subVenueDto.capacity());
                 subVenue.setMaximumMonths(subVenueDto.maximumMonths());
-                subVenue.setOpeningTime(subVenueDto.openingTime());
-                subVenue.setClosingTime(subVenueDto.closingTime());
                 venue.addSubVenue(subVenue);
             });
 
