@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class SubVenueService {
+public class AdminSubVenueService {
     private SubVenueRepository subVenueRepository;
     private UserValidator userValidator;
 

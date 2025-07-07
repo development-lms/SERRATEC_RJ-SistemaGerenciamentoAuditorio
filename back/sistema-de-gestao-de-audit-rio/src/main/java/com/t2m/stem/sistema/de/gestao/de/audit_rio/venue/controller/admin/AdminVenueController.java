@@ -2,7 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.VenueResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.admin.AdminVenueService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,12 +19,12 @@ import java.util.UUID;
 @RequestMapping("/admin")
 @AllArgsConstructor
 public class AdminVenueController {
-    private VenueService venueService;
+    private AdminVenueService adminVenueService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/venue"})
     public ResponseEntity<VenueResponseDTO> registerVenue(@Valid @RequestBody VenueRequestDTO venueDTO) {
-        var venue = venueService.createVenue(venueDTO);
+        var venue = adminVenueService.createVenue(venueDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(venue);
     }
 
@@ -34,14 +34,14 @@ public class AdminVenueController {
             @PageableDefault(
                     size = 20,
                     sort = "name") Pageable pageable){
-        var venue = venueService.getAllVenues(pageable);
+        var venue = adminVenueService.getAllVenues(pageable);
         return ResponseEntity.ok(venue);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/venue/{venueId}"})
     public ResponseEntity<VenueResponseDTO> getVenueById(@PathVariable UUID venueId) {
-        var venue = venueService.getVenueById(venueId);
+        var venue = adminVenueService.getVenueById(venueId);
         return ResponseEntity.ok(venue);
     }
 
@@ -49,14 +49,14 @@ public class AdminVenueController {
     @PutMapping({"/venue/{venueId}"})
     public ResponseEntity<VenueResponseDTO> updateVenue(@Valid @PathVariable UUID venueId,
                                               @RequestBody VenueRequestDTO venueDTO) {
-        var venue = venueService.updateVenue(venueId, venueDTO);
+        var venue = adminVenueService.updateVenue(venueId, venueDTO);
         return ResponseEntity.ok(venue);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping({"/venue/{venueId}"})
     public ResponseEntity<Void> deleteVenue(@PathVariable UUID venueId) {
-        venueService.deleteVenue(venueId);
+        adminVenueService.deleteVenue(venueId);
         return ResponseEntity.noContent().build();
     }
 }
