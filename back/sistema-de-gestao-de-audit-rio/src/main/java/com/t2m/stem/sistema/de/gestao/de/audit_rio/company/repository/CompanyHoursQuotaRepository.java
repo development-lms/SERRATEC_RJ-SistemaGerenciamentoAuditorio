@@ -15,4 +15,7 @@ public interface CompanyHoursQuotaRepository extends JpaRepository<CompanyHoursQ
     @Query("SELECT c FROM CompanyHoursQuota c WHERE c.company.companyId = :companyId")
     Optional<CompanyHoursQuota> findByCompanyId(@Param("companyId") UUID companyId);
     Optional<CompanyHoursQuota> findByCompany(Company company);
+
+    Optional<CompanyHoursQuota> findByCompanyHoursQuotaIdAndCompany(UUID companyHoursQuotaId,
+                                                                      Company companyQuotaId);
 }

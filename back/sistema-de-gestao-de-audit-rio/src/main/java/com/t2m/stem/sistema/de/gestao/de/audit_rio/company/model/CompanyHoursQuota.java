@@ -21,10 +21,6 @@ public class CompanyHoursQuota {
     private int consumedHours;
     private int additionalHoursApproved;
     private LocalDateTime updatedAt;
-//    private YearMonth month;
-
-//    @Enumerated(EnumType.STRING)
-//    private VenueType venueType;
 
     @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
