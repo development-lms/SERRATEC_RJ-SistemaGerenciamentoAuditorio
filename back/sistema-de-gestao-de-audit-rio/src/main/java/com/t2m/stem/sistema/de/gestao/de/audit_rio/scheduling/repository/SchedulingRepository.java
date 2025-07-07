@@ -16,4 +16,5 @@ import java.util.UUID;
 public interface SchedulingRepository extends JpaRepository<Scheduling, UUID> {
     Optional<Scheduling> findBySchedulingIdAndCompany(UUID schedulingId, Company company);
     Page<Scheduling> findByCreatedByAndCompanyCompanyId(UUID userId, UUID companyId, Pageable pageable);
+    <T> Optional<Scheduling> findByCreatedByAndSchedulingIdAndCompany(UUID userId, UUID schedulingId, Company company);
 }

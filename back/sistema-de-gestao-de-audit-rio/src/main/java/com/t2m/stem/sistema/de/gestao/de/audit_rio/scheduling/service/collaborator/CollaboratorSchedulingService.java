@@ -59,7 +59,8 @@ public class CollaboratorSchedulingService {
 
         userValidator.validateCollaborator(currentUser.getUserId());
 
-        return schedulingRepository.findBySchedulingIdAndCompany(schedulingId, company)
+        return schedulingRepository
+                .findByCreatedByAndSchedulingIdAndCompany(currentUser.getUserId(), schedulingId, company)
                 .map(SchedulingResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
