@@ -151,9 +151,9 @@ export default function AdminDashboard() {
                     {!sidebarCollapsed && (
                         <>
                             <img src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'} alt="Logo" className="h-28 mb-6" />
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas na página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2 text-white">Olá, administrador!</h2>
+                            <p className="mb-4 text-white">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <p className='mb-4 text-white'>Saiba mais sobre nossas ferramentas na página inicial.</p>
                         </>
                     )}
                 </aside>
