@@ -2,26 +2,57 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.controller.collab
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.SchedulingService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.collaborator.CollaboratorSchedulingService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/collaborator")
 @AllArgsConstructor
 public class CollaboratorSchedulingController {
-    private SchedulingService schedulingService;
+    private CollaboratorSchedulingService collaboratorSchedulingService;
+
+    @PreAuthorize("hasRole('COLLABORATOR')")
+    @GetMapping({"/scheduling"})
+    public ResponseEntity<Page<SchedulingResponseDTO>> getAllScheduling(
+            @PageableDefault(
+                    size = 20,
+                    sort = "name") Pageable pageable){
+        var scheduling = collaboratorSchedulingService.getAllScheduling(pageable);
+        return ResponseEntity.ok(scheduling);
+    }
+
+    @PreAuthorize("hasRole('COLLABORATOR')")
+    @GetMapping({"/scheduling/{schedulingId}"})
+    public ResponseEntity<SchedulingResponseDTO> getSchedulingById(@PathVariable UUID schedulingId){
+        var scheduling = collaboratorSchedulingService.getSchedulingById(schedulingId);
+        return ResponseEntity.ok(scheduling);
+    }
+
+    @PreAuthorize("hasRole('COLLABORATOR')")
+    @GetMapping({"/scheduling/status/{status}"})
+    public ResponseEntity<List<SchedulingRegisterResponseDTO>> getSchedulingByStatus(
+            @PathVariable SchedulingRequestStatus status) {
+        var scheduling = collaboratorSchedulingService.getSchedulingByStatus(status);
+        return ResponseEntity.ok(scheduling);
+    }
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @PostMapping({"/scheduling"})
     public ResponseEntity<SchedulingRegisterResponseDTO> schedulingRegistrationRequest(@RequestBody SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
-        var schedulingRegistrationRequest = schedulingService.schedulingRegistrationRequest(schedulingRegisterRequestDTO);
+        var schedulingRegistrationRequest = collaboratorSchedulingService.schedulingRegistrationRequest(schedulingRegisterRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(schedulingRegistrationRequest);
     }
 
@@ -29,14 +60,14 @@ public class CollaboratorSchedulingController {
     @PutMapping("/scheduling/{schedulingId}")
     public ResponseEntity<SchedulingRegisterResponseDTO> schedulingUpdateRequest(@PathVariable UUID schedulingId,
                                                                         @RequestBody SchedulingUpdateDTO schedulingUpdateDTO) {
-        var scheduling = schedulingService.schedulingUpdateRequest(schedulingId, schedulingUpdateDTO);
+        var scheduling = collaboratorSchedulingService.schedulingUpdateRequest(schedulingId, schedulingUpdateDTO);
         return ResponseEntity.ok(scheduling);
     }
 
     @PreAuthorize("hasRole('COLLABORATOR')")
     @DeleteMapping("/scheduling/{schedulingId}")
     public ResponseEntity<Void> schedulingDeleteRequest(@PathVariable UUID schedulingId) {
-        schedulingService.schedulingDeleteRequest(schedulingId);
+        collaboratorSchedulingService.schedulingDeleteRequest(schedulingId);
         return ResponseEntity.noContent().build();
     }
 }

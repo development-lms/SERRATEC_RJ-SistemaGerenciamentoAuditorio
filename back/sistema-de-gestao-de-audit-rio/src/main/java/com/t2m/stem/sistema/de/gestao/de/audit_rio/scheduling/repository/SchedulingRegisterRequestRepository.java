@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
@@ -18,6 +19,8 @@ import java.util.UUID;
 @Repository
 public interface SchedulingRegisterRequestRepository extends JpaRepository<SchedulingRegisterRequest, UUID> {
     List<SchedulingRegisterRequest> findByStatus(SchedulingRequestStatus status);
+    List<SchedulingRegisterRequest> findByStatusAndCompanyAndCreatedBy(SchedulingRequestStatus status, Company company,
+                                                                       UUID userId);
 
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
             "WHERE s.venue = :venue " +

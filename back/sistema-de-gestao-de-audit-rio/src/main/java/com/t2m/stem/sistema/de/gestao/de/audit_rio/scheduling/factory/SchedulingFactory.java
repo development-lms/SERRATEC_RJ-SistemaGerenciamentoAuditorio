@@ -4,7 +4,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRe
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
@@ -18,7 +17,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SchedulingFactory {
     private VenueService venueService;
-    private UserValidator userValidator;
 
     public SchedulingRegisterRequest create(SchedulingRegisterRequestDTO requestDTO, User user, Venue venue) {
         SchedulingRegisterRequest schedulingRegisterRequest = new SchedulingRegisterRequest();
@@ -28,8 +26,8 @@ public class SchedulingFactory {
         schedulingRegisterRequest.setStartAt(requestDTO.startAt());
         schedulingRegisterRequest.setEndAt(requestDTO.endAt());
         schedulingRegisterRequest.setCreatedAt(LocalDateTime.now());
-        schedulingRegisterRequest.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
-        schedulingRegisterRequest.setCompany(userValidator.getAuthenticatedUser().getCompany());//TODO: Testar
+        schedulingRegisterRequest.setCreatedBy(user.getUserId());
+        schedulingRegisterRequest.setCompany(user.getCompany());
         schedulingRegisterRequest.setVenue(venue);
 
         if (requestDTO.subVenueId() != null) {

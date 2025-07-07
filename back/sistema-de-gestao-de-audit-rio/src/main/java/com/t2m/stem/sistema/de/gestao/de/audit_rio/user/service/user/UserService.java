@@ -30,45 +30,6 @@ public class UserService {
     private CompanyRepository companyRepository;
     private UserValidator userValidator;
 
-    public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable)
-                .map(UserResponseDTO::from);
-    }
-
-    public Page<UserRegistrationResponseDTO> getAllRequestUsers(Pageable pageable) {
-        return userRegistrationRequestRepository.findAll(pageable)
-                .map(UserRegistrationResponseDTO::from);
-    }
-
-    public List<UserRegistrationResponseDTO> getUserByStatusPending(){
-        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository
-                .findByStatus(RequestStatus.PENDING);
-
-        return userRegistrationRequests.stream()
-                .map(UserRegistrationResponseDTO::from)
-                .toList();
-    }
-
-    public UserResponseDTO getUserById(UUID userId) {
-        return userRepository.findById(userId)
-                .map(UserResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("User not found."));
-    }
-
-    public List<UserResponseDTO> getUserByUsername(String username) {
-        return Collections.singletonList(userRepository.findByUsername(username)
-                .map(UserResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("User not found.")));
-    }
-
-    public List<UserRegistrationResponseDTO> getUserByStatus(RequestStatus status){
-        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status);
-
-        return userRegistrationRequests.stream()
-                .map(UserRegistrationResponseDTO::from)
-                .toList();
-    }
-
     public UserRegistrationResponseDTO userRegistrationRequest(UserRegistrationRequestDTO userRegistrationRequestDTO){
         String encryptedPassword = passwordEncoder.encode(userRegistrationRequestDTO.password());
 

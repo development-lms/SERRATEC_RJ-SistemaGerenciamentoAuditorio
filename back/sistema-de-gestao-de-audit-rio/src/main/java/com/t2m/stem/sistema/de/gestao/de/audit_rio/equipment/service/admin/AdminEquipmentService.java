@@ -1,4 +1,4 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.Equipment;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentRequestDTO;
@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class EquipmentService {
+public class AdminEquipmentService {
     private EquipmentRepository equipmentRepository;
     private UserValidator userValidator;
 

@@ -17,7 +17,7 @@ import java.util.UUID;
 public class Scheduling {
     @Id
     @GeneratedValue(generator = "UUID")
-    private UUID SchedulingId;
+    private UUID schedulingId;
 
     @Column(name = "name", nullable = false)
     private String name;
