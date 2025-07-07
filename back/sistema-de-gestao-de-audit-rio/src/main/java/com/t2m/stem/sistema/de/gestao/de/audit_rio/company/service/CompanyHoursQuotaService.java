@@ -2,12 +2,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,23 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CompanyHoursQuotaService {
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
-
-    public Page<CompanyQuotaResponseDTO> getAllCompaniesQuota(Pageable pageable) {
-        return companyHoursQuotaRepository.findAll(pageable)
-                .map(CompanyQuotaResponseDTO::from);
-    }
-
-    public CompanyQuotaResponseDTO getCompanyQuotaById(UUID companyQuotaId){
-        return companyHoursQuotaRepository.findById(companyQuotaId)
-                .map(CompanyQuotaResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));
-    }
-
-    public CompanyQuotaResponseDTO getCompanyQuotaByCompanyId(UUID companyId){
-        return companyHoursQuotaRepository.findByCompanyId(companyId)
-                .map(CompanyQuotaResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("Company Hours Quota not found"));
-    }
 
     public void addAdditionalHours(UUID companyId, int hours) {
         if (hours <= 0) {
