@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import axios from 'axios';
 import {
     Moon,
     Menu,
@@ -55,6 +56,13 @@ export default function AdminDashboard() {
         foto: '',
     });
 
+    const [companyData, setCompanyData] = useState({
+        name: '',
+        email: '',
+        cnpj: '',
+        monthlyLimitHours: 20,
+    });
+
     const router = useRouter();
 
     useEffect(() => {
@@ -76,6 +84,62 @@ export default function AdminDashboard() {
             setProfileData((prev) => ({ ...prev, foto: imageUrl }));
         }
     };
+
+    // Função para lidar com a mudança nos inputs do formulário da empresa
+    const handleCompanyInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setCompanyData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    // Função para lidar com o envio do formulário da empresa
+    const handleCompanySubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Você precisa estar logado para cadastrar uma empresa.');
+            return;
+        }
+
+        // Monta o payload com os dados do estado
+        const payload = {
+            name: companyData.name,
+            email: companyData.email,
+            cnpj: companyData.cnpj.replace(/[^\d]/g, ''),
+            monthlyLimitHours: Number(companyData.monthlyLimitHours),
+            consumedHours: 0,
+            additionalHoursApproved: 0,
+        };
+
+        try {
+            const response = await axios.post(
+            'http://localhost:8080/admin/company',
+            payload,
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+            console.log(payload);
+            console.log('Empresa cadastrada com sucesso:', response.data);
+            alert('Empresa cadastrada com sucesso!');
+            setCompanyData({
+                name: '',
+                email: '',
+                cnpj: '',
+                monthlyLimitHours: 20,
+            });
+        } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            alert('Sua sessão expirou ou o token é inválido. Por favor, faça o login novamente.');
+        } else {
+            console.error('Erro ao cadastrar empresa:', error);
+            alert('Erro ao cadastrar empresa. Verifique o console para mais detalhes.');
+        }
+    }
+    };
+
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -123,7 +187,6 @@ export default function AdminDashboard() {
                     )}
                 </aside>
 
-                {/* Conteúdo principal */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
                     {/* Navbar */}
                     <div className="flex justify-between items-center gap-5 mb-8">
@@ -158,14 +221,19 @@ export default function AdminDashboard() {
                         <h1 className="text-2xl font-bold mb-6 text-center">
                             Cadastro de Empresa
                         </h1>
-
-                        <div className="flex flex-col gap-4">
+                        
+                        {/* Adicionado o form e o onSubmit */}
+                        <form onSubmit={handleCompanySubmit} className="flex flex-col gap-4">
                             <label className="font-medium">
                                 Nome da empresa:
                                 <input
                                     type="text"
+                                    name="name"
+                                    value={companyData.name}
+                                    onChange={handleCompanyInputChange}
                                     placeholder="Digite o nome da empresa"
                                     className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                    required
                                 />
                             </label>
 
@@ -173,8 +241,12 @@ export default function AdminDashboard() {
                                 CNPJ:
                                 <input
                                     type="text"
+                                    name="cnpj"
+                                    value={companyData.cnpj}
+                                    onChange={handleCompanyInputChange}
                                     placeholder="Ex: 00.000.000/0001-00"
                                     className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                    required
                                 />
                             </label>
 
@@ -182,10 +254,27 @@ export default function AdminDashboard() {
                                 E-mail corporativo:
                                 <input
                                     type="email"
+                                    name="email"
+                                    value={companyData.email}
+                                    onChange={handleCompanyInputChange}
                                     placeholder="Ex: contato@empresa.com"
                                     className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                    required
                                 />
                             </label>
+
+                            <label className="font-medium">
+                                Limite Mensal de Horas:
+                                <input
+                                    type="number"
+                                    name="monthlyLimitHours"
+                                    value={companyData.monthlyLimitHours}
+                                    onChange={handleCompanyInputChange}
+                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
+                                    required
+                                />
+                            </label>
+
 
                             <label className="font-medium">
                                 Telefone:
@@ -223,15 +312,14 @@ export default function AdminDashboard() {
                                 />
                             </label>
 
-                            <button className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300">
+                            <button type="submit" className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300">
                                 Cadastrar empresa
                             </button>
-                        </div>
+                        </form>
                     </div>
                 </main>
             </div>
 
-            {/* Modal de Informações Pessoais */}
             {showProfileModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-8 w-full max-w-lg max-h-[85vh] overflow-y-auto relative">
@@ -293,10 +381,10 @@ export default function AdminDashboard() {
                                         {field === 'nome'
                                             ? 'Nome completo:'
                                             : field === 'endereco'
-                                              ? 'Residência:'
-                                              : field.charAt(0).toUpperCase() +
-                                                field.slice(1) +
-                                                ':'}
+                                            ? 'Residência:'
+                                            : field.charAt(0).toUpperCase() +
+                                              field.slice(1) +
+                                              ':'}
                                     </label>
                                     <input
                                         type="text"
