@@ -104,9 +104,9 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
-                            <p className="mb-4">Seja bem-vindo ao ambiente virtual da T2M!</p>
-                            <p>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
+                            <h2 className="text-xl font-bold mb-2 text-white">Olá, administrador!</h2>
+                            <p className="mb-4 text-white">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <p className='mb-4 text-white'>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
                         </>
                     )}
                 </aside>
@@ -128,7 +128,7 @@ export default function AdminDashboard() {
 
                     {/* Formulário de Cadastro de Gestor */}
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
-                        <h1 className="text-2xl font-bold mb-6 text-center">Cadastrar Gestor</h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center text-black">Cadastrar Gestor</h1>
 
                         <div className="flex flex-col gap-4">
                             <label className="font-medium">

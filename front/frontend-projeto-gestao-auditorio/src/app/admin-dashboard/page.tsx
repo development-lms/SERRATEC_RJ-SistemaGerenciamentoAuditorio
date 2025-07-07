@@ -107,8 +107,9 @@ export default function AdminDashboard() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
+        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-white dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
+
                 {/* Sidebar */}
                 <aside
                     className={`bg-verde-t2m dark:bg-gray-800 ${
@@ -172,13 +173,8 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                         <Card
                             icon={<Building2 className="w-10 h-10" />}
-                            label="Empresas cadastradas"
-                            onClick={() => router.push('/registered-companies')}
-                        />
-                        <Card
-                            icon={<FolderPlus className="w-10 h-10" />}
-                            label="Cadastrar empresas"
-                            onClick={() => router.push('/register-company')}
+                            label="Empresas"
+                            onClick={() => router.push('/companies')}
                         />
                         <Card
                             icon={<UserPlus className="w-10 h-10" />}
