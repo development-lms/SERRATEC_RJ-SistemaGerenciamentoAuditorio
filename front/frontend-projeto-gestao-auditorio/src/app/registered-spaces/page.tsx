@@ -197,13 +197,13 @@ export default function AdminDashboard() {
 
                     {!sidebarCollapsed && (
                         <>
-                            <h2 className="text-xl font-bold mb-2">
+                            <h2 className="text-xl font-bold mb-2 text-white">
                                 Olá, administrador!
                             </h2>
-                            <p className="mb-4">
+                            <p className="mb-4 text-white">
                                 Seja bem-vindo ao ambiente virtual da T2M!
                             </p>
-                            <p>Selecione um espaço para visualizar os cadastrados.</p>
+                            <p className='mb-4 text-white'>Selecione um espaço para visualizar os cadastrados.</p>
                         </>
                     )}
                 </aside>
