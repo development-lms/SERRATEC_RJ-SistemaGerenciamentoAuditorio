@@ -1,9 +1,9 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
@@ -20,7 +20,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class CompanyService {
+public class AdminCompanyService {
     private CompanyRepository companyRepository;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private UserValidator userValidator;
@@ -59,8 +59,6 @@ public class CompanyService {
         company.setName(requestDTO.name());
         company.setEmail(requestDTO.email());
         company.setCnpj(requestDTO.cnpj());
-//        company.setTotalHours(companyDTO.totalHours());
-//        company.setVenueTypeHours(companyDTO.venueTypeHours());
 
         company = companyRepository.save(company);
 
