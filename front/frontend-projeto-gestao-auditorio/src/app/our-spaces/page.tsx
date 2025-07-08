@@ -40,9 +40,12 @@ export default function OurSpacesPage() {
                             <Button
                                 size="lg"
                                 className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 text-lg font-medium"
+                                asChild
                             >
-                                Agendar Consulta
-                                <ArrowRight className="w-5 h-5 ml-2" />
+                                <Link href="/calendar">
+                                    Agendar Consulta
+                                    <ArrowRight className="w-5 h-5 ml-2" />
+                                </Link>
                             </Button>
                         </div>
                     </div>

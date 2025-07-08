@@ -129,21 +129,21 @@ export default function AdminDashboard() {
     const [editando, setEditando] = useState(false);
     const [dadosEditaveis, setDadosEditaveis] = useState<any>({});
 
-
-    const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
-
+    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
     const espacosFiltrados = espacos.filter((espaco) => espaco.tipo === filtro);
 
     const handleExcluir = (id: number) => {
-        setEspacos(prev => prev.filter(espaco => espaco.id !== id));
+        setEspacos((prev) => prev.filter((espaco) => espaco.id !== id));
         setEspacoSelecionado(null);
     };
 
     const handleSalvarEdicao = () => {
-        setEspacos(prev => prev.map(espaco => 
-            espaco.id === dadosEditaveis.id ? dadosEditaveis : espaco
-        ));
+        setEspacos((prev) =>
+            prev.map((espaco) =>
+                espaco.id === dadosEditaveis.id ? dadosEditaveis : espaco,
+            ),
+        );
         setEspacoSelecionado(dadosEditaveis);
         setEditando(false);
     };
@@ -203,7 +203,10 @@ export default function AdminDashboard() {
                             <p className="mb-4">
                                 Seja bem-vindo ao ambiente virtual da T2M!
                             </p>
-                            <p>Selecione um espaço para visualizar os cadastrados.</p>
+                            <p>
+                                Selecione um espaço para visualizar os
+                                cadastrados.
+                            </p>
                         </>
                     )}
                 </aside>
@@ -211,11 +214,26 @@ export default function AdminDashboard() {
                 {/* Navbar */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')}/>
+                        <NavItem
+                            icon={<LayoutGrid size={24} />}
+                            label="Início"
+                            onClick={() => router.push('/admin-dashboard')}
+                        />
                         <NavItem icon={<User size={24} />} label="Perfil" />
-                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
-                        <NavItem icon={<Settings size={24} />} label="Configurações"/>
-                        <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
+                        <NavItem
+                            icon={<Box size={24} />}
+                            label="Nossos espaços"
+                            onClick={() => router.push('/our-spaces')}
+                        />
+                        <NavItem
+                            icon={<Settings size={24} />}
+                            label="Configurações"
+                        />
+                        <NavItem
+                            icon={<LogOut size={24} />}
+                            label="Sair"
+                            onClick={() => router.push('/')}
+                        />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
@@ -224,21 +242,21 @@ export default function AdminDashboard() {
                         </h1>
 
                         <div className="flex justify-center gap-4 mb-6">
-
-                            {['Coworking', 'Auditório', 'Sala de Reunião'].map((tipo) => (
-                                <button
-                                    key={tipo}
-                                    onClick={() => setFiltro(tipo)}
-                                    className={`px-4 py-2 rounded-full border ${
-                                        filtro === tipo
-                                            ? 'bg-verde-t2m text-white'
-                                            : 'bg-white dark:bg-black text-black dark:text-white'
-                                    } hover:scale-105 transition`}
-                                >
-                                    {tipo}
-                                </button>
-                            ))}
-
+                            {['Coworking', 'Auditório', 'Sala de Reunião'].map(
+                                (tipo) => (
+                                    <button
+                                        key={tipo}
+                                        onClick={() => setFiltro(tipo)}
+                                        className={`px-4 py-2 rounded-full border ${
+                                            filtro === tipo
+                                                ? 'bg-verde-t2m text-white'
+                                                : 'bg-white dark:bg-black text-black dark:text-white'
+                                        } hover:scale-105 transition`}
+                                    >
+                                        {tipo}
+                                    </button>
+                                ),
+                            )}
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -270,10 +288,16 @@ export default function AdminDashboard() {
 
                                     <div>
                                         <p>
-                                            <span className="font-semibold">Capacidade:</span> {espaco.capacidade} pessoas
+                                            <span className="font-semibold">
+                                                Capacidade:
+                                            </span>{' '}
+                                            {espaco.capacidade} pessoas
                                         </p>
                                         <p>
-                                            <span className="font-semibold">Tipo:</span> {espaco.tipo}
+                                            <span className="font-semibold">
+                                                Tipo:
+                                            </span>{' '}
+                                            {espaco.tipo}
                                         </p>
                                     </div>
                                 </div>
@@ -295,7 +319,9 @@ export default function AdminDashboard() {
                         </button>
 
                         <div className="flex justify-between items-center mb-4">
-                            <h2 className="text-2xl font-bold">{dadosEditaveis.nome}</h2>
+                            <h2 className="text-2xl font-bold">
+                                {dadosEditaveis.nome}
+                            </h2>
                             <div className="flex gap-2">
                                 {editando ? (
                                     <button
@@ -313,7 +339,9 @@ export default function AdminDashboard() {
                                     </button>
                                 )}
                                 <button
-                                    onClick={() => handleExcluir(dadosEditaveis.id)}
+                                    onClick={() =>
+                                        handleExcluir(dadosEditaveis.id)
+                                    }
                                     className="p-2 rounded-full hover:bg-red-600/20"
                                 >
                                     <Trash2 size={20} />
@@ -322,14 +350,33 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="space-y-2 mb-4">
-                            {['nome', 'capacidade', 'localizacao', 'horario', 'disponibilidade'].map((campo) => (
+                            {[
+                                'nome',
+                                'capacidade',
+                                'localizacao',
+                                'horario',
+                                'disponibilidade',
+                            ].map((campo) => (
                                 <div key={campo}>
-                                    <strong className="capitalize">{campo}:</strong>{' '}
+                                    <strong className="capitalize">
+                                        {campo}:
+                                    </strong>{' '}
                                     {editando ? (
                                         <input
-                                            type={campo === 'capacidade' ? 'number' : 'text'}
+                                            type={
+                                                campo === 'capacidade'
+                                                    ? 'number'
+                                                    : 'text'
+                                            }
                                             value={dadosEditaveis[campo]}
-                                            onChange={(e) => handleEditarCampo(campo, campo === 'capacidade' ? Number(e.target.value) : e.target.value)}
+                                            onChange={(e) =>
+                                                handleEditarCampo(
+                                                    campo,
+                                                    campo === 'capacidade'
+                                                        ? Number(e.target.value)
+                                                        : e.target.value,
+                                                )
+                                            }
                                             className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
                                         />
                                     ) : (
@@ -341,14 +388,16 @@ export default function AdminDashboard() {
 
                         {/* Imagens */}
                         <div className="flex gap-4 overflow-x-auto mb-4">
-                            {dadosEditaveis.imagens.map((src: string, index: number) => (
-                                <img
-                                    key={index}
-                                    src={src}
-                                    alt="Imagem do espaço"
-                                    className="h-32 rounded-lg object-cover"
-                                />
-                            ))}
+                            {dadosEditaveis.imagens.map(
+                                (src: string, index: number) => (
+                                    <img
+                                        key={index}
+                                        src={src}
+                                        alt="Imagem do espaço"
+                                        className="h-32 rounded-lg object-cover"
+                                    />
+                                ),
+                            )}
                         </div>
 
                         {/* Equipamentos e Serviços */}
@@ -357,11 +406,16 @@ export default function AdminDashboard() {
                                 <div key={campo}>
                                     <div className="flex items-center justify-between mb-2">
                                         <h3 className="font-semibold">
-                                            {campo === 'equipamentos' ? 'Equipamentos' : 'Serviços Disponíveis'}:
+                                            {campo === 'equipamentos'
+                                                ? 'Equipamentos'
+                                                : 'Serviços Disponíveis'}
+                                            :
                                         </h3>
                                         {editando && (
                                             <button
-                                                onClick={() => handleAdicionarItem(campo)}
+                                                onClick={() =>
+                                                    handleAdicionarItem(campo)
+                                                }
                                                 className="hover:scale-110"
                                             >
                                                 <Plus size={18} />
@@ -369,30 +423,47 @@ export default function AdminDashboard() {
                                         )}
                                     </div>
                                     <ul className="list-disc ml-5 space-y-1">
-                                        {dadosEditaveis[campo].map((item: string, index: number) => (
-                                            <li key={index} className="flex items-center gap-2">
-                                                {editando ? (
-                                                    <>
-                                                        <input
-                                                            type="text"
-                                                            value={item}
-                                                            onChange={(e) =>
-                                                                handleEditarLista(campo, index, e.target.value)
-                                                            }
-                                                            className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
-                                                        />
-                                                        <button
-                                                            onClick={() => handleRemoverItem(campo, index)}
-                                                            className="text-red-500 hover:scale-110"
-                                                        >
-                                                            <Trash2 size={16} />
-                                                        </button>
-                                                    </>
-                                                ) : (
-                                                    item
-                                                )}
-                                            </li>
-                                        ))}
+                                        {dadosEditaveis[campo].map(
+                                            (item: string, index: number) => (
+                                                <li
+                                                    key={index}
+                                                    className="flex items-center gap-2"
+                                                >
+                                                    {editando ? (
+                                                        <>
+                                                            <input
+                                                                type="text"
+                                                                value={item}
+                                                                onChange={(e) =>
+                                                                    handleEditarLista(
+                                                                        campo,
+                                                                        index,
+                                                                        e.target
+                                                                            .value,
+                                                                    )
+                                                                }
+                                                                className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
+                                                            />
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleRemoverItem(
+                                                                        campo,
+                                                                        index,
+                                                                    )
+                                                                }
+                                                                className="text-red-500 hover:scale-110"
+                                                            >
+                                                                <Trash2
+                                                                    size={16}
+                                                                />
+                                                            </button>
+                                                        </>
+                                                    ) : (
+                                                        item
+                                                    )}
+                                                </li>
+                                            ),
+                                        )}
                                     </ul>
                                 </div>
                             ))}

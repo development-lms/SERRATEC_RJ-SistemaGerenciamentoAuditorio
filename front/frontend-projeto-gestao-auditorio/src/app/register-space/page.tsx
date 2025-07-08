@@ -1,32 +1,20 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import {
-    Moon,
     Menu,
+    Check,
+    X,
     LayoutGrid,
     User,
-    Settings,
-    Building,
-    ScreenShare,
     Box,
-    LogOut,
-    Pencil,
-    Check,
-    Upload,
-    X,
+    Settings,
+    LogOut
 } from 'lucide-react';
 
-const NavItem = ({
-    icon,
-    label,
-    onClick,
-}: {
-    icon: React.ReactNode;
-    label: string;
-    onClick?: () => void;
-}) => (
+const NavItem = ({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick?: () => void; }) => (
     <div
         className="flex flex-col items-center gap-1 cursor-pointer group"
         onClick={onClick}
@@ -40,294 +28,202 @@ const NavItem = ({
     </div>
 );
 
-export default function AdminDashboard() {
+// --- TIPAGEM ---
+interface AccessibilityPayload {
+    accessRamp: boolean;
+    elevator: boolean;
+    accessibleBathroom: boolean;
+    accessibleParking: boolean;
+    directionalTactileFlooring: boolean;
+    brailleSignage: boolean;
+    audioGuidanceSystem: boolean;
+}
+
+type VenueType = 'AUDITORIUM' | 'COWORKING' | 'MEETING_ROOM';
+
+interface SpacePayload {
+    name: string;
+    capacity: number;
+    size: number;
+    image: string;
+    minimumHoursToCancel: string;
+    parking: boolean;
+    accessibilityId?: string;
+    venueType: VenueType;
+    divisible: boolean;
+    maximumMonths: number;
+    openingTime: string;
+    closingTime: string;
+    subVenues: Array<{ name: string; capacity: number; maximumMonths: number; openingTime: string; closingTime: string }>;
+    openingHours: Array<{ dayOfWeek: string; openingTime: string; closingTime: string }>;
+}
+
+const venueTypeOptions: { value: VenueType, label: string }[] = [
+    { value: 'AUDITORIUM', label: 'Auditório' },
+    { value: 'COWORKING', label: 'Coworking' },
+    { value: 'MEETING_ROOM', label: 'Sala de Reunião' },
+];
+
+
+export default function SpaceRegistration() {
+    const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
-    const [tipoEspaco, setTipoEspaco] = useState('Sala de reunião');
-    const [showProfileModal, setShowProfileModal] = useState(false);
-    const [isEditing, setIsEditing] = useState(false);
-
-    const [profileData, setProfileData] = useState({
-        nome: 'João Silva',
-        identidade: '123456789',
-        cpf: '000.000.000-00',
-        endereco: 'Rua das Flores, 123 - São Paulo - SP',
-        email: 'joao.silva@empresa.com',
-        foto: '',
+    const [hasAccessibility, setHasAccessibility] = useState(false);
+    const [accessData, setAccessData] = useState<AccessibilityPayload>({
+        accessRamp: false, elevator: false, accessibleBathroom: false, accessibleParking: false,
+        directionalTactileFlooring: false, brailleSignage: false, audioGuidanceSystem: false,
+    });
+    const [spaceData, setSpaceData] = useState<Omit<SpacePayload, 'accessibilityId'>>({
+        name: '', capacity: 0, size: 0, image: '', minimumHoursToCancel: '96', parking: false,
+        venueType: 'AUDITORIUM', divisible: false, maximumMonths: 6, openingTime: '07:00:00', closingTime: '23:00:00',
+        subVenues: [], openingHours: []
     });
 
-    const router = useRouter();
+    useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
 
-    useEffect(() => {
-        document.documentElement.classList.toggle('dark', darkMode);
-    }, [darkMode]);
-
-    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
-    const toggleDarkMode = () => setDarkMode((prev) => !prev);
-
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+    const handleSpaceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value, type } = e.target;
+        if (type === 'checkbox' && e.target instanceof HTMLInputElement) {
+            setSpaceData(prev => ({ ...prev, [name]: e.target.checked }));
+        } else {
+            const finalValue = type === 'number' && value !== '' ? Number(value) : value;
+            setSpaceData(prev => ({ ...prev, [name]: finalValue }));
+        }
+    };
+    
+    const handleAccessChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, checked } = e.target;
+        setAccessData(prev => ({ ...prev, [name]: checked }));
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({ ...prev, foto: imageUrl }));
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Token de autenticação não encontrado. Faça login novamente.');
+                router.push('/login');
+                return;
+            }
+
+            const accessibilityPayload = hasAccessibility ? accessData : {
+                accessRamp: false, elevator: false, accessibleBathroom: false, accessibleParking: false,
+                directionalTactileFlooring: false, brailleSignage: false, audioGuidanceSystem: false,
+            };
+
+            const accessibilityResponse = await axios.post(
+                'http://localhost:8080/admin/accessibility',
+                accessibilityPayload,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const newAccessibilityId = accessibilityResponse.data.accessibilityId;
+
+            const venuePayload: SpacePayload = {
+                ...spaceData,
+                capacity: Number(spaceData.capacity),
+                size: Number(spaceData.size),
+                accessibilityId: newAccessibilityId,
+            };
+
+            await axios.post('http://localhost:8080/admin/venue', venuePayload, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            alert('Espaço cadastrado com sucesso! ✅');
+            router.push('/admin-dashboard');
+
+        } catch (err) {
+            console.error('Falha ao enviar formulário:', err);
+            let errorMessage = 'Erro ao cadastrar espaço. Verifique o console para mais detalhes.';
+            if (axios.isAxiosError(err) && err.response) {
+                console.error('Dados da Resposta de Erro:', err.response.data);
+                const serverError = err.response.data;
+                if (typeof serverError === 'object' && serverError !== null) {
+                    const messages = Object.values(serverError).join(' ');
+                    if (messages) errorMessage = messages;
+                }
+            } else if (err instanceof Error) {
+                errorMessage = err.message;
+            }
+            alert(`⚠️ ${errorMessage}`);
         }
     };
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
-                <aside
-                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
-                >
-                    <button
-                        onClick={toggleSidebar}
-                        className="absolute top-4 right-4 hover:scale-110 transition"
-                    >
+                <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}>
+                    <button onClick={() => setSidebarCollapsed(prev => !prev)} className="absolute top-4 right-4 hover:scale-110 transition">
                         <Menu size={28} />
                     </button>
-
                     <div className="flex items-center mb-8 transition-opacity duration-300">
-                        {!sidebarCollapsed && (
-                            <img
-                                src={
-                                    darkMode
-                                        ? '/img/logot2m(dark).png'
-                                        : '/img/logot2m(2).png'
-                                }
-                                alt="T2M logo"
-                                className="h-28 mr-2"
-                            />
-                        )}
+                        {!sidebarCollapsed && <img src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'} alt="T2M logo" className="h-28 mr-2" />}
                     </div>
-
-                    {!sidebarCollapsed && (
-                        <>
-                            <h2 className="text-xl font-bold mb-2">
-                                Olá, administrador!
-                            </h2>
-                            <p className="mb-4">
-                                Seja bem-vindo ao ambiente virtual da T2M!
-                            </p>
-                            <p>
-                                Saiba mais sobre nossas ferramentas e confira as
-                                novidades da página inicial.
-                            </p>
-                        </>
-                    )}
+                    {!sidebarCollapsed && (<>
+                        <h2 className="text-xl font-bold mb-2">Olá, administrador!</h2>
+                        <p className="mb-4">Cadastre e gerencie seus espaços com facilidade.</p>
+                    </>)}
                 </aside>
 
-                <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all duration-300">
-                    <div className="flex justify-between items-center gap-5 mb-8">
-
-                        <NavItem icon={<LayoutGrid size={24} />} label="início" onClick={() => router.push('/admin-dashboard')}  />
-                        <NavItem icon={<User size={24} />} label="Perfil" onClick={() => setShowProfileModal(true)} />
-                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')}/>
+                <main className="flex-1 p-8">
+                    <div className="flex justify-between items-center mb-8 gap-5">
+                        <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')} />
+                        <NavItem icon={<User size={24} />} label="Perfil" onClick={() => {}} />
+                        <NavItem icon={<Box size={24} />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
                         <NavItem icon={<Settings size={24} />} label="Configurações" />
                         <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
-
                     </div>
 
-                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
-                        <h1 className="text-2xl font-bold mb-6 text-center">
-                            Cadastro de Espaço
-                        </h1>
+                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-4xl mx-auto transition-colors duration-300">
+                        <h1 className="text-2xl font-bold mb-6 text-center">Cadastro de Espaço</h1>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div><label className="block font-medium">Nome do espaço</label><input name="name" value={spaceData.name} onChange={handleSpaceChange} required className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div><label className="block font-medium">Capacidade</label><input type="number" name="capacity" value={spaceData.capacity} onChange={handleSpaceChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
+                                <div><label className="block font-medium">Tamanho (m²)</label><input type="number" step="0.1" name="size" value={spaceData.size} onChange={handleSpaceChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
+                            </div>
 
-                        <div className="flex flex-col gap-4">
-                            <label className="font-medium">
-                                Selecione o tipo de espaço:
-                                <select
-                                    value={tipoEspaco}
-                                    onChange={(e) =>
-                                        setTipoEspaco(e.target.value)
-                                    }
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                >
-                                    <option>Sala de reunião</option>
-                                    <option>Coworking</option>
-                                    <option>Auditório</option>
-                                </select>
-                            </label>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block font-medium">Tipo de local</label>
+                                    <select name="venueType" value={spaceData.venueType} onChange={handleSpaceChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700">
+                                        {venueTypeOptions.map(option => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="flex items-center gap-2 pt-6">
+                                    <input type="checkbox" id="parking" name="parking" checked={spaceData.parking} onChange={handleSpaceChange} className="h-5 w-5 rounded-md" />
+                                    <label htmlFor="parking" className="font-medium">Possui Estacionamento</label>
+                                </div>
+                            </div>
 
-                            <label className="font-medium">
-                                Nome da sala:
-                                <input
-                                    type="text"
-                                    placeholder="Digite o nome"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
+                            <div className="flex items-center gap-2"><input type="checkbox" id="hasAccessibility" checked={hasAccessibility} onChange={() => setHasAccessibility(prev => !prev)} className="h-5 w-5 rounded-md" /><label htmlFor="hasAccessibility" className="font-medium">Possui acessibilidade?</label></div>
 
-                            <label className="font-medium">
-                                Capacidade:
-                                <input
-                                    type="number"
-                                    min="0"
-                                    placeholder="Ex: 20 pessoas"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
+                            {hasAccessibility && (
+                                <div className="p-4 bg-gray-100 dark:bg-gray-700 rounded-lg space-y-3">
+                                    <h2 className="font-semibold">Detalhes de Acessibilidade</h2>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="accessRamp" checked={accessData.accessRamp} onChange={handleAccessChange} className="h-5 w-5" /> Rampa de acesso</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="elevator" checked={accessData.elevator} onChange={handleAccessChange} className="h-5 w-5" /> Elevador</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="accessibleBathroom" checked={accessData.accessibleBathroom} onChange={handleAccessChange} className="h-5 w-5" /> Banheiro acessível</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="accessibleParking" checked={accessData.accessibleParking} onChange={handleAccessChange} className="h-5 w-5" /> Vaga acessível</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="directionalTactileFlooring" checked={accessData.directionalTactileFlooring} onChange={handleAccessChange} className="h-5 w-5" /> Piso tátil direcional</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="brailleSignage" checked={accessData.brailleSignage} onChange={handleAccessChange} className="h-5 w-5" /> Placas em braile</label>
+                                        <label className="flex items-center gap-2"><input type="checkbox" name="audioGuidanceSystem" checked={accessData.audioGuidanceSystem} onChange={handleAccessChange} className="h-5 w-5" /> Sistema de áudio guia</label>
+                                    </div>
+                                </div>
+                            )}
 
-                            <label className="font-medium">
-                                Localização:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: 3º andar, Sala 305"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Horário de funcionamento:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: 08h às 18h"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Fotos (URLs das imagens):
-                                <input
-                                    type="text"
-                                    placeholder="Digite as URLs separadas por vírgula"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Disponibilidade de horário para a reserva:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: Segunda a Sexta, das 08h às 18h"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Equipamentos:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: Projetor, TV, Lousa"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Serviços disponíveis:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: Café, Wi-Fi, Impressão"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <label className="font-medium">
-                                Divisões do espaço:
-                                <input
-                                    type="text"
-                                    placeholder="Ex: 3 salas, 1 copa"
-                                    className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
-                            <button className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300">
-                                Cadastrar {tipoEspaco.toLowerCase()}
-                            </button>
-                        </div>
+                            <button type="submit" className="w-full py-3 bg-verde-t2m text-white rounded-2xl shadow-md hover:brightness-110 transition-colors duration-300 flex items-center justify-center gap-2"><Check size={18} /> Cadastrar Espaço</button>
+                        </form>
                     </div>
                 </main>
             </div>
-
-            {/* Modal de Informações Pessoais */}
-            {showProfileModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto relative">
-                        <button
-                            className="absolute top-4 right-4 text-gray-500 hover:text-red-500"
-                            onClick={() => {
-                                setShowProfileModal(false);
-                                setIsEditing(false);
-                            }}
-                        >
-                            <X />
-                        </button>
-                        <h2 className="text-2xl font-bold mb-6 text-center">Informações Pessoais</h2>
-
-                        <div className="flex flex-col items-center mb-4">
-                            <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-300">
-                                {profileData.foto ? (
-                                    <img
-                                        src={profileData.foto}
-                                        alt="Foto de perfil"
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="flex items-center justify-center h-full text-gray-500">
-                                        Sem foto
-                                    </div>
-                                )}
-                            </div>
-                            {isEditing && (
-                                <label className="mt-2 cursor-pointer text-sm text-verde-t2m hover:underline flex items-center gap-1">
-                                    <Upload size={16} />
-                                    <span>Selecionar foto</span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={handleFileChange}
-                                        className="hidden"
-                                    />
-                                </label>
-                            )}
-                        </div>
-
-                        <div className="space-y-3">
-                            {['nome', 'identidade', 'cpf', 'endereco', 'email'].map((field) => (
-                                <div key={field}>
-                                    <label className="block text-sm font-medium capitalize">
-                                        {field}:
-                                    </label>
-                                    <input
-                                        type="text"
-                                        name={field}
-                                        value={(profileData as any)[field]}
-                                        onChange={handleInputChange}
-                                        readOnly={!isEditing}
-                                        className={`mt-1 w-full rounded-md border px-3 py-2 text-sm ${
-                                            isEditing
-                                                ? 'bg-white dark:bg-gray-700 border-gray-300'
-                                                : 'bg-gray-100 dark:bg-gray-700 border-transparent'
-                                        }`}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="flex justify-end gap-3 mt-6">
-                            {!isEditing ? (
-                                <button
-                                    onClick={() => setIsEditing(true)}
-                                    className="flex items-center gap-2 bg-verde-t2m text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
-                                >
-                                    <Pencil size={16} /> Editar
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={() => setIsEditing(false)}
-                                    className="flex items-center gap-2 bg-verde-t2m text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
-                                >
-                                    <Check size={16} /> Confirmar
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
