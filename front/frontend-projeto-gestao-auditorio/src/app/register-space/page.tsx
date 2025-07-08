@@ -84,7 +84,7 @@ export default function AdminDashboard() {
                 <aside
                     className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}
                 >
-                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
+                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition text-white">
                         <Menu size={28} />
                     </button>
 

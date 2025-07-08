@@ -180,7 +180,7 @@ export default function AdminDashboard() {
                 >
                     <button
                         onClick={toggleSidebar}
-                        className="absolute top-4 right-4 hover:scale-110"
+                        className="absolute top-4 right-4 hover:scale-110 text-white"
                     >
                         <Menu size={28} />
                     </button>

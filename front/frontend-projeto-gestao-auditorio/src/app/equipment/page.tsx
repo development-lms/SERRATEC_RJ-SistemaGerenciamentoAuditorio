@@ -137,7 +137,7 @@ export default function Equipamentos() {
                 <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}>
                     <button
                         onClick={toggleSidebar}
-                        className="absolute top-4 right-4 hover:scale-110 transition"
+                        className="absolute top-4 right-4 hover:scale-110 transition text-white"
                     >
                         <Menu size={28} />
                     </button>
@@ -182,6 +182,10 @@ export default function Equipamentos() {
                                 </label>
 
                                 {renderCampoEspecifico()}
+
+                                <label className="font-medium">Nome:
+                                    <input type="text" name="marca" placeholder="Digite o nome" value={detalhes.marca} onChange={handleChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:text-white" />
+                                </label>
 
                                 <label className="font-medium">Marca:
                                     <input type="text" name="marca" placeholder="Digite a marca" value={detalhes.marca} onChange={handleChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:text-white" />

@@ -145,7 +145,7 @@ export default function AdminDashboard() {
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1">
                 <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative`}>
-                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition">
+                    <button onClick={toggleSidebar} className="absolute top-4 right-4 hover:scale-110 transition text-white">
                         <Menu size={28} />
                     </button>
                     {!sidebarCollapsed && (
