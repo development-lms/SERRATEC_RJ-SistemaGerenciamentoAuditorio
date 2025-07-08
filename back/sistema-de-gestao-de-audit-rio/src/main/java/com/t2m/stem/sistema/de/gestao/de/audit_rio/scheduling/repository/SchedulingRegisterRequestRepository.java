@@ -6,6 +6,8 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.Schedu
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -89,4 +91,8 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    List<SchedulingRegisterRequest> findByStatusAndCompanyCompanyId(SchedulingRequestStatus status, UUID companyId);
+    Optional<SchedulingRegisterRequest> findBySchedulingIdAndCompanyCompanyId(UUID schedulingId, UUID companyId);
+    Page<SchedulingRegisterRequest> findAllByCompanyCompanyId(UUID companyId, Pageable pageable);
 }

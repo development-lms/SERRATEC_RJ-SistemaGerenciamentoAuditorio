@@ -1,23 +1,33 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory.ManagerSchedulingFactory;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator.ManagerSchedulingValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator.SchedulingValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -29,6 +39,79 @@ public class ManagerSchedulingService {
     private ManagerSchedulingFactory managerSchedulingFactory;
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
     private SchedulingRepository schedulingRepository;
+    private SchedulingValidator schedulingValidator;
+    private CompanyHoursQuotaService companyHoursQuotaService;
+
+    public Page<SchedulingResponseDTO> getAllScheduling(Pageable pageable) {
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        return schedulingRepository.findAllByCompanyCompanyId(companyId, pageable)
+                .map(SchedulingResponseDTO::from);
+    }
+
+    public Page<SchedulingRegisterResponseDTO> getAllRequestScheduling(Pageable pageable) {
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        return schedulingRegisterRequestRepository.findAllByCompanyCompanyId(companyId, pageable)
+                .map(SchedulingRegisterResponseDTO::from);
+    }
+
+    public List<SchedulingRegisterResponseDTO> getSchedulingByStatus(SchedulingRequestStatus status) {
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        List<SchedulingRegisterRequest> schedulingRegisterRequests = schedulingRegisterRequestRepository
+                .findByStatusAndCompanyCompanyId(status, companyId);
+
+        return schedulingRegisterRequests.stream()
+                .map(SchedulingRegisterResponseDTO::from)
+                .toList();
+    }
+
+    public List<SchedulingRegisterResponseDTO> getSchedulingByStatusPending(){
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        List<SchedulingRegisterRequest> schedulingRegisterRequests = schedulingRegisterRequestRepository
+                .findByStatusAndCompanyCompanyId(SchedulingRequestStatus.PENDING, companyId);
+
+        return schedulingRegisterRequests.stream()
+                .map(SchedulingRegisterResponseDTO::from)
+                .toList();
+    }
+
+    public SchedulingResponseDTO getSchedulingById(UUID schedulingId) {
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        return schedulingRepository.findBySchedulingIdAndCompanyCompanyId(schedulingId, companyId)
+                .map(SchedulingResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Scheduling not found"));
+    }
+
+    public SchedulingRegisterResponseDTO findByRequestSchedulingId(UUID schedulingId) {
+        userValidator.validateManagerAccess();
+
+        User currentUser = userValidator.getAuthenticatedUser();
+        UUID companyId = currentUser.getCompany().getCompanyId();
+
+        return schedulingRegisterRequestRepository
+                .findBySchedulingIdAndCompanyCompanyId(schedulingId, companyId)
+                .map(SchedulingRegisterResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("Scheduling not found"));
+    }
 
     //TODO: Testar.
     public SchedulingRegisterResponseDTO managerSchedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO){
@@ -84,5 +167,29 @@ public class ManagerSchedulingService {
         SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(schedulingRequest);
 
         return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
+    }
+
+    @Transactional
+    public void schedulingDeleteRequest (UUID schedulingId){
+        Scheduling scheduling = findBySchedulingId(schedulingId);
+        SchedulingRegisterRequest schedulingRegisterRequest = scheduling.getRegisterRequest();
+        Venue venue = scheduling.getVenue();
+        Company company = scheduling.getCompany();
+
+        schedulingValidator.validateForDelete(scheduling.getStartAt(), venue);
+
+        int durationHours = (int) ChronoUnit.HOURS.between(scheduling.getStartAt(), scheduling.getEndAt());
+        companyHoursQuotaService.releaseHours(company, durationHours);
+
+        schedulingRegisterRequest.setScheduling(null);
+        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
+        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+
+        schedulingRepository.delete(scheduling);
+    }
+
+    private Scheduling findBySchedulingId(UUID schedulingId) {
+        return schedulingRepository.findById(schedulingId)
+                .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
 }
