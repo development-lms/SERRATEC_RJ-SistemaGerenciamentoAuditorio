@@ -13,30 +13,16 @@ public class SubVenue {
     @GeneratedValue(generator = "UUID")
     private UUID subVenueId;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name")
     private String name;
 
-    @Column(name = "capacity", nullable = false)
+    @Column(name = "capacity")
     private String capacity;
 
-    @Column(name = "maximum_months", nullable = false)
+    @Column(name = "maximum_months")
     private Integer maximumMonths;
-
-    @Column(name = "opening_time")
-    private LocalTime openingTime;
-
-    @Column(name = "closing_time")
-    private LocalTime closingTime;
 
     @ManyToOne
     @JoinColumn(name = "venue_id")
     private Venue venue;
-
-    public LocalTime getOpeningTime() {
-        return openingTime != null ? openingTime : LocalTime.of(8, 0);
-    }
-
-    public LocalTime getClosingTime() {
-        return closingTime != null ? closingTime : LocalTime.of(17, 0);
-    }
 }

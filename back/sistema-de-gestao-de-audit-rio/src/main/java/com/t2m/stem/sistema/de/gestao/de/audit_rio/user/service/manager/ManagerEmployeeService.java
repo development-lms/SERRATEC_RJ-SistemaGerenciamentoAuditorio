@@ -1,6 +1,5 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.service.manager;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
@@ -31,9 +30,6 @@ public class ManagerEmployeeService {
         UserRegistrationRequest userRegistrationRequest = userRegistrationRequestRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("User registration request not found."));
 
-        Company company = companyRepository.findById(assignEmployeeToCompanyDTO.companyId())
-                .orElseThrow(() -> new NotFoundException("Company not found."));
-
         User user = new User();
 
         User currentUser = userValidator.getAuthenticatedUser();
@@ -43,7 +39,7 @@ public class ManagerEmployeeService {
         user.setEmail(assignEmployeeToCompanyDTO.email());
         user.setPassword(userRegistrationRequest.getPassword());
         user.setCpf(userRegistrationRequest.getCpf());
-        user.setCompany(company);
+        user.setCompany(currentUser.getCompany());
         userRegistrationRequest.setStatus(RequestStatus.APPROVED);
         user.setRole(UserRole.COLLABORATOR);
         user.setPhotoUrl(userRegistrationRequest.getPhotoUrl());
@@ -60,19 +56,17 @@ public class ManagerEmployeeService {
     }
 
     @Transactional
-    public void removeEmployee(UUID userId, UUID companyId) {
+    public void removeEmployee(UUID userId) {
         var user = userRepository.findById(userId).orElseThrow(() ->
                 new NotFoundException("User not found"));
 
-        var company = companyRepository.findById(companyId).orElseThrow(() ->
+        var company = companyRepository.findById(user.getCompany().getCompanyId()).orElseThrow(() ->
                 new NotFoundException("Company not found"));
 
         if (!user.getCompany().getCompanyId().equals(company.getCompanyId())) {
             throw new IllegalArgumentException("User does not belong to this company");
         }
 
-//        user.setCompany(null);
-//        userRepository.save(user);
-        userRepository.deleteById(userId); //TODO: Testar dessa forma.
+        userRepository.deleteById(userId);
     }
 }

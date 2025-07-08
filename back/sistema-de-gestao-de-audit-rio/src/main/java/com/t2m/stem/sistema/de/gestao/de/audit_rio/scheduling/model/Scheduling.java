@@ -17,7 +17,7 @@ import java.util.UUID;
 public class Scheduling {
     @Id
     @GeneratedValue(generator = "UUID")
-    private UUID SchedulingId;
+    private UUID schedulingId;
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -37,6 +37,9 @@ public class Scheduling {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "created_by", nullable = false)
+    private UUID createdBy;
+
     @ManyToOne
     @JoinColumn(name = "id_company", nullable = true)
     private Company company;
@@ -52,6 +55,10 @@ public class Scheduling {
     @OneToMany(mappedBy = "scheduling", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Equipment> equipments;
 
+    @OneToOne
+    @JoinColumn(name = "register_request_id", nullable = false, unique = true)
+    private SchedulingRegisterRequest registerRequest;
+    
     @Enumerated(EnumType.STRING)
     @Column(name = "booking_period", nullable = true)
     private BookingPeriod bookingPeriod;

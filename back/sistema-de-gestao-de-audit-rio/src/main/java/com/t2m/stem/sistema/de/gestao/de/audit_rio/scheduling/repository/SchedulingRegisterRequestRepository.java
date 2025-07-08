@@ -1,10 +1,13 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,6 +21,8 @@ import java.util.UUID;
 @Repository
 public interface SchedulingRegisterRequestRepository extends JpaRepository<SchedulingRegisterRequest, UUID> {
     List<SchedulingRegisterRequest> findByStatus(SchedulingRequestStatus status);
+    List<SchedulingRegisterRequest> findByStatusAndCompanyAndCreatedBy(SchedulingRequestStatus status, Company company,
+                                                                       UUID userId);
 
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
             "WHERE s.venue = :venue " +
@@ -86,4 +91,8 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    List<SchedulingRegisterRequest> findByStatusAndCompanyCompanyId(SchedulingRequestStatus status, UUID companyId);
+    Optional<SchedulingRegisterRequest> findBySchedulingIdAndCompanyCompanyId(UUID schedulingId, UUID companyId);
+    Page<SchedulingRegisterRequest> findAllByCompanyCompanyId(UUID companyId, Pageable pageable);
 }

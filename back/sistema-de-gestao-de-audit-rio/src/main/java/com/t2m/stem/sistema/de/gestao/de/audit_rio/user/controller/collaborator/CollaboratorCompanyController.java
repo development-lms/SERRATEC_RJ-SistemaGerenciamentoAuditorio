@@ -18,10 +18,9 @@ public class CollaboratorCompanyController {
     private CollaboratorCompanyService collaboratorCompanyService;
 
     @PreAuthorize("hasRole('COLLABORATOR')")
-    @DeleteMapping({"/users/{userId}/companies/{companyId}"})
-    public ResponseEntity<Void> exitCompany(@PathVariable UUID userId,
-                                              @PathVariable UUID companyId) {
-        collaboratorCompanyService.exitCompany(userId, companyId);
+    @DeleteMapping({"/{userId}"})
+    public ResponseEntity<Void> exitCompany(@PathVariable UUID userId) {
+        collaboratorCompanyService.exitCompany(userId);
         return ResponseEntity.noContent().build();
     }
 }

@@ -5,6 +5,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRep
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.UserRegistrationRequest;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRegistrationResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.dto.UserResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
@@ -14,8 +15,14 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.repository.UserRegistrat
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -26,9 +33,51 @@ public class AdminUserService {
     private UserValidator userValidator;
     private UserRegistrationRequestRepository userRegistrationRequestRepository;
 
+    public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
+        userValidator.validateAdminAccess();
+
+        return userRepository.findAll(pageable)
+                .map(UserResponseDTO::from);
+    }
+
+    public Page<UserRegistrationResponseDTO> getAllRequestUsers(Pageable pageable) {
+        userValidator.validateAdminAccess();
+
+        return userRegistrationRequestRepository.findAll(pageable)
+                .map(UserRegistrationResponseDTO::from);
+    }
+
+    public UserResponseDTO getUserById(UUID userId) {
+        userValidator.validateAdminAccess();
+
+        return userRepository.findById(userId)
+                .map(UserResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("User not found."));
+    }
+
+    public List<UserResponseDTO> getUserByUsername(String username) {
+        userValidator.validateAdminAccess();
+
+        return Collections.singletonList(userRepository.findByUsername(username)
+                .map(UserResponseDTO::from)
+                .orElseThrow(() -> new NotFoundException("User not found.")));
+    }
+
+    public List<UserRegistrationResponseDTO> getUsersByStatus(RequestStatus status){
+        userValidator.validateAdminAccess();
+
+        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status);
+
+        return userRegistrationRequests.stream()
+                .map(UserRegistrationResponseDTO::from)
+                .toList();
+    }
+
     //TODO: Testar.
     @Transactional
     public UserResponseDTO adminCreateUser(UserRequestDTO requestDTO){
+        userValidator.validateAdminAccess();
+
         String encryptedPassword = passwordEncoder.encode(requestDTO.password());
 
         Company company = companyRepository.findById(requestDTO.companyId())

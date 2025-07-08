@@ -34,6 +34,14 @@ public class UserApprovalService {
         User currentUsername = userValidator.getAuthenticatedUser();
 
         UserRegistrationRequest userRegistrationRequest = userValidator.validateUser(id, userRegistrationRequestRepository);
+
+        if (!currentUsername.getRole().equals(UserRole.MANAGER)) {
+            throw new IllegalArgumentException("Only managers can approve requests.");
+        }
+        if (!userRegistrationRequest.getCompany().getCompanyId().equals(currentUsername.getCompany().getCompanyId())) {
+            throw new IllegalArgumentException("Only managers from the same company can approve requests.");
+        }
+
         User user = new User();
         userValidator.validateCpf(user, userRepository);
 
@@ -60,9 +68,18 @@ public class UserApprovalService {
     //TODO: Testar.
     @Transactional
     public UserRejectedResponseDTO rejectUser(UUID id, UserRejectedRequestDTO userRejectedRequestDTO) {
-        UserRejectedRequest userRejectedRequest = new UserRejectedRequest();
+        User currentUsername = userValidator.getAuthenticatedUser();
 
         UserRegistrationRequest userRegistrationRequest = userValidator.validateUser(id, userRegistrationRequestRepository);
+
+        if (!currentUsername.getRole().equals(UserRole.MANAGER)) {
+            throw new IllegalArgumentException("Only managers can approve requests.");
+        }
+        if (!userRegistrationRequest.getCompany().getCompanyId().equals(currentUsername.getCompany().getCompanyId())) {
+            throw new IllegalArgumentException("Only managers from the same company can approve requests.");
+        }
+
+        UserRejectedRequest userRejectedRequest = new UserRejectedRequest();
 
         userRejectedRequest.setUsername(userRegistrationRequest.getUsername());
         userRejectedRequest.setEmail(userRegistrationRequest.getEmail());

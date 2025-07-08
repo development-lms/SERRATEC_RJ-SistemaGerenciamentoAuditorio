@@ -34,16 +34,16 @@ public class UserRegistrationRequest {
     @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name = "cpf", unique = true)
+    @Column(name = "cpf")
     private String cpf;
 
     @Column(name = "photo_url", nullable = true)
     private String photoUrl;
 
-    @Column(name = "phone_number", nullable = true, unique = true)
+    @Column(name = "phone_number", nullable = true)
     private String phoneNumber;
 
-    @Column(name = "rg_number", nullable = false, unique = true)
+    @Column(name = "rg_number", nullable = false)
     private String rgNumber;
 
     @ManyToOne

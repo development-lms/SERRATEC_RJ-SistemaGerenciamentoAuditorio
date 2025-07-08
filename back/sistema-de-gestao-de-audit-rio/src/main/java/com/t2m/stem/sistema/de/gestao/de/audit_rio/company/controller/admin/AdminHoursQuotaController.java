@@ -1,7 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin.AdminCompanyQuotaService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,7 @@ import java.util.UUID;
 @RequestMapping({"/admin/company-hours-quota"})
 @AllArgsConstructor
 public class AdminHoursQuotaController {
-    private CompanyHoursQuotaService companyHoursQuotaService;
+    private AdminCompanyQuotaService adminCompanyQuotaService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
@@ -27,7 +27,7 @@ public class AdminHoursQuotaController {
             @PageableDefault(
                     size = 20,
                     sort = "additionalHoursApproved") Pageable pageable){
-        var additionalHoursRequest = companyHoursQuotaService.getAllCompaniesQuota(pageable);
+        var additionalHoursRequest = adminCompanyQuotaService.getAllCompaniesQuota(pageable);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -35,7 +35,7 @@ public class AdminHoursQuotaController {
     @GetMapping({"/{companyQuotaId}"})
     public ResponseEntity<CompanyQuotaResponseDTO> getCompanyQuotaById(
             @PathVariable UUID companyQuotaId) {
-        var additionalHoursRequest = companyHoursQuotaService.getCompanyQuotaById(companyQuotaId);
+        var additionalHoursRequest = adminCompanyQuotaService.getCompanyQuotaById(companyQuotaId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 
@@ -43,7 +43,7 @@ public class AdminHoursQuotaController {
     @GetMapping({"/company/{companyId}"})
     public ResponseEntity<CompanyQuotaResponseDTO> getCompanyQuotaByCompanyId(
             @PathVariable UUID companyId) {
-        var additionalHoursRequest = companyHoursQuotaService.getCompanyQuotaByCompanyId(companyId);
+        var additionalHoursRequest = adminCompanyQuotaService.getCompanyQuotaByCompanyId(companyId);
         return ResponseEntity.ok(additionalHoursRequest);
     }
 }

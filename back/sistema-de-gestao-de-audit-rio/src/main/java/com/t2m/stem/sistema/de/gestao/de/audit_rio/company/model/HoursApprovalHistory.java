@@ -15,6 +15,7 @@ public class HoursApprovalHistory {
     private UUID hoursApprovalHistoryId;
     private UUID requestId;
     private UUID approvedBy;
+    private UUID companyId;
 
     @Enumerated(EnumType.STRING)
     private ApprovalAction action;

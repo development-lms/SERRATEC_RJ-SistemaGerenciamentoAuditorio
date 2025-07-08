@@ -5,6 +5,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.dto.Acces
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.model.dto.AccessibilityResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.accessibility.repository.AccessibilityRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,13 +18,18 @@ import java.util.UUID;
 @AllArgsConstructor
 public class AccessibilityService {
     private AccessibilityRepository accessibilityRepository;
+    private UserValidator userValidator;
 
     public Page<AccessibilityResponseDTO> getAllAccessibility(Pageable pageable) {
+        userValidator.validateAdminAccess();
+
         return accessibilityRepository.findAll(pageable)
                 .map(AccessibilityResponseDTO::from);
     }
 
     public AccessibilityResponseDTO getAccessibilityById(UUID accessibilityId) {
+        userValidator.validateAdminAccess();
+
         return accessibilityRepository.findById(accessibilityId)
                 .map(AccessibilityResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Accessibility not found"));
@@ -31,6 +37,8 @@ public class AccessibilityService {
 
     @Transactional
     public AccessibilityResponseDTO createAccessibility(AccessibilityRequestDTO accessibilityDTO) {
+        userValidator.validateAdminAccess();
+
         Accessibility accessibility = new Accessibility();
 
         accessibility.setAccessRamp(accessibilityDTO.accessRamp());
@@ -48,6 +56,8 @@ public class AccessibilityService {
 
     @Transactional
     public AccessibilityResponseDTO updateAccessibility(UUID accessibilityId , AccessibilityRequestDTO accessibilityDTO) {
+        userValidator.validateAdminAccess();
+
         Accessibility accessibility = accessibilityRepository.findById(accessibilityId).orElseThrow(() ->
                 new NotFoundException("Accessibility not found"));
 
@@ -80,6 +90,8 @@ public class AccessibilityService {
 
     @Transactional
     public AccessibilityResponseDTO deleteAccessibility(UUID accessibilityId) {
+        userValidator.validateAdminAccess();
+
         Accessibility accessibility = accessibilityRepository.findById(accessibilityId).orElseThrow(() ->
                 new NotFoundException("Accessibility not found"));
 

@@ -9,6 +9,7 @@ import java.util.UUID;
 public record HoursApprovalResponseDTO(
         UUID requestId,
         UUID approvedBy,
+        UUID companyId,
         ApprovalAction action,
         String comments,
         LocalDateTime actionDate
@@ -17,6 +18,7 @@ public record HoursApprovalResponseDTO(
         return new HoursApprovalResponseDTO(
                 hoursApprovalHistory.getRequestId(),
                 hoursApprovalHistory.getApprovedBy(),
+                hoursApprovalHistory.getCompanyId(),
                 hoursApprovalHistory.getAction(),
                 hoursApprovalHistory.getComments(),
                 hoursApprovalHistory.getActionDate()

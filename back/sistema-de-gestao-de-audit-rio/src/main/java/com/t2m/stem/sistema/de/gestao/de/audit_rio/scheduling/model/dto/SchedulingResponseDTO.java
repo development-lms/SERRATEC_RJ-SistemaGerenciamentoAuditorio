@@ -12,6 +12,7 @@ public record SchedulingResponseDTO(
         LocalDateTime startAt,
         LocalDateTime endAt,
         LocalDateTime createdAt,
+        UUID createdBy,
         UUID companyId,
         UUID venueId,
         UUID equipmentsId,
@@ -24,6 +25,7 @@ public record SchedulingResponseDTO(
                 scheduling.getStartAt(),
                 scheduling.getEndAt(),
                 scheduling.getCreatedAt(),
+                scheduling.getCreatedBy(),
                 scheduling.getCompany().getCompanyId(),
                 scheduling.getVenue().getVenueId(),
                 //TODO: Testar aqui para ver se está retornando o ID correto do equipamento.

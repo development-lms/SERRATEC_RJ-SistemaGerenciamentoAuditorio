@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRejectedResponseDTO;
@@ -12,12 +13,14 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.Scheduli
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Service
@@ -27,62 +30,96 @@ public class SchedulingApprovalService {
     private SchedulingRepository schedulingRepository;
     private UserValidator userValidator;
     private SchedulingRejectedRequestRepository schedulingRejectedRequestRepository;
+    private CompanyHoursQuotaService companyHoursQuotaService;
 
-    //TODO: Ver se está salvando na tabela de agendamentos, todos os dados.
+    //TODO: Testar.
     @Transactional
     public SchedulingResponseDTO approveScheduling(UUID id) {
-        SchedulingRegisterRequest schedulingRegisterRequest = validateScheduling(id, schedulingRegisterRequestRepository);
-        Scheduling scheduling = new Scheduling();
-        User userCurrent = userValidator.getAuthenticatedUser();
+        SchedulingRegisterRequest request = validateScheduling(id, schedulingRegisterRequestRepository);
+        User currentUser = userValidator.getAuthenticatedUser();
 
-        scheduling.setName(schedulingRegisterRequest.getName());
-        scheduling.setDescription(schedulingRegisterRequest.getDescription());
-        scheduling.setStartAt(schedulingRegisterRequest.getStartAt());
-        scheduling.setEndAt(schedulingRegisterRequest.getEndAt());
-        scheduling.setCreatedAt(LocalDateTime.now());
-        scheduling.setCompany(schedulingRegisterRequest.getCompany());
-        scheduling.setVenue(schedulingRegisterRequest.getVenue());
+        if (!currentUser.getRole().equals(UserRole.MANAGER)) {
+            throw new IllegalArgumentException("Only managers can approve requests.");
+        }
+        if (!request.getCompany().getCompanyId().equals(currentUser.getCompany().getCompanyId())) {
+            throw new IllegalArgumentException("Only managers from the same company can approve requests.");
+        }
 
-        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.APPROVED);
-        schedulingRegisterRequest.setDecidedAt(LocalDateTime.now());
-        schedulingRegisterRequest.setDecidedBy(userCurrent.getUserId());
+        Scheduling scheduling = buildSchedulingFromRequest(request);
+        updateRequestAsApproved(request, currentUser);
 
-        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+        schedulingRegisterRequestRepository.save(request);
         Scheduling created = schedulingRepository.save(scheduling);
 
         return SchedulingResponseDTO.from(created);
     }
 
     //TODO: Testar.
-    //TODO: Ver se está salvando na tabela de agendamentos, todos os dados.
     @Transactional
-    public SchedulingRejectedResponseDTO rejectScheduling(UUID id, SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
-        SchedulingRegisterRequest schedulingRegisterRequest = validateScheduling(id, schedulingRegisterRequestRepository);
-        SchedulingRejectedRequest schedulingRejectedRequest = new SchedulingRejectedRequest();
+    public SchedulingRejectedResponseDTO rejectScheduling(UUID id, SchedulingRegisterRequestDTO dto) {
+        SchedulingRegisterRequest request = validateScheduling(id, schedulingRegisterRequestRepository);
+        User user = userValidator.getAuthenticatedUser();
 
-        User userCurrent = userValidator.getAuthenticatedUser();
+        releaseCompanyHours(request);
 
-        schedulingRejectedRequest.setName(schedulingRegisterRequest.getName());
-        schedulingRejectedRequest.setDescription(schedulingRegisterRequest.getDescription());
-        schedulingRejectedRequest.setStartAt(schedulingRegisterRequest.getStartAt());
-        schedulingRejectedRequest.setEndAt(schedulingRegisterRequest.getEndAt());
-        schedulingRejectedRequest.setCreatedAt(LocalDateTime.now());
-        schedulingRejectedRequest.setCompany(schedulingRegisterRequest.getCompany()); //TODO: Ver se tem que pegar do usuario logado?
-        schedulingRejectedRequest.setVenue(schedulingRegisterRequest.getVenue());
-        schedulingRejectedRequest.setStatus(SchedulingRequestStatus.REJECTED);
-        schedulingRejectedRequest.setDecidedAt(LocalDateTime.now());
-        schedulingRejectedRequest.setDecidedBy(userCurrent.getUserId());
-        schedulingRejectedRequest.setRejectionReason(schedulingRegisterRequestDTO.rejectionReason());
+        SchedulingRejectedRequest rejectedRequest = buildRejectedRequest(request, dto, user);
+        updateRegisterRequestAsRejected(request, dto, user);
 
-        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.REJECTED);
-        schedulingRegisterRequest.setDecidedAt(LocalDateTime.now());
-        schedulingRegisterRequest.setDecidedBy(userCurrent.getUserId());
-        schedulingRegisterRequest.setRejectionReason(schedulingRegisterRequestDTO.rejectionReason());
-
-        SchedulingRejectedRequest rejectedRequest = schedulingRejectedRequestRepository.save(schedulingRejectedRequest);
-        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+        schedulingRejectedRequestRepository.save(rejectedRequest);
+        schedulingRegisterRequestRepository.save(request);
 
         return SchedulingRejectedResponseDTO.from(rejectedRequest);
+    }
+
+    private void releaseCompanyHours(SchedulingRegisterRequest request) {
+        int durationHours = (int) ChronoUnit.HOURS.between(request.getStartAt(), request.getEndAt());
+        companyHoursQuotaService.releaseHours(request.getCompany(), durationHours);
+    }
+
+    private Scheduling buildSchedulingFromRequest(SchedulingRegisterRequest request) {
+        Scheduling scheduling = new Scheduling();
+        scheduling.setName(request.getName());
+        scheduling.setDescription(request.getDescription());
+        scheduling.setStartAt(request.getStartAt());
+        scheduling.setEndAt(request.getEndAt());
+        scheduling.setCreatedAt(LocalDateTime.now());
+        scheduling.setCompany(request.getCompany());
+        scheduling.setVenue(request.getVenue());
+        scheduling.setRegisterRequest(request);
+        scheduling.setCreatedBy(request.getCreatedBy());
+        return scheduling;
+    }
+
+    private SchedulingRejectedRequest buildRejectedRequest(SchedulingRegisterRequest request,
+                                                           SchedulingRegisterRequestDTO dto,
+                                                           User user) {
+        SchedulingRejectedRequest rejected = new SchedulingRejectedRequest();
+        rejected.setName(request.getName());
+        rejected.setDescription(request.getDescription());
+        rejected.setStartAt(request.getStartAt());
+        rejected.setEndAt(request.getEndAt());
+        rejected.setCreatedAt(LocalDateTime.now());
+        rejected.setCompany(user.getCompany());
+        rejected.setVenue(request.getVenue());
+        rejected.setStatus(SchedulingRequestStatus.REJECTED);
+        rejected.setDecidedAt(LocalDateTime.now());
+        rejected.setDecidedBy(user.getUserId());
+        rejected.setRejectionReason(dto.rejectionReason());
+        return rejected;
+    }
+
+    private void updateRequestAsApproved(SchedulingRegisterRequest request, User user) {
+        request.setStatus(SchedulingRequestStatus.APPROVED);
+        request.setDecidedAt(LocalDateTime.now());
+        request.setDecidedBy(user.getUserId());
+    }
+
+    private void updateRegisterRequestAsRejected(SchedulingRegisterRequest request,
+                                                 SchedulingRegisterRequestDTO dto, User user) {
+        request.setStatus(SchedulingRequestStatus.REJECTED);
+        request.setDecidedAt(LocalDateTime.now());
+        request.setDecidedBy(user.getUserId());
+        request.setRejectionReason(dto.rejectionReason());
     }
 
     private SchedulingRegisterRequest validateScheduling(

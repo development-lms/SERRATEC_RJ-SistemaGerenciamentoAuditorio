@@ -7,7 +7,8 @@ public record VenueResponseDTO(
         String capacity,
         String size,
         String image,
-        Boolean parking
+        Boolean parking,
+        Integer minimumHoursToCancel
 ) {
     public static VenueResponseDTO from(Venue venue) {
         return new VenueResponseDTO(
@@ -15,7 +16,8 @@ public record VenueResponseDTO(
                 venue.getCapacity(),
                 venue.getSize(),
                 venue.getImage(),
-                venue.getParking()
+                venue.getParking(),
+                venue.getMinimumHoursToCancel()
         );
     }
 }

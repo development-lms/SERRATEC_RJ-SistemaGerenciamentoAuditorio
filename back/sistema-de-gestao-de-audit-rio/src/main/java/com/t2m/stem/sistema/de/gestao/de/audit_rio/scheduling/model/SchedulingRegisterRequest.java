@@ -16,7 +16,7 @@ import java.util.UUID;
 public class SchedulingRegisterRequest {
     @Id
     @GeneratedValue(generator = "UUID")
-    private UUID SchedulingId;
+    private UUID schedulingId;
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -35,6 +35,9 @@ public class SchedulingRegisterRequest {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "created_by", nullable = false)
+    private UUID createdBy;
 
     @ManyToOne
     @JoinColumn(name = "id_company", nullable = true)
@@ -64,4 +67,13 @@ public class SchedulingRegisterRequest {
     @Enumerated(EnumType.STRING)
     @Column(name = "booking_period", nullable = true)
     private BookingPeriod bookingPeriod;
+
+    @OneToOne(mappedBy = "registerRequest")
+    private Scheduling scheduling;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        this.status = SchedulingRequestStatus.PENDING;
+    }
 }

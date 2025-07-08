@@ -1,10 +1,11 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.Equipment;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.repository.EquipmentRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,15 +16,20 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class EquipmentService {
+public class AdminEquipmentService {
     private EquipmentRepository equipmentRepository;
+    private UserValidator userValidator;
 
     public Page<EquipmentResponseDTO> getAllEquipment(Pageable pageable){
+        userValidator.validateAdminAccess();
+
         return equipmentRepository.findAll(pageable)
                 .map(EquipmentResponseDTO::from);
     }
 
     public EquipmentResponseDTO getEquipmentById(UUID equipmentId){
+        userValidator.validateAdminAccess();
+
         return equipmentRepository.findById(equipmentId)
                 .map(EquipmentResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Equipment not found."));
@@ -31,6 +37,8 @@ public class EquipmentService {
     }
 
     public EquipmentResponseDTO getEquipmentBySerialNumber(String serialNumber){
+        userValidator.validateAdminAccess();
+
         return equipmentRepository.findBySerialNumber(serialNumber)
                 .map(EquipmentResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Equipment not found."));
@@ -38,6 +46,8 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentResponseDTO createEquipment(EquipmentRequestDTO equipmentDTO){
+        userValidator.validateAdminAccess();
+
         Equipment equipment = new Equipment();
 
         equipment.setSerialNumber(equipmentDTO.serialNumber());
@@ -52,6 +62,8 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentResponseDTO updateEquipment(UUID equipmentId, EquipmentRequestDTO equipmentDTO){
+        userValidator.validateAdminAccess();
+
         Equipment equipment = equipmentRepository.findById(equipmentId).orElseThrow(() ->
                 new NotFoundException("Equipment not found."));
 
@@ -75,6 +87,8 @@ public class EquipmentService {
 
     @Transactional
     public void deleteEquipment(UUID equipmentId){
+        userValidator.validateAdminAccess();
+
         equipmentRepository.findById(equipmentId)
                 .orElseThrow(() -> new NotFoundException("Equipment not found."));
 
