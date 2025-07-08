@@ -1,6 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.security;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.security.core.Authentication;
@@ -22,18 +23,16 @@ public class JwtService {
         Instant now = Instant.now();
         long expiry = 36000L;
 
-        String scope = authentication
-                .getAuthorities().stream()
+        List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .collect(Collectors
-                        .joining(" "));
+                .collect(Collectors.toList());
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("spring-security-jwt")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expiry))
                 .subject(authentication.getName())
-                .claim("scope", scope)
+                .claim("roles", roles)
                 .build();
 
         return encoder.encode(
