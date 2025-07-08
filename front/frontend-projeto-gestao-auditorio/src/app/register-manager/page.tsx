@@ -170,19 +170,19 @@ export default function RegisterManagerPage() {
                             <label className="font-medium">Nome de usuário:
                                 <input type="text" name="username" value={managerFormData.username} onChange={handleManagerFormChange} placeholder="Digite o nome de usuário" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
-                             <label className="font-medium">CPF:
+                            <label className="font-medium">CPF:
                                 <input type="text" name="cpf" value={managerFormData.cpf} onChange={handleManagerFormChange} placeholder="Ex: 000.000.000-00" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
                             <label className="font-medium">RG:
                                 <input type="text" name="rgNumber" value={managerFormData.rgNumber} onChange={handleManagerFormChange} placeholder="Ex: 12.345.678-9" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
-                             <label className="font-medium">Telefone:
+                            <label className="font-medium">Telefone:
                                 <input type="tel" name="phoneNumber" value={managerFormData.phoneNumber} onChange={handleManagerFormChange} placeholder="Ex: (11) 99999-9999" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
                             <label className="font-medium">E-mail corporativo:
                                 <input type="email" name="email" value={managerFormData.email} onChange={handleManagerFormChange} placeholder="Ex: gestor@empresa.com" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
-                             <label className="font-medium">Senha:
+                            <label className="font-medium">Senha:
                                 <input type="password" name="password" value={managerFormData.password} onChange={handleManagerFormChange} placeholder="Digite a senha" className="mt-1 w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900" required />
                             </label>
                             <label className="font-medium">Empresa de atuação:

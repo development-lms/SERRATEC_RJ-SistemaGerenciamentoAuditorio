@@ -74,7 +74,7 @@ export default function SpaceRegistration() {
         accessRamp: false, elevator: false, accessibleBathroom: false, accessibleParking: false,
         directionalTactileFlooring: false, brailleSignage: false, audioGuidanceSystem: false,
     });
-    const [spaceData, setSpaceData] = useState<SpacePayload>({
+    const [spaceData, setSpaceData] = useState<Omit<SpacePayload, 'accessibilityId'>>({
         name: '', capacity: 0, size: 0, image: '', minimumHoursToCancel: '96', parking: false,
         venueType: 'AUDITORIUM', divisible: false, maximumMonths: 6, openingTime: '07:00:00', closingTime: '23:00:00',
         subVenues: [], openingHours: []
@@ -83,11 +83,12 @@ export default function SpaceRegistration() {
     useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
 
     const handleSpaceChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        if (e.target instanceof HTMLInputElement && e.target.type === 'checkbox') {
+        const { name, value, type } = e.target;
+        if (type === 'checkbox' && e.target instanceof HTMLInputElement) {
             setSpaceData(prev => ({ ...prev, [name]: e.target.checked }));
         } else {
-            setSpaceData(prev => ({ ...prev, [name]: value }));
+            const finalValue = type === 'number' && value !== '' ? Number(value) : value;
+            setSpaceData(prev => ({ ...prev, [name]: finalValue }));
         }
     };
     
@@ -96,34 +97,63 @@ export default function SpaceRegistration() {
         setAccessData(prev => ({ ...prev, [name]: checked }));
     };
 
-    const submitAccessibility = async () => {
-        const token = localStorage.getItem('token');
-        const res = await axios.post('http://localhost:8080/admin/accessibility', accessData, { headers: { Authorization: `Bearer ${token}` } });
-        return res.data.id;
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            let accessibilityId;
-            if (hasAccessibility) {
-                accessibilityId = await submitAccessibility();
-            }
-            const payload = { ...spaceData, accessibilityId };
             const token = localStorage.getItem('token');
-            await axios.post('http://localhost:8080/admin/venue', payload, { headers: { Authorization: `Bearer ${token}` } });
-            alert('Espaço cadastrado com sucesso!');
+            if (!token) {
+                alert('Token de autenticação não encontrado. Faça login novamente.');
+                router.push('/login');
+                return;
+            }
+
+            const accessibilityPayload = hasAccessibility ? accessData : {
+                accessRamp: false, elevator: false, accessibleBathroom: false, accessibleParking: false,
+                directionalTactileFlooring: false, brailleSignage: false, audioGuidanceSystem: false,
+            };
+
+            const accessibilityResponse = await axios.post(
+                'http://localhost:8080/admin/accessibility',
+                accessibilityPayload,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const newAccessibilityId = accessibilityResponse.data.accessibilityId;
+
+            const venuePayload: SpacePayload = {
+                ...spaceData,
+                capacity: Number(spaceData.capacity),
+                size: Number(spaceData.size),
+                accessibilityId: newAccessibilityId,
+            };
+
+            await axios.post('http://localhost:8080/admin/venue', venuePayload, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            alert('Espaço cadastrado com sucesso! ✅');
             router.push('/admin-dashboard');
+
         } catch (err) {
-            console.error(err);
-            alert('Erro ao cadastrar espaço.');
+            console.error('Falha ao enviar formulário:', err);
+            let errorMessage = 'Erro ao cadastrar espaço. Verifique o console para mais detalhes.';
+            if (axios.isAxiosError(err) && err.response) {
+                console.error('Dados da Resposta de Erro:', err.response.data);
+                const serverError = err.response.data;
+                if (typeof serverError === 'object' && serverError !== null) {
+                    const messages = Object.values(serverError).join(' ');
+                    if (messages) errorMessage = messages;
+                }
+            } else if (err instanceof Error) {
+                errorMessage = err.message;
+            }
+            alert(`⚠️ ${errorMessage}`);
         }
     };
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
-                {/* Sidebar */}
                 <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all duration-300 ease-in-out`}>
                     <button onClick={() => setSidebarCollapsed(prev => !prev)} className="absolute top-4 right-4 hover:scale-110 transition">
                         <Menu size={28} />
@@ -138,7 +168,6 @@ export default function SpaceRegistration() {
                 </aside>
 
                 <main className="flex-1 p-8">
-                    {/* Navbar */}
                     <div className="flex justify-between items-center mb-8 gap-5">
                         <NavItem icon={<LayoutGrid size={24} />} label="Início" onClick={() => router.push('/admin-dashboard')} />
                         <NavItem icon={<User size={24} />} label="Perfil" onClick={() => {}} />
@@ -147,18 +176,15 @@ export default function SpaceRegistration() {
                         <NavItem icon={<LogOut size={24} />} label="Sair" onClick={() => router.push('/')} />
                     </div>
 
-                    {/* Formulário de Espaço */}
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-4xl mx-auto transition-colors duration-300">
                         <h1 className="text-2xl font-bold mb-6 text-center">Cadastro de Espaço</h1>
                         <form onSubmit={handleSubmit} className="space-y-6">
-                            {/* Campos principais */}
                             <div><label className="block font-medium">Nome do espaço</label><input name="name" value={spaceData.name} onChange={handleSpaceChange} required className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div><label className="block font-medium">Capacidade</label><input type="number" name="capacity" value={spaceData.capacity} onChange={handleSpaceChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
                                 <div><label className="block font-medium">Tamanho (m²)</label><input type="number" step="0.1" name="size" value={spaceData.size} onChange={handleSpaceChange} className="mt-1 w-full p-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700" /></div>
                             </div>
 
-                            {/* Configurações */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block font-medium">Tipo de local</label>
@@ -176,10 +202,8 @@ export default function SpaceRegistration() {
                                 </div>
                             </div>
 
-                            {/* Toggle Acessibilidade */}
                             <div className="flex items-center gap-2"><input type="checkbox" id="hasAccessibility" checked={hasAccessibility} onChange={() => setHasAccessibility(prev => !prev)} className="h-5 w-5 rounded-md" /><label htmlFor="hasAccessibility" className="font-medium">Possui acessibilidade?</label></div>
 
-                            {/* Seção Acessibilidade */}
                             {hasAccessibility && (
                                 <div className="p-4 bg-gray-100 dark:bg-gray-700 rounded-lg space-y-3">
                                     <h2 className="font-semibold">Detalhes de Acessibilidade</h2>
@@ -195,8 +219,7 @@ export default function SpaceRegistration() {
                                 </div>
                             )}
 
-                            {/* Botão enviar */}
-                            <button type="submit" className="w-full py-3 bg-verde-t2m text-white rounded-2xl shadow-md hover:brightness-110 transition-colors duration-300 flex items-center justify-center gap-2"><Check size={18} /> {hasAccessibility ? 'Salvar e Cadastrar Espaço' : 'Cadastrar Espaço'}</button>
+                            <button type="submit" className="w-full py-3 bg-verde-t2m text-white rounded-2xl shadow-md hover:brightness-110 transition-colors duration-300 flex items-center justify-center gap-2"><Check size={18} /> Cadastrar Espaço</button>
                         </form>
                     </div>
                 </main>
