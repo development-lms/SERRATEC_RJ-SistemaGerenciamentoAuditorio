@@ -2,6 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service.admin.AdminEquipmentService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -55,7 +56,7 @@ public class AdminEquipmentController {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping({"/equipment/{equipmentId}"})
     public ResponseEntity<EquipmentResponseDTO> updateEquipment(@Valid @PathVariable UUID equipmentId,
-                                                               @RequestBody EquipmentRequestDTO equipmentDTO) {
+                                                               @RequestBody EquipmentUpdateDTO equipmentDTO) {
         var equipment = adminEquipmentService.updateEquipment(equipmentId, equipmentDTO);
         return ResponseEntity.ok(equipment);
     }
