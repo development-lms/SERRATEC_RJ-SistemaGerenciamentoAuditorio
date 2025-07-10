@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    Moon,
     Menu,
     LayoutGrid,
     User,
@@ -14,18 +13,17 @@ import {
     LogOut,
     Pencil,
     X,
-    Plus,
-    Minus,
     Trash2,
     Check,
     ChevronLeft,
     ChevronRight,
 } from 'lucide-react';
 
-interface Company {
-    companyId: string;
+interface Equipment {
+    serialNumber: string;
     name: string;
-    cnpj: string;
+    conservationStatus: 'NEW' | 'SLIGHTLY_USED' | 'USED' | 'WORN' | 'VERY_WORN' | 'DAMAGED';
+    available: boolean;
 }
 
 interface Pageable {
@@ -41,8 +39,8 @@ interface Pageable {
     unpaged: boolean;
 }
 
-interface CompanyResponse {
-    content: Company[];
+interface EquipmentResponse {
+    content: Equipment[];
     pageable: Pageable;
     last: boolean;
     totalElements: number;
@@ -84,7 +82,7 @@ const NavItem = ({
 export default function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
-    const [companies, setCompanies] = useState<Company[]>([]);
+    const [equipments, setEquipments] = useState<Equipment[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
@@ -92,8 +90,10 @@ export default function AdminDashboard() {
     const [totalServerElements, setTotalServerElements] = useState(0);
     const itemsPerPage = 5;
 
-    const [companySelecionada, setCompanySelecionada] = useState<Company | null>(null); // Renomeado
+    const [equipmentSelecionado, setEquipmentSelecionado] = useState<Equipment | null>(null);
     const [modoEdicao, setModoEdicao] = useState(false);
+    const [dadosEditaveis, setDadosEditaveis] = useState<Equipment | null>(null);
+
 
     const router = useRouter();
 
@@ -101,7 +101,7 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchCompanies = useCallback(async (page: number, size: number) => {
+    const fetchEquipments = useCallback(async (page: number, size: number) => {
         try {
             setLoading(true);
             setError(null);
@@ -117,7 +117,7 @@ export default function AdminDashboard() {
                 return;
             }
 
-            const response = await fetch(`http://localhost:8080/admin/company?page=${page}&size=${size}`, {
+            const response = await fetch(`http://localhost:8080/admin/equipment?page=${page}&size=${size}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -135,14 +135,14 @@ export default function AdminDashboard() {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            const data: CompanyResponse = await response.json();
-            setCompanies(data.content);
+            const data: EquipmentResponse = await response.json();
+            setEquipments(data.content);
             setCurrentPage(data.number);
             setTotalServerPages(data.totalPages);
             setTotalServerElements(data.totalElements);
         } catch (err: any) {
             setError(err.message);
-            setCompanies([]);
+            setEquipments([]);
             setTotalServerPages(1);
             setTotalServerElements(0);
         } finally {
@@ -151,22 +151,24 @@ export default function AdminDashboard() {
     }, [router]);
 
     useEffect(() => {
-        fetchCompanies(currentPage, itemsPerPage);
-    }, [fetchCompanies, currentPage, itemsPerPage]);
+        fetchEquipments(currentPage, itemsPerPage);
+    }, [fetchEquipments, currentPage, itemsPerPage]);
 
-    const abrirModal = (company: Company) => {
-        setCompanySelecionada({ ...company });
+    const abrirModal = (equipment: Equipment) => {
+        setEquipmentSelecionado({ ...equipment });
+        setDadosEditaveis({ ...equipment });
         setModoEdicao(false);
     };
 
     const fecharModal = () => {
-        setCompanySelecionada(null);
+        setEquipmentSelecionado(null);
+        setDadosEditaveis(null);
     };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const atualizarCampo = (campo: keyof Company, valor: string) => {
-        setCompanySelecionada((prev: Company | null) => {
+    const atualizarCampo = (campo: keyof Equipment, valor: any) => {
+        setDadosEditaveis((prev: Equipment | null) => {
             if (!prev) return null;
             return {
                 ...prev,
@@ -175,23 +177,84 @@ export default function AdminDashboard() {
         });
     };
 
-    const excluirEmpresa = () => {
-        setCompanies(companies.filter((e) => e.companyId !== companySelecionada?.companyId));
-        fecharModal();
+    const excluirEquipment = async (serialNumber: string) => {
+        const authToken = localStorage.getItem('token');
+        if (!authToken) {
+            alert('Você não está autenticado.');
+            router.push('/');
+            return;
+        }
+
+        const confirmDelete = window.confirm(`Tem certeza que deseja excluir o equipamento com Serial Number: ${serialNumber}?`);
+        if (!confirmDelete) return;
+
+        try {
+            const response = await fetch(`http://localhost:8080/admin/equipment/${serialNumber}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                },
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    router.push('/');
+                    alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                }
+                throw new Error(`Erro ao excluir equipamento: HTTP error! status: ${response.status}`);
+            }
+
+            alert('Equipamento excluído com sucesso!');
+            fetchEquipments(currentPage, itemsPerPage);
+            fecharModal();
+        } catch (err: any) {
+            console.error('Erro ao excluir equipamento:', err);
+            setError(err.message);
+        }
     };
 
-    const salvarAlteracoes = () => {
+    const salvarAlteracoes = async () => {
+        if (!dadosEditaveis) return;
 
-        setCompanies((prev) =>
-            prev.map((e) =>
-                e.companyId === companySelecionada?.companyId ? companySelecionada : e,
-            ),
-        );
-        setModoEdicao(false);
+        const authToken = localStorage.getItem('token');
+        if (!authToken) {
+            alert('Você não está autenticado.');
+            router.push('/');
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:8080/admin/equipment/${dadosEditaveis.serialNumber}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`,
+                },
+                body: JSON.stringify(dadosEditaveis),
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    router.push('/');
+                    alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                }
+                throw new Error(`Erro ao salvar alterações: HTTP error! status: ${response.status}`);
+            }
+
+            alert('Alterações salvas com sucesso!');
+            fetchEquipments(currentPage, itemsPerPage);
+            setModoEdicao(false);
+            setEquipmentSelecionado(dadosEditaveis);
+        } catch (err: any) {
+            console.error('Erro ao salvar alterações:', err);
+            setError(err.message);
+        }
     };
 
     const paginate = (pageNumber: number) => {
-        fetchCompanies(pageNumber, itemsPerPage);
+        fetchEquipments(pageNumber, itemsPerPage);
     };
 
     return (
@@ -259,39 +322,53 @@ export default function AdminDashboard() {
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
                         <h1 className="text-2xl font-bold mb-6 text-center">
-                            Empresas Cadastradas
+                            Equipamentos Cadastrados
                         </h1>
 
                         {loading ? (
-                            <div className="text-center py-10">Carregando empresas...</div>
+                            <div className="text-center py-10">Carregando equipamentos...</div>
                         ) : error ? (
                             <div className="text-center py-10 text-red-500">
-                                Erro ao carregar empresas: {error}
+                                Erro ao carregar equipamentos: {error}
                             </div>
-                        ) : companies.length === 0 ? (
+                        ) : equipments.length === 0 ? (
                             <div className="text-center py-10 text-gray-500 dark:text-gray-400">
-                                Nenhuma empresa encontrada.
+                                Nenhum equipamento encontrado.
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {companies.map((empresa) => (
+                                {equipments.map((equipment) => (
                                     <div
-                                        key={empresa.companyId}
-                                        onClick={() => abrirModal(empresa)}
-                                        className={`rounded-2xl p-6 shadow-md bg-gray-600 text-white cursor-pointer hover:scale-105 transition`}
+                                        key={equipment.serialNumber}
+                                        onClick={() => abrirModal(equipment)}
+                                        className={`rounded-2xl p-6 shadow-md bg-purple-600 text-white cursor-pointer hover:scale-105 transition`}
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {empresa.name.charAt(0)}
+                                                {equipment.name.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
                                                 <h2 className="text-xl font-bold">
-                                                    {empresa.name}
+                                                    {equipment.name}
                                                 </h2>
                                                 <p className="text-sm">
-                                                    {empresa.cnpj}
+                                                    Serial: {equipment.serialNumber}
                                                 </p>
                                             </div>
+                                        </div>
+                                        <div>
+                                            <p>
+                                                <span className="font-semibold">
+                                                    Status:
+                                                </span>{' '}
+                                                {equipment.conservationStatus}
+                                            </p>
+                                            <p>
+                                                <span className="font-semibold">
+                                                    Disponível:
+                                                </span>{' '}
+                                                {equipment.available ? 'Sim' : 'Não'}
+                                            </p>
                                         </div>
                                     </div>
                                 ))}
@@ -335,8 +412,8 @@ export default function AdminDashboard() {
                 </main>
             </div>
 
-            {/* Modal da Empresa */}
-            {companySelecionada && (
+            {/* Modal do Equipamento */}
+            {equipmentSelecionado && dadosEditaveis && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-2xl relative overflow-y-auto max-h-[90vh]">
                         <button
@@ -348,12 +425,12 @@ export default function AdminDashboard() {
 
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
-                                {companySelecionada.name.charAt(0)}
+                                {equipmentSelecionado.name.charAt(0).toUpperCase()}
                             </div>
                         </div>
 
                         <h2 className="text-2xl font-bold mb-4 text-center">
-                            {companySelecionada.name}
+                            {equipmentSelecionado.name}
                         </h2>
 
                         <div className="space-y-3">
@@ -363,7 +440,7 @@ export default function AdminDashboard() {
                                 </label>
                                 <input
                                     type="text"
-                                    value={companySelecionada.name}
+                                    value={dadosEditaveis.name}
                                     onChange={(e) => atualizarCampo('name', e.target.value)}
                                     readOnly={!modoEdicao}
                                     className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
@@ -371,24 +448,78 @@ export default function AdminDashboard() {
                             </div>
                             <div>
                                 <label className="block font-semibold mb-1 capitalize">
-                                    CNPJ:
+                                    Número de Série:
                                 </label>
                                 <input
                                     type="text"
-                                    value={companySelecionada.cnpj}
-                                    onChange={(e) => atualizarCampo('cnpj', e.target.value)}
+                                    value={dadosEditaveis.serialNumber}
+                                    onChange={(e) => atualizarCampo('serialNumber', e.target.value)}
                                     readOnly={!modoEdicao}
                                     className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
                                 />
+                            </div>
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    Status de Conservação:
+                                </label>
+                                {modoEdicao ? (
+                                    <select
+                                        value={dadosEditaveis.conservationStatus}
+                                        onChange={(e) => atualizarCampo('conservationStatus', e.target.value as Equipment['conservationStatus'])}
+                                        className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                    >
+                                        <option value="NEW">NOVO</option>
+                                        <option value="SLIGHTLY_USED">POUCO USADO</option>
+                                        <option value="USED">USADO</option>
+                                        <option value="WORN">DESGASTADO</option>
+                                        <option value="VERY_WORN">MUITO DESGASTADO</option>
+                                        <option value="DAMAGED">DANIFICADO</option>
+                                    </select>
+                                ) : (
+                                    <p className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700">
+                                        {(() => {
+                                            switch (dadosEditaveis.conservationStatus) {
+                                                case 'NEW': return 'NOVO';
+                                                case 'SLIGHTLY_USED': return 'POUCO USADO';
+                                                case 'USED': return 'USADO';
+                                                case 'WORN': return 'DESGASTADO';
+                                                case 'VERY_WORN': return 'MUITO DESGASTADO';
+                                                case 'DAMAGED': return 'DANIFICADO';
+                                                default: return dadosEditaveis.conservationStatus;
+                                            }
+                                        })()}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    Disponível:
+                                </label>
+                                {modoEdicao ? (
+                                    <input
+                                        type="checkbox"
+                                        checked={dadosEditaveis.available}
+                                        onChange={(e) => atualizarCampo('available', e.target.checked)}
+                                        className="ml-2 w-5 h-5"
+                                    />
+                                ) : (
+                                    <p className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700">
+                                        {dadosEditaveis.available ? 'Sim' : 'Não'}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
                         <div className="flex justify-between mt-6">
                             <button
-                                onClick={excluirEmpresa}
+                                onClick={() => {
+                                    if (equipmentSelecionado) {
+                                        excluirEquipment(equipmentSelecionado.serialNumber);
+                                    }
+                                }}
                                 className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
                             >
-                                Excluir Empresa
+                                Excluir Equipamento
                             </button>
 
                             {modoEdicao ? (
