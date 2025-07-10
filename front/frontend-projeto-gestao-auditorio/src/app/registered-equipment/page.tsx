@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 interface Equipment {
+    equipmentId: string;
     serialNumber: string;
     name: string;
     conservationStatus: 'NEW' | 'SLIGHTLY_USED' | 'USED' | 'WORN' | 'VERY_WORN' | 'DAMAGED';
@@ -174,7 +175,7 @@ export default function AdminDashboard() {
         });
     };
 
-    const excluirEquipment = async (serialNumber: string) => {
+    const excluirEquipment = async (equipmentId: string) => {
         const authToken = localStorage.getItem('token');
         if (!authToken) {
             alert('Você não está autenticado.');
@@ -182,11 +183,11 @@ export default function AdminDashboard() {
             return;
         }
 
-        const confirmDelete = window.confirm(`Tem certeza que deseja excluir o equipamento com Serial Number: ${serialNumber}?`);
+        const confirmDelete = window.confirm(`Tem certeza que deseja excluir o equipamento?`);
         if (!confirmDelete) return;
 
         try {
-            const response = await fetch(`http://localhost:8080/admin/equipment/${serialNumber}`, {
+            const response = await fetch(`http://localhost:8080/admin/equipment/${equipmentId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${authToken}`,
@@ -222,7 +223,7 @@ export default function AdminDashboard() {
         }
 
         try {
-            const response = await fetch(`http://localhost:8080/admin/equipment/${dadosEditaveis.serialNumber}`, {
+            const response = await fetch(`http://localhost:8080/admin/equipment/${dadosEditaveis.equipmentId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -321,6 +322,7 @@ export default function AdminDashboard() {
                         <h1 className="text-2xl font-bold mb-6 text-center">
                             Equipamentos Cadastrados
                         </h1>
+
                         {loading ? (
                             <div className="text-center py-10">Carregando equipamentos...</div>
                         ) : error ? (
@@ -335,7 +337,7 @@ export default function AdminDashboard() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {equipments.map((equipment) => (
                                     <div
-                                        key={equipment.serialNumber}
+                                        key={equipment.equipmentId}
                                         onClick={() => abrirModal(equipment)}
                                         className={`rounded-2xl p-6 shadow-md bg-purple-600 text-white cursor-pointer hover:scale-105 transition`}
                                     >
@@ -459,9 +461,8 @@ export default function AdminDashboard() {
                                 <input
                                     type="text"
                                     value={dadosEditaveis.serialNumber}
-                                    onChange={(e) => atualizarCampo('serialNumber', e.target.value)}
-                                    readOnly={!modoEdicao}
-                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                    readOnly
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
                                 />
                             </div>
                             <div>
@@ -520,7 +521,7 @@ export default function AdminDashboard() {
                             <button
                                 onClick={() => {
                                     if (equipmentSelecionado) {
-                                        excluirEquipment(equipmentSelecionado.serialNumber);
+                                        excluirEquipment(equipmentSelecionado.equipmentId);
                                     }
                                 }}
                                 className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
