@@ -2,7 +2,10 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 
+import java.util.UUID;
+
 public record VenueResponseDTO(
+        UUID venueId,
         String name,
         String capacity,
         String size,
@@ -12,6 +15,7 @@ public record VenueResponseDTO(
 ) {
     public static VenueResponseDTO from(Venue venue) {
         return new VenueResponseDTO(
+                venue.getVenueId(),
                 venue.getName(),
                 venue.getCapacity(),
                 venue.getSize(),
