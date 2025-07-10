@@ -103,10 +103,35 @@ export default function AdminDashboard() {
         try {
             setLoading(true);
             setError(null);
-            const response = await fetch(`http://localhost:8080/admin/venue?page=${page}&size=${size}`);
+            const authToken = localStorage.getItem('token'); 
+
+            if (!authToken) {
+                console.error("Token de autenticação não encontrado no localStorage.");
+                localStorage.removeItem('token');
+                router.push('/');
+                setError('Token de autenticação não encontrado. Por favor, faça login.');
+                setLoading(false);
+                return;
+            }
+
+            const response = await fetch(`http://localhost:8080/admin/venue?page=${page}&size=${size}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`,
+                },
+            });
+
             if (!response.ok) {
+                if (response.status === 401) {
+                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                    localStorage.removeItem('token');
+                    router.push('/');
+                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                }
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
+
             const data: VenueResponse = await response.json();
             setVenues(data.content);
             setCurrentPage(data.number);
@@ -120,7 +145,7 @@ export default function AdminDashboard() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [router]);
 
     useEffect(() => {
         fetchVenues(currentPage, itemsPerPage);
@@ -151,7 +176,6 @@ export default function AdminDashboard() {
     };
 
     const handleSalvarEdicao = () => {
-
         setVenues((prev) =>
             prev.map((venue) =>
                 venue.venueId === dadosEditaveis.venueId ? dadosEditaveis : venue,
