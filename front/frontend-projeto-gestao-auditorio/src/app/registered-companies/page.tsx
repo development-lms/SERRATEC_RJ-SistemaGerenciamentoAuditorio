@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     Moon,
@@ -18,7 +18,46 @@ import {
     Minus,
     Trash2,
     Check,
+    ChevronLeft,
+    ChevronRight,
 } from 'lucide-react';
+
+interface Company {
+    companyId: string;
+    name: string;
+    cnpj: string;
+}
+
+interface Pageable {
+    pageNumber: number;
+    pageSize: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    offset: number;
+    paged: boolean;
+    unpaged: boolean;
+}
+
+interface CompanyResponse {
+    content: Company[];
+    pageable: Pageable;
+    last: boolean;
+    totalElements: number;
+    totalPages: number;
+    size: number;
+    number: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    first: boolean;
+    numberOfElements: number;
+    empty: boolean;
+}
 
 const NavItem = ({
     icon,
@@ -42,67 +81,19 @@ const NavItem = ({
     </div>
 );
 
-const empresasIniciais = [
-    {
-        id: 1,
-        nome: 'Test To Market LTDA',
-        cnpj: '00.000.000/0001-00',
-        telefone: '(21) 90000-0000',
-        logo: '/img/logoT2M.png',
-        horasUtilizadas: 8,
-        limiteHoras: 12,
-        cor: 'bg-green-500',
-        gestores: ['Ana Silva', 'Carlos Souza'],
-        colaboradores: ['Bruno Lima', 'Fernanda Costa'],
-    },
-    {
-        id: 2,
-        nome: 'Serratec',
-        cnpj: '11.111.111/0001-11',
-        telefone: '(21) 91111-1111',
-        logo: '/img/logoserratec.png',
-        horasUtilizadas: 4,
-        limiteHoras: 10,
-        cor: 'bg-blue-500',
-        gestores: ['Lucas Pereira'],
-        colaboradores: ['Mariana Gomes'],
-    },
-    {
-        id: 3,
-        nome: 'Brisa',
-        cnpj: '22.222.222/0001-22',
-        telefone: '(21) 92222-2222',
-        logo: '/img/logobrisa.png',
-        horasUtilizadas: 11,
-        limiteHoras: 15,
-        cor: 'bg-blue-800',
-        gestores: ['Rafael Dias'],
-        colaboradores: ['Gabriela Rocha'],
-    },
-    {
-        id: 4,
-        nome: 'Orange Business',
-        cnpj: '33.333.333/0001-33',
-        telefone: '(21) 93333-3333',
-        logo: '/img/logoorange.png',
-        horasUtilizadas: 6,
-        limiteHoras: 14,
-        cor: 'bg-orange-500',
-        gestores: ['Juliana Fernandes'],
-        colaboradores: ['André Silva'],
-    },
-];
-
 export default function AdminDashboard() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
-    const [empresas, setEmpresas] = useState(empresasIniciais);
-    const [empresaSelecionada, setEmpresaSelecionada] = useState<any>(null);
+    const [companies, setCompanies] = useState<Company[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalServerPages, setTotalServerPages] = useState(1);
+    const [totalServerElements, setTotalServerElements] = useState(0);
+    const itemsPerPage = 5;
+
+    const [companySelecionada, setCompanySelecionada] = useState<Company | null>(null); // Renomeado
     const [modoEdicao, setModoEdicao] = useState(false);
-    const [editandoNome, setEditandoNome] = useState<{
-        tipo: 'gestor' | 'colaborador';
-        nome: string;
-    } | null>(null);
 
     const router = useRouter();
 
@@ -110,75 +101,97 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const abrirModal = (empresa: any) => {
-        setEmpresaSelecionada({ ...empresa });
+    const fetchCompanies = useCallback(async (page: number, size: number) => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const authToken = localStorage.getItem('token');
+
+            if (!authToken) {
+                console.error("Token de autenticação não encontrado no localStorage.");
+                localStorage.removeItem('token');
+                router.push('/');
+                setError('Token de autenticação não encontrado. Por favor, faça login.');
+                setLoading(false);
+                return;
+            }
+
+            const response = await fetch(`http://localhost:8080/admin/company?page=${page}&size=${size}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`,
+                },
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                    localStorage.removeItem('token');
+                    router.push('/');
+                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                }
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data: CompanyResponse = await response.json();
+            setCompanies(data.content);
+            setCurrentPage(data.number);
+            setTotalServerPages(data.totalPages);
+            setTotalServerElements(data.totalElements);
+        } catch (err: any) {
+            setError(err.message);
+            setCompanies([]);
+            setTotalServerPages(1);
+            setTotalServerElements(0);
+        } finally {
+            setLoading(false);
+        }
+    }, [router]);
+
+    useEffect(() => {
+        fetchCompanies(currentPage, itemsPerPage);
+    }, [fetchCompanies, currentPage, itemsPerPage]);
+
+    const abrirModal = (company: Company) => {
+        setCompanySelecionada({ ...company });
         setModoEdicao(false);
     };
 
     const fecharModal = () => {
-        setEmpresaSelecionada(null);
-        setEditandoNome(null);
+        setCompanySelecionada(null);
     };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
-    const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
-    const alterarLimiteHoras = (delta: number) => {
-        setEmpresaSelecionada((prev: any) => ({
-            ...prev,
-            limiteHoras: Math.max(0, prev.limiteHoras + delta),
-        }));
-    };
-
-    const atualizarCampo = (campo: string, valor: string) => {
-        setEmpresaSelecionada((prev: any) => ({
-            ...prev,
-            [campo]: valor,
-        }));
+    const atualizarCampo = (campo: keyof Company, valor: string) => {
+        setCompanySelecionada((prev: Company | null) => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                [campo]: valor,
+            };
+        });
     };
 
     const excluirEmpresa = () => {
-        setEmpresas(empresas.filter((e) => e.id !== empresaSelecionada.id));
+        setCompanies(companies.filter((e) => e.companyId !== companySelecionada?.companyId));
         fecharModal();
     };
 
-    const excluirGestor = (nome: string) => {
-        setEmpresaSelecionada((prev: any) => ({
-            ...prev,
-            gestores: prev.gestores.filter((g: string) => g !== nome),
-        }));
-    };
-
-    const excluirColaborador = (nome: string) => {
-        setEmpresaSelecionada((prev: any) => ({
-            ...prev,
-            colaboradores: prev.colaboradores.filter((c: string) => c !== nome),
-        }));
-    };
-
     const salvarAlteracoes = () => {
-        setEmpresas((prev) =>
+
+        setCompanies((prev) =>
             prev.map((e) =>
-                e.id === empresaSelecionada.id ? empresaSelecionada : e,
+                e.companyId === companySelecionada?.companyId ? companySelecionada : e,
             ),
         );
         setModoEdicao(false);
     };
 
-    const salvarNomeEditado = (novoNome: string) => {
-        if (!editandoNome) return;
-
-        const tipo = editandoNome.tipo;
-        const lista = tipo === 'gestor' ? 'gestores' : 'colaboradores';
-
-        setEmpresaSelecionada((prev: any) => ({
-            ...prev,
-            [lista]: prev[lista].map((nome: string) =>
-                nome === editandoNome.nome ? novoNome : nome,
-            ),
-        }));
-
-        setEditandoNome(null);
+    const paginate = (pageNumber: number) => {
+        fetchCompanies(pageNumber, itemsPerPage);
     };
 
     return (
@@ -237,7 +250,10 @@ export default function AdminDashboard() {
                         <NavItem
                             icon={<LogOut />}
                             label="Sair"
-                            onClick={() => router.push('/')}
+                            onClick={() => {
+                                localStorage.removeItem('token');
+                                router.push('/');
+                            }}
                         />
                     </div>
 
@@ -246,57 +262,81 @@ export default function AdminDashboard() {
                             Empresas Cadastradas
                         </h1>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {empresas.map((empresa) => (
-                                <div
-                                    key={empresa.id}
-                                    onClick={() => abrirModal(empresa)}
-                                    className={`rounded-2xl p-6 shadow-md ${empresa.cor} text-white cursor-pointer hover:scale-105 transition`}
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <img
-                                            src={empresa.logo}
-                                            alt="Logo"
-                                            className="h-16 w-16 rounded-full bg-white p-1"
-                                        />
-                                        <div>
-                                            <h2 className="text-xl font-bold">
-                                                {empresa.nome}
-                                            </h2>
-                                            <p className="text-sm">
-                                                {empresa.cnpj}
-                                            </p>
+                        {loading ? (
+                            <div className="text-center py-10">Carregando empresas...</div>
+                        ) : error ? (
+                            <div className="text-center py-10 text-red-500">
+                                Erro ao carregar empresas: {error}
+                            </div>
+                        ) : companies.length === 0 ? (
+                            <div className="text-center py-10 text-gray-500 dark:text-gray-400">
+                                Nenhuma empresa encontrada.
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {companies.map((empresa) => (
+                                    <div
+                                        key={empresa.companyId}
+                                        onClick={() => abrirModal(empresa)}
+                                        className={`rounded-2xl p-6 shadow-md bg-gray-600 text-white cursor-pointer hover:scale-105 transition`}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
+                                                {empresa.name.charAt(0)}
+                                            </div>
+                                            <div>
+                                                <h2 className="text-xl font-bold">
+                                                    {empresa.name}
+                                                </h2>
+                                                <p className="text-sm">
+                                                    {empresa.cnpj}
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div>
-                                        <p>
-                                            <span className="font-semibold">
-                                                Telefone:
-                                            </span>{' '}
-                                            {empresa.telefone}
-                                        </p>
-                                        <p>
-                                            <span className="font-semibold">
-                                                Limite mensal:
-                                            </span>{' '}
-                                            {empresa.limiteHoras} horas
-                                        </p>
-                                        <p>
-                                            <span className="font-semibold">
-                                                Horas utilizadas:
-                                            </span>{' '}
-                                            {empresa.horasUtilizadas} horas
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Controles de Paginação */}
+                        {totalServerPages > 1 && (
+                            <div className="flex justify-center mt-8 gap-4">
+                                <button
+                                    onClick={() => paginate(currentPage - 1)}
+                                    disabled={currentPage === 0 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronLeft size={20} />
+                                </button>
+                                {Array.from({ length: totalServerPages }, (_, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => paginate(i)}
+                                        disabled={loading}
+                                        className={`px-4 py-2 rounded-full ${
+                                            currentPage === i
+                                                ? 'bg-verde-t2m text-white'
+                                                : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                        }`}
+                                    >
+                                        {i + 1}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => paginate(currentPage + 1)}
+                                    disabled={currentPage === totalServerPages - 1 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronRight size={20} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </main>
             </div>
 
             {/* Modal da Empresa */}
-            {empresaSelecionada && (
+            {companySelecionada && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-2xl relative overflow-y-auto max-h-[90vh]">
                         <button
@@ -307,190 +347,39 @@ export default function AdminDashboard() {
                         </button>
 
                         <div className="flex flex-col items-center mb-4">
-                            <img
-                                src={empresaSelecionada.logo}
-                                alt="Logo"
-                                className="w-28 h-28 rounded-full bg-white p-2 shadow-md"
-                            />
+                            <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
+                                {companySelecionada.name.charAt(0)}
+                            </div>
                         </div>
 
                         <h2 className="text-2xl font-bold mb-4 text-center">
-                            {empresaSelecionada.nome}
+                            {companySelecionada.name}
                         </h2>
 
                         <div className="space-y-3">
-                            {['nome', 'cnpj', 'telefone'].map((campo) => (
-                                <div key={campo}>
-                                    <label className="block font-semibold mb-1 capitalize">
-                                        {campo}:
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={empresaSelecionada[campo]}
-                                        onChange={(e) =>
-                                            atualizarCampo(
-                                                campo,
-                                                e.target.value,
-                                            )
-                                        }
-                                        readOnly={!modoEdicao}
-                                        className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
-                                    />
-                                </div>
-                            ))}
-
                             <div>
-                                <label className="block font-semibold mb-1">
-                                    Limite mensal de horas:
+                                <label className="block font-semibold mb-1 capitalize">
+                                    Nome:
                                 </label>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={() => alterarLimiteHoras(-1)}
-                                        className="bg-red-500 p-1 rounded-full text-white"
-                                    >
-                                        <Minus size={16} />
-                                    </button>
-                                    <span>
-                                        {empresaSelecionada.limiteHoras} horas
-                                    </span>
-                                    <button
-                                        onClick={() => alterarLimiteHoras(1)}
-                                        className="bg-green-500 p-1 rounded-full text-white"
-                                    >
-                                        <Plus size={16} />
-                                    </button>
-                                </div>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.name}
+                                    onChange={(e) => atualizarCampo('name', e.target.value)}
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
                             </div>
-
-                            <p>
-                                <span className="font-semibold">
-                                    Horas utilizadas:
-                                </span>{' '}
-                                {empresaSelecionada.horasUtilizadas} horas
-                            </p>
-
                             <div>
-                                <h3 className="text-lg font-semibold mb-1">
-                                    Gestores
-                                </h3>
-                                {empresaSelecionada.gestores.map(
-                                    (gestor: string) => (
-                                        <div
-                                            key={gestor}
-                                            className="flex justify-between items-center bg-gray-100 dark:bg-gray-700 p-2 rounded-lg mb-1"
-                                        >
-                                            {editandoNome?.nome === gestor &&
-                                            editandoNome?.tipo === 'gestor' ? (
-                                                <input
-                                                    type="text"
-                                                    autoFocus
-                                                    defaultValue={gestor}
-                                                    onBlur={(e) =>
-                                                        salvarNomeEditado(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === 'Enter')
-                                                            salvarNomeEditado(
-                                                                (
-                                                                    e.target as HTMLInputElement
-                                                                ).value,
-                                                            );
-                                                    }}
-                                                    className="flex-1 p-1 rounded bg-white dark:bg-gray-600"
-                                                />
-                                            ) : (
-                                                <span>{gestor}</span>
-                                            )}
-                                            <div className="flex gap-2">
-                                                <button
-                                                    onClick={() =>
-                                                        excluirGestor(gestor)
-                                                    }
-                                                    className="bg-red-500 p-1 rounded-full text-white"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </button>
-                                                <button
-                                                    onClick={() =>
-                                                        setEditandoNome({
-                                                            tipo: 'gestor',
-                                                            nome: gestor,
-                                                        })
-                                                    }
-                                                    className="bg-verde-t2m p-1 rounded-full text-white"
-                                                >
-                                                    <Pencil size={16} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ),
-                                )}
-                            </div>
-
-                            <div>
-                                <h3 className="text-lg font-semibold mb-1">
-                                    Colaboradores
-                                </h3>
-                                {empresaSelecionada.colaboradores.map(
-                                    (colaborador: string) => (
-                                        <div
-                                            key={colaborador}
-                                            className="flex justify-between items-center bg-gray-100 dark:bg-gray-700 p-2 rounded-lg mb-1"
-                                        >
-                                            {editandoNome?.nome ===
-                                                colaborador &&
-                                            editandoNome?.tipo ===
-                                                'colaborador' ? (
-                                                <input
-                                                    type="text"
-                                                    autoFocus
-                                                    defaultValue={colaborador}
-                                                    onBlur={(e) =>
-                                                        salvarNomeEditado(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === 'Enter')
-                                                            salvarNomeEditado(
-                                                                (
-                                                                    e.target as HTMLInputElement
-                                                                ).value,
-                                                            );
-                                                    }}
-                                                    className="flex-1 p-1 rounded bg-white dark:bg-gray-600"
-                                                />
-                                            ) : (
-                                                <span>{colaborador}</span>
-                                            )}
-                                            <div className="flex gap-2">
-                                                <button
-                                                    onClick={() =>
-                                                        excluirColaborador(
-                                                            colaborador,
-                                                        )
-                                                    }
-                                                    className="bg-red-500 p-1 rounded-full text-white"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </button>
-                                                <button
-                                                    onClick={() =>
-                                                        setEditandoNome({
-                                                            tipo: 'colaborador',
-                                                            nome: colaborador,
-                                                        })
-                                                    }
-                                                    className="bg-verde-t2m p-1 rounded-full text-white"
-                                                >
-                                                    <Pencil size={16} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ),
-                                )}
+                                <label className="block font-semibold mb-1 capitalize">
+                                    CNPJ:
+                                </label>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.cnpj}
+                                    onChange={(e) => atualizarCampo('cnpj', e.target.value)}
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
                             </div>
                         </div>
 
