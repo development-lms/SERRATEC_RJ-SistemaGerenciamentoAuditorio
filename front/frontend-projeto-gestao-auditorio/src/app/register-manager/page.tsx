@@ -146,7 +146,7 @@ export default function RegisterManagerPage() {
         };
 
         try {
-            await axios.post('http://localhost:8080/admin/manager', payload, {
+            await axios.post('http://localhost:8080/admin/user', payload, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setFeedback({
