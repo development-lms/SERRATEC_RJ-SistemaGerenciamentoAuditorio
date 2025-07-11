@@ -1,6 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin.AdminCompanyQuotaService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -29,6 +31,13 @@ public class AdminHoursQuotaController {
                     sort = "additionalHoursApproved") Pageable pageable){
         var additionalHoursRequest = adminCompanyQuotaService.getAllCompaniesQuota(pageable);
         return ResponseEntity.ok(additionalHoursRequest);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/with-quota")
+    public ResponseEntity<List<CompanyWithQuotaResponseDTO>> getAllCompaniesWithQuotaResponseDTO(){
+        var HoursRequest = adminCompanyQuotaService.getAllCompaniesWithQuotaResponseDTO();
+        return ResponseEntity.ok(HoursRequest);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
