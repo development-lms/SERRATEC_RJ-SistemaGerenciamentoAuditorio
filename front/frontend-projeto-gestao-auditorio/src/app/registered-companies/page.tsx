@@ -92,7 +92,8 @@ export default function AdminDashboard() {
     const [totalServerElements, setTotalServerElements] = useState(0);
     const itemsPerPage = 5;
 
-    const [companySelecionada, setCompanySelecionada] = useState<Company | null>(null); // Renomeado
+    const [companySelecionada, setCompanySelecionada] =
+        useState<Company | null>(null); // Renomeado
     const [modoEdicao, setModoEdicao] = useState(false);
 
     const router = useRouter();
@@ -101,54 +102,68 @@ export default function AdminDashboard() {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchCompanies = useCallback(async (page: number, size: number) => {
-        try {
-            setLoading(true);
-            setError(null);
+    const fetchCompanies = useCallback(
+        async (page: number, size: number) => {
+            try {
+                setLoading(true);
+                setError(null);
 
-            const authToken = localStorage.getItem('token');
+                const authToken = localStorage.getItem('token');
 
-            if (!authToken) {
-                console.error("Token de autenticação não encontrado no localStorage.");
-                localStorage.removeItem('token');
-                router.push('/');
-                setError('Token de autenticação não encontrado. Por favor, faça login.');
-                setLoading(false);
-                return;
-            }
-
-            const response = await fetch(`http://localhost:8080/admin/company?page=${page}&size=${size}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`,
-                },
-            });
-
-            if (!response.ok) {
-                if (response.status === 401) {
-                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                if (!authToken) {
+                    console.error(
+                        'Token de autenticação não encontrado no localStorage.',
+                    );
                     localStorage.removeItem('token');
                     router.push('/');
-                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                    setError(
+                        'Token de autenticação não encontrado. Por favor, faça login.',
+                    );
+                    setLoading(false);
+                    return;
                 }
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
 
-            const data: CompanyResponse = await response.json();
-            setCompanies(data.content);
-            setCurrentPage(data.number);
-            setTotalServerPages(data.totalPages);
-            setTotalServerElements(data.totalElements);
-        } catch (err: any) {
-            setError(err.message);
-            setCompanies([]);
-            setTotalServerPages(1);
-            setTotalServerElements(0);
-        } finally {
-            setLoading(false);
-        }
-    }, [router]);
+                const response = await fetch(
+                    `http://localhost:8080/admin/company?page=${page}&size=${size}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                    },
+                );
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.error(
+                            'Erro 401: Não autorizado. Redirecionando para login.',
+                        );
+                        localStorage.removeItem('token');
+                        router.push('/');
+                        throw new Error(
+                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                        );
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data: CompanyResponse = await response.json();
+                setCompanies(data.content);
+                setCurrentPage(data.number);
+                setTotalServerPages(data.totalPages);
+                setTotalServerElements(data.totalElements);
+            } catch (err: any) {
+                setError(err.message);
+                setCompanies([]);
+                setTotalServerPages(1);
+                setTotalServerElements(0);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [router],
+    );
 
     useEffect(() => {
         fetchCompanies(currentPage, itemsPerPage);
@@ -176,15 +191,20 @@ export default function AdminDashboard() {
     };
 
     const excluirEmpresa = () => {
-        setCompanies(companies.filter((e) => e.companyId !== companySelecionada?.companyId));
+        setCompanies(
+            companies.filter(
+                (e) => e.companyId !== companySelecionada?.companyId,
+            ),
+        );
         fecharModal();
     };
 
     const salvarAlteracoes = () => {
-
         setCompanies((prev) =>
             prev.map((e) =>
-                e.companyId === companySelecionada?.companyId ? companySelecionada : e,
+                e.companyId === companySelecionada?.companyId
+                    ? companySelecionada
+                    : e,
             ),
         );
         setModoEdicao(false);
@@ -263,7 +283,9 @@ export default function AdminDashboard() {
                         </h1>
 
                         {loading ? (
-                            <div className="text-center py-10">Carregando empresas...</div>
+                            <div className="text-center py-10">
+                                Carregando empresas...
+                            </div>
                         ) : error ? (
                             <div className="text-center py-10 text-red-500">
                                 Erro ao carregar empresas: {error}
@@ -308,23 +330,29 @@ export default function AdminDashboard() {
                                 >
                                     <ChevronLeft size={20} />
                                 </button>
-                                {Array.from({ length: totalServerPages }, (_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => paginate(i)}
-                                        disabled={loading}
-                                        className={`px-4 py-2 rounded-full ${
-                                            currentPage === i
-                                                ? 'bg-verde-t2m text-white'
-                                                : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
-                                        }`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
+                                {Array.from(
+                                    { length: totalServerPages },
+                                    (_, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => paginate(i)}
+                                            disabled={loading}
+                                            className={`px-4 py-2 rounded-full ${
+                                                currentPage === i
+                                                    ? 'bg-verde-t2m text-white'
+                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </button>
+                                    ),
+                                )}
                                 <button
                                     onClick={() => paginate(currentPage + 1)}
-                                    disabled={currentPage === totalServerPages - 1 || loading}
+                                    disabled={
+                                        currentPage === totalServerPages - 1 ||
+                                        loading
+                                    }
                                     className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
                                 >
                                     <ChevronRight size={20} />
@@ -364,7 +392,9 @@ export default function AdminDashboard() {
                                 <input
                                     type="text"
                                     value={companySelecionada.name}
-                                    onChange={(e) => atualizarCampo('name', e.target.value)}
+                                    onChange={(e) =>
+                                        atualizarCampo('name', e.target.value)
+                                    }
                                     readOnly={!modoEdicao}
                                     className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
                                 />
@@ -376,7 +406,9 @@ export default function AdminDashboard() {
                                 <input
                                     type="text"
                                     value={companySelecionada.cnpj}
-                                    onChange={(e) => atualizarCampo('cnpj', e.target.value)}
+                                    onChange={(e) =>
+                                        atualizarCampo('cnpj', e.target.value)
+                                    }
                                     readOnly={!modoEdicao}
                                     className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
                                 />

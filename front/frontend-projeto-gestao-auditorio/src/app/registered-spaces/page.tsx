@@ -95,57 +95,73 @@ export default function AdminDashboard() {
     const [totalServerElements, setTotalServerElements] = useState(0);
     const itemsPerPage = 5;
 
-    const [venueSelecionado, setVenueSelecionado] = useState<Venue | null>(null);
+    const [venueSelecionado, setVenueSelecionado] = useState<Venue | null>(
+        null,
+    );
     const [editando, setEditando] = useState(false);
     const [dadosEditaveis, setDadosEditaveis] = useState<any>({});
 
-    const fetchVenues = useCallback(async (page: number, size: number) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const authToken = localStorage.getItem('token'); 
+    const fetchVenues = useCallback(
+        async (page: number, size: number) => {
+            try {
+                setLoading(true);
+                setError(null);
+                const authToken = localStorage.getItem('token');
 
-            if (!authToken) {
-                console.error("Token de autenticação não encontrado no localStorage.");
-                localStorage.removeItem('token');
-                router.push('/');
-                setError('Token de autenticação não encontrado. Por favor, faça login.');
-                setLoading(false);
-                return;
-            }
-
-            const response = await fetch(`http://localhost:8080/admin/venue?page=${page}&size=${size}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`,
-                },
-            });
-
-            if (!response.ok) {
-                if (response.status === 401) {
-                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                if (!authToken) {
+                    console.error(
+                        'Token de autenticação não encontrado no localStorage.',
+                    );
                     localStorage.removeItem('token');
                     router.push('/');
-                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                    setError(
+                        'Token de autenticação não encontrado. Por favor, faça login.',
+                    );
+                    setLoading(false);
+                    return;
                 }
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
 
-            const data: VenueResponse = await response.json();
-            setVenues(data.content);
-            setCurrentPage(data.number);
-            setTotalServerPages(data.totalPages);
-            setTotalServerElements(data.totalElements);
-        } catch (err: any) {
-            setError(err.message);
-            setVenues([]);
-            setTotalServerPages(1);
-            setTotalServerElements(0);
-        } finally {
-            setLoading(false);
-        }
-    }, [router]);
+                const response = await fetch(
+                    `http://localhost:8080/admin/venue?page=${page}&size=${size}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                    },
+                );
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.error(
+                            'Erro 401: Não autorizado. Redirecionando para login.',
+                        );
+                        localStorage.removeItem('token');
+                        router.push('/');
+                        throw new Error(
+                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                        );
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data: VenueResponse = await response.json();
+                setVenues(data.content);
+                setCurrentPage(data.number);
+                setTotalServerPages(data.totalPages);
+                setTotalServerElements(data.totalElements);
+            } catch (err: any) {
+                setError(err.message);
+                setVenues([]);
+                setTotalServerPages(1);
+                setTotalServerElements(0);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [router],
+    );
 
     useEffect(() => {
         fetchVenues(currentPage, itemsPerPage);
@@ -155,12 +171,18 @@ export default function AdminDashboard() {
 
     const getVenueType = (name: string): string => {
         if (name.toLowerCase().includes('coworking')) return 'Coworking';
-        if (name.toLowerCase().includes('auditório') || name.toLowerCase().includes('auditorio')) return 'Auditório';
+        if (
+            name.toLowerCase().includes('auditório') ||
+            name.toLowerCase().includes('auditorio')
+        )
+            return 'Auditório';
         if (name.toLowerCase().includes('sala')) return 'Sala de Reunião';
         return 'Outros';
     };
 
-    const allVenueTypes = Array.from(new Set(venues.map(venue => getVenueType(venue.name))));
+    const allVenueTypes = Array.from(
+        new Set(venues.map((venue) => getVenueType(venue.name))),
+    );
     const todosOsFiltros = ['Todos', ...allVenueTypes];
 
     const venuesFiltrados = venues.filter((venue) => {
@@ -178,7 +200,9 @@ export default function AdminDashboard() {
     const handleSalvarEdicao = () => {
         setVenues((prev) =>
             prev.map((venue) =>
-                venue.venueId === dadosEditaveis.venueId ? dadosEditaveis : venue,
+                venue.venueId === dadosEditaveis.venueId
+                    ? dadosEditaveis
+                    : venue,
             ),
         );
         setVenueSelecionado(dadosEditaveis);
@@ -262,33 +286,34 @@ export default function AdminDashboard() {
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
                         <h1 className="text-2xl font-bold mb-6 text-center">
-                            Espaços Cadastrados {filtro !== 'Todos' ? `- ${filtro}` : ''}
+                            Espaços Cadastrados{' '}
+                            {filtro !== 'Todos' ? `- ${filtro}` : ''}
                         </h1>
 
                         <div className="flex justify-center gap-4 mb-6 flex-wrap">
-                            {todosOsFiltros.map(
-                                (tipo) => (
-                                    <button
-                                        key={tipo}
-                                        onClick={() => {
-                                            setFiltro(tipo);
-                                            setCurrentPage(0);
-                                            fetchVenues(0, itemsPerPage);
-                                        }}
-                                        className={`px-4 py-2 rounded-full border ${
-                                            filtro === tipo
-                                                ? 'bg-verde-t2m text-white'
-                                                : 'bg-white dark:bg-black text-black dark:text-white'
-                                        } hover:scale-105 transition`}
-                                    >
-                                        {tipo}
-                                    </button>
-                                ),
-                            )}
+                            {todosOsFiltros.map((tipo) => (
+                                <button
+                                    key={tipo}
+                                    onClick={() => {
+                                        setFiltro(tipo);
+                                        setCurrentPage(0);
+                                        fetchVenues(0, itemsPerPage);
+                                    }}
+                                    className={`px-4 py-2 rounded-full border ${
+                                        filtro === tipo
+                                            ? 'bg-verde-t2m text-white'
+                                            : 'bg-white dark:bg-black text-black dark:text-white'
+                                    } hover:scale-105 transition`}
+                                >
+                                    {tipo}
+                                </button>
+                            ))}
                         </div>
 
                         {loading ? (
-                            <div className="text-center py-10">Carregando espaços...</div>
+                            <div className="text-center py-10">
+                                Carregando espaços...
+                            </div>
                         ) : error ? (
                             <div className="text-center py-10 text-red-500">
                                 Erro ao carregar espaços: {error}
@@ -334,22 +359,26 @@ export default function AdminDashboard() {
                                                 <span className="font-semibold">
                                                     Estacionamento:
                                                 </span>{' '}
-                                                {venue.parking ? 'Disponível' : 'Não Disponível'}
+                                                {venue.parking
+                                                    ? 'Disponível'
+                                                    : 'Não Disponível'}
                                             </p>
                                             <p>
                                                 <span className="font-semibold">
                                                     Cancelamento Mínimo:
                                                 </span>{' '}
-                                                {venue.minimumHoursToCancel} horas
+                                                {venue.minimumHoursToCancel}{' '}
+                                                horas
                                             </p>
                                         </div>
-                                        {venue.image && venue.image !== "string" && (
-                                            <img
-                                                src={venue.image}
-                                                alt={venue.name}
-                                                className="w-full h-40 object-cover rounded-lg mt-2"
-                                            />
-                                        )}
+                                        {venue.image &&
+                                            venue.image !== 'string' && (
+                                                <img
+                                                    src={venue.image}
+                                                    alt={venue.name}
+                                                    className="w-full h-40 object-cover rounded-lg mt-2"
+                                                />
+                                            )}
                                     </div>
                                 ))}
                             </div>
@@ -365,23 +394,29 @@ export default function AdminDashboard() {
                                 >
                                     <ChevronLeft size={20} />
                                 </button>
-                                {Array.from({ length: totalServerPages }, (_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => paginate(i)}
-                                        disabled={loading}
-                                        className={`px-4 py-2 rounded-full ${
-                                            currentPage === i
-                                                ? 'bg-verde-t2m text-white'
-                                                : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
-                                        }`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
+                                {Array.from(
+                                    { length: totalServerPages },
+                                    (_, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => paginate(i)}
+                                            disabled={loading}
+                                            className={`px-4 py-2 rounded-full ${
+                                                currentPage === i
+                                                    ? 'bg-verde-t2m text-white'
+                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </button>
+                                    ),
+                                )}
                                 <button
                                     onClick={() => paginate(currentPage + 1)}
-                                    disabled={currentPage === totalServerPages - 1 || loading}
+                                    disabled={
+                                        currentPage === totalServerPages - 1 ||
+                                        loading
+                                    }
                                     className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
                                 >
                                     <ChevronRight size={20} />
@@ -441,7 +476,12 @@ export default function AdminDashboard() {
                                     <input
                                         type="text"
                                         value={dadosEditaveis.name}
-                                        onChange={(e) => handleEditarCampo('name', e.target.value)}
+                                        onChange={(e) =>
+                                            handleEditarCampo(
+                                                'name',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
                                     />
                                 ) : (
@@ -449,12 +489,19 @@ export default function AdminDashboard() {
                                 )}
                             </div>
                             <div>
-                                <strong className="capitalize">Capacidade:</strong>{' '}
+                                <strong className="capitalize">
+                                    Capacidade:
+                                </strong>{' '}
                                 {editando ? (
                                     <input
                                         type="text"
                                         value={dadosEditaveis.capacity}
-                                        onChange={(e) => handleEditarCampo('capacity', e.target.value)}
+                                        onChange={(e) =>
+                                            handleEditarCampo(
+                                                'capacity',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
                                     />
                                 ) : (
@@ -467,7 +514,12 @@ export default function AdminDashboard() {
                                     <input
                                         type="text"
                                         value={dadosEditaveis.size}
-                                        onChange={(e) => handleEditarCampo('size', e.target.value)}
+                                        onChange={(e) =>
+                                            handleEditarCampo(
+                                                'size',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
                                     />
                                 ) : (
@@ -475,25 +527,43 @@ export default function AdminDashboard() {
                                 )}
                             </div>
                             <div>
-                                <strong className="capitalize">Estacionamento:</strong>{' '}
+                                <strong className="capitalize">
+                                    Estacionamento:
+                                </strong>{' '}
                                 {editando ? (
                                     <input
                                         type="checkbox"
                                         checked={dadosEditaveis.parking}
-                                        onChange={(e) => handleEditarCampo('parking', e.target.checked)}
+                                        onChange={(e) =>
+                                            handleEditarCampo(
+                                                'parking',
+                                                e.target.checked,
+                                            )
+                                        }
                                         className="ml-2"
                                     />
+                                ) : dadosEditaveis.parking ? (
+                                    'Sim'
                                 ) : (
-                                    dadosEditaveis.parking ? 'Sim' : 'Não'
+                                    'Não'
                                 )}
                             </div>
                             <div>
-                                <strong className="capitalize">Mínimo de Horas para Cancelar:</strong>{' '}
+                                <strong className="capitalize">
+                                    Mínimo de Horas para Cancelar:
+                                </strong>{' '}
                                 {editando ? (
                                     <input
                                         type="number"
-                                        value={dadosEditaveis.minimumHoursToCancel}
-                                        onChange={(e) => handleEditarCampo('minimumHoursToCancel', Number(e.target.value))}
+                                        value={
+                                            dadosEditaveis.minimumHoursToCancel
+                                        }
+                                        onChange={(e) =>
+                                            handleEditarCampo(
+                                                'minimumHoursToCancel',
+                                                Number(e.target.value),
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
                                     />
                                 ) : (
@@ -503,25 +573,33 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Imagem do espaço */}
-                        {dadosEditaveis.image && dadosEditaveis.image !== "string" && (
-                            <div className="mb-4">
-                                <strong className="capitalize">Imagem:</strong>{' '}
-                                {editando ? (
-                                    <input
-                                        type="text"
-                                        value={dadosEditaveis.image}
-                                        onChange={(e) => handleEditarCampo('image', e.target.value)}
-                                        className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
-                                    />
-                                ) : (
-                                    <img
-                                        src={dadosEditaveis.image}
-                                        alt={dadosEditaveis.name}
-                                        className="h-40 rounded-lg object-cover mt-2 w-full"
-                                    />
-                                )}
-                            </div>
-                        )}
+                        {dadosEditaveis.image &&
+                            dadosEditaveis.image !== 'string' && (
+                                <div className="mb-4">
+                                    <strong className="capitalize">
+                                        Imagem:
+                                    </strong>{' '}
+                                    {editando ? (
+                                        <input
+                                            type="text"
+                                            value={dadosEditaveis.image}
+                                            onChange={(e) =>
+                                                handleEditarCampo(
+                                                    'image',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
+                                        />
+                                    ) : (
+                                        <img
+                                            src={dadosEditaveis.image}
+                                            alt={dadosEditaveis.name}
+                                            className="h-40 rounded-lg object-cover mt-2 w-full"
+                                        />
+                                    )}
+                                </div>
+                            )}
                     </div>
                 </div>
             )}

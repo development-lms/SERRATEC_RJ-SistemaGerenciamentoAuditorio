@@ -21,7 +21,11 @@ type AppointmentModalProps = {
     selectedDate: Date;
 };
 
-export default function AppointmentModal({ isOpen, onClose, selectedDate }: AppointmentModalProps) {
+export default function AppointmentModal({
+    isOpen,
+    onClose,
+    selectedDate,
+}: AppointmentModalProps) {
     const [title, setTitle] = useState('');
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [equipments, setEquipments] = useState<Equipment[]>([]);
@@ -83,7 +87,9 @@ export default function AppointmentModal({ isOpen, onClose, selectedDate }: Appo
                 </div>
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">Título</label>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Título
+                        </label>
                         <input
                             type="text"
                             value={title}
@@ -93,7 +99,9 @@ export default function AppointmentModal({ isOpen, onClose, selectedDate }: Appo
                         />
                     </div>
                     <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">Espaço</label>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Espaço
+                        </label>
                         <select
                             value={selectedSpace}
                             onChange={(e) => setSelectedSpace(e.target.value)}
@@ -109,10 +117,14 @@ export default function AppointmentModal({ isOpen, onClose, selectedDate }: Appo
                         </select>
                     </div>
                     <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">Equipamento</label>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Equipamento
+                        </label>
                         <select
                             value={selectedEquipment}
-                            onChange={(e) => setSelectedEquipment(e.target.value)}
+                            onChange={(e) =>
+                                setSelectedEquipment(e.target.value)
+                            }
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                         >
                             <option value="">Nenhum equipamento</option>
@@ -125,7 +137,9 @@ export default function AppointmentModal({ isOpen, onClose, selectedDate }: Appo
                     </div>
                     <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Início</label>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Início
+                            </label>
                             <input
                                 type="time"
                                 value={startTime}
@@ -135,7 +149,9 @@ export default function AppointmentModal({ isOpen, onClose, selectedDate }: Appo
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Fim</label>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Fim
+                            </label>
                             <input
                                 type="time"
                                 value={endTime}

@@ -86,7 +86,9 @@ export default function AdminDashboard() {
     };
 
     // Função para lidar com a mudança nos inputs do formulário da empresa
-    const handleCompanyInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleCompanyInputChange = (
+        e: React.ChangeEvent<HTMLInputElement>,
+    ) => {
         const { name, value } = e.target;
         setCompanyData((prev) => ({ ...prev, [name]: value }));
     };
@@ -113,14 +115,14 @@ export default function AdminDashboard() {
 
         try {
             const response = await axios.post(
-            'http://localhost:8080/admin/company',
-            payload,
-            {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            }
-        );
+                'http://localhost:8080/admin/company',
+                payload,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                },
+            );
             console.log(payload);
             console.log('Empresa cadastrada com sucesso:', response.data);
             alert('Empresa cadastrada com sucesso!');
@@ -131,15 +133,18 @@ export default function AdminDashboard() {
                 monthlyLimitHours: 20,
             });
         } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-            alert('Sua sessão expirou ou o token é inválido. Por favor, faça o login novamente.');
-        } else {
-            console.error('Erro ao cadastrar empresa:', error);
-            alert('Erro ao cadastrar empresa. Verifique o console para mais detalhes.');
+            if (axios.isAxiosError(error) && error.response?.status === 401) {
+                alert(
+                    'Sua sessão expirou ou o token é inválido. Por favor, faça o login novamente.',
+                );
+            } else {
+                console.error('Erro ao cadastrar empresa:', error);
+                alert(
+                    'Erro ao cadastrar empresa. Verifique o console para mais detalhes.',
+                );
+            }
         }
-    }
     };
-
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -221,9 +226,12 @@ export default function AdminDashboard() {
                         <h1 className="text-2xl font-bold mb-6 text-center">
                             Cadastro de Empresa
                         </h1>
-                        
+
                         {/* Adicionado o form e o onSubmit */}
-                        <form onSubmit={handleCompanySubmit} className="flex flex-col gap-4">
+                        <form
+                            onSubmit={handleCompanySubmit}
+                            className="flex flex-col gap-4"
+                        >
                             <label className="font-medium">
                                 Nome da empresa:
                                 <input
@@ -275,7 +283,6 @@ export default function AdminDashboard() {
                                 />
                             </label>
 
-
                             <label className="font-medium">
                                 Telefone:
                                 <input
@@ -312,7 +319,10 @@ export default function AdminDashboard() {
                                 />
                             </label>
 
-                            <button type="submit" className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300">
+                            <button
+                                type="submit"
+                                className="mt-6 bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 transition-all duration-300"
+                            >
                                 Cadastrar empresa
                             </button>
                         </form>
@@ -381,10 +391,10 @@ export default function AdminDashboard() {
                                         {field === 'nome'
                                             ? 'Nome completo:'
                                             : field === 'endereco'
-                                            ? 'Residência:'
-                                            : field.charAt(0).toUpperCase() +
-                                              field.slice(1) +
-                                              ':'}
+                                              ? 'Residência:'
+                                              : field.charAt(0).toUpperCase() +
+                                                field.slice(1) +
+                                                ':'}
                                     </label>
                                     <input
                                         type="text"
