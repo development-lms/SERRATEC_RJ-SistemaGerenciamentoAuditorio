@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import {
     Menu,
@@ -15,6 +14,7 @@ import {
     Trash2,
     Check,
 } from 'lucide-react';
+import axios from 'axios';
 
 interface CompanyQuota {
     companyId: string;
@@ -96,32 +96,32 @@ export default function AdminDashboard() {
                 return;
             }
 
-            const response = await fetch(`http://localhost:8080/admin/company-hours-quota/with-quota`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`,
-                },
-            });
+            const response = await axios.get<CompanyQuota[]>(
+                `http://localhost:8080/admin/company-hours-quota/with-quota`,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                }
+            );
 
-            if (!response.ok) {
-                if (response.status === 401) {
+            setCompanyQuotas(response.data);
+
+        } catch (err: any) {
+            if (axios.isAxiosError(err) && err.response) {
+                if (err.response.status === 401) {
                     console.error("Erro 401: Não autorizado. Redirecionando para login.");
                     localStorage.removeItem('token');
                     router.push('/');
-                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                    setError('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                } else {
+                    setError(`HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`);
                 }
-                throw new Error(`HTTP error! status: ${response.status}`);
+            } else {
+                setError(err.message || 'Erro desconhecido ao carregar empresas.');
             }
-
-            const data: CompanyQuota[] = await response.json();
-            setCompanyQuotas(data);
-
-
-        } catch (err: any) {
-            setError(err.message);
             setCompanyQuotas([]);
-
         } finally {
             setLoading(false);
         }
@@ -160,8 +160,7 @@ export default function AdminDashboard() {
         });
     };
 
-    const deleteCompany = async (companyId: string) => {
-        const router = useRouter();
+    const deleteCompany = useCallback(async (companyId: string) => {
         const authToken = localStorage.getItem('token');
 
         console.log('[deleteCompany] companyId:', companyId);
@@ -184,21 +183,19 @@ export default function AdminDashboard() {
         try {
             console.log('[deleteCompany] enviando requisição DELETE para /admin/company/', companyId);
             const response = await axios.delete(
-            `http://localhost:8080/admin/company/${companyId}`,
-            {
-                headers: {
-                Authorization: `Bearer ${authToken}`,
-            },
-            validateStatus: () => true,
+                `http://localhost:8080/admin/company/${companyId}`,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    validateStatus: (status) => status >= 200 && status < 500,
                 }
             );
 
             console.log('[deleteCompany] resposta recebida:', {
-            status: response.status,
-            statusText: response.statusText,
-            data: response.data,
-            headers: response.headers,
-            config: response.config,
+                status: response.status,
+                statusText: response.statusText,
+                data: response.data,
             });
 
             if (response.status === 204) {
@@ -219,22 +216,27 @@ export default function AdminDashboard() {
 
             if (response.status >= 400) {
                 console.error('[deleteCompany] erro HTTP:', response.status, response.data);
-                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${JSON.stringify(response.data)}`);
+                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
             }
 
-            console.info('[deleteCompany] status OK, processando corpo da resposta');
+            console.info('[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)');
             alert(response.data?.message || 'Empresa excluída com sucesso!');
             fetchCompanyQuotas();
             closeModal();
 
         } catch (err: any) {
             console.error('[deleteCompany] exception capturada no catch:', err);
-            setError(err.message || 'Erro desconhecido');
-            alert(`Falha ao excluir empresa: ${err.message}`);
+            if (axios.isAxiosError(err) && err.response) {
+                 setError(err.response.data?.message || err.message);
+                 alert(`Falha ao excluir empresa: ${err.response.data?.message || err.message}`);
+            } else {
+                 setError(err.message || 'Erro desconhecido');
+                 alert(`Falha ao excluir empresa: ${err.message}`);
+            }
         }
-    };
+    }, [router, fetchCompanyQuotas]);
 
-    const saveChanges = async () => {
+    const saveChanges = useCallback(async () => {
         if (!editableCompanyData) return;
 
         const authToken = localStorage.getItem('token');
@@ -245,34 +247,60 @@ export default function AdminDashboard() {
         }
 
         try {
-            const response = await fetch(`http://localhost:8080/admin/company/${editableCompanyData.companyId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${authToken}`,
-                },
-                body: JSON.stringify(editableCompanyData),
+            console.log('[saveChanges] enviando requisição PUT para /admin/company/', editableCompanyData.companyId);
+            console.log('[saveChanges] payload:', editableCompanyData);
+
+            const response = await axios.put(
+                `http://localhost:8080/admin/company/${editableCompanyData.companyId}`,
+                editableCompanyData,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    validateStatus: (status) => status >= 200 && status < 500,
+                }
+            );
+
+            console.log('[saveChanges] resposta recebida:', {
+                status: response.status,
+                statusText: response.statusText,
+                data: response.data,
             });
 
-            if (!response.ok) {
-                if (response.status === 401) {
-                    localStorage.removeItem('token');
-                    router.push('/');
-                    alert('Sessão expirada ou não autorizada. Faça login novamente.');
-                }
-                throw new Error(`Erro ao salvar alterações: HTTP error! status: ${response.status}`);
+            if (response.status >= 200 && response.status < 300) {
+                console.info('[saveChanges] alterações salvas com sucesso');
+                alert('Alterações salvas com sucesso!');
+                fetchCompanyQuotas();
+                setIsEditing(false);
+                setSelectedCompanyQuota(prev => prev ? { ...prev, ...editableCompanyData } : null);
+                return;
             }
 
-            alert('Alterações salvas com sucesso!');
-            fetchCompanyQuotas();
-            setIsEditing(false);
-            setSelectedCompanyQuota(prev => prev ? { ...prev, ...editableCompanyData } : null);
+            if (response.status === 401) {
+                console.warn('[saveChanges] 401 não autorizado — token inválido/expirado');
+                localStorage.removeItem('token');
+                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                router.push('/');
+                return;
+            }
+
+            if (response.status >= 400) {
+                console.error('[saveChanges] erro HTTP:', response.status, response.data);
+                throw new Error(`Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
+            }
 
         } catch (err: any) {
-            console.error('Erro ao salvar alterações:', err);
-            setError(err.message);
+            console.error('[saveChanges] exception capturada no catch:', err);
+            if (axios.isAxiosError(err) && err.response) {
+                setError(err.response.data?.message || err.message);
+                alert(`Falha ao salvar alterações: ${err.response.data?.message || err.message}`);
+            } else {
+                setError(err.message || 'Erro desconhecido');
+                alert(`Falha ao salvar alterações: ${err.message}`);
+            }
         }
-    };
+    }, [editableCompanyData, router, fetchCompanyQuotas]);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -444,6 +472,7 @@ export default function AdminDashboard() {
                                 );
                             })}
 
+                            {/* Campos Somente Leitura (Horas) */}
                             {['monthlyLimitHours', 'consumedHours', 'additionalHoursApproved'].map((key) => {
                                 const fieldKey = key as keyof CompanyQuota;
                                 return (
