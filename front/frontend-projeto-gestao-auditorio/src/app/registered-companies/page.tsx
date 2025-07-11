@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import {
     Menu,
@@ -160,39 +161,76 @@ export default function AdminDashboard() {
     };
 
     const deleteCompany = async (companyId: string) => {
+        const router = useRouter();
         const authToken = localStorage.getItem('token');
+
+        console.log('[deleteCompany] companyId:', companyId);
+        console.log('[deleteCompany] token from localStorage:', authToken);
+
         if (!authToken) {
+            console.warn('[deleteCompany] sem token de autenticação, redirecionando para login');
             alert('Você não está autenticado.');
             router.push('/');
             return;
         }
 
-        const confirmDelete = window.confirm(`Tem certeza que deseja excluir esta empresa?`);
-        if (!confirmDelete) return;
+        const confirmDelete = window.confirm('Tem certeza que deseja excluir esta empresa?');
+        console.log('[deleteCompany] confirmDelete:', confirmDelete);
+        if (!confirmDelete) {
+            console.log('[deleteCompany] usuário cancelou a exclusão');
+            return;
+        }
 
         try {
-            const response = await fetch(`http://localhost:8080/admin/company/${companyId}`, {
-                method: 'DELETE',
+            console.log('[deleteCompany] enviando requisição DELETE para /admin/company/', companyId);
+            const response = await axios.delete(
+            `http://localhost:8080/admin/company/${companyId}`,
+            {
                 headers: {
-                    'Authorization': `Bearer ${authToken}`,
-                },
+                Authorization: `Bearer ${authToken}`,
+            },
+            validateStatus: () => true,
+                }
+            );
+
+            console.log('[deleteCompany] resposta recebida:', {
+            status: response.status,
+            statusText: response.statusText,
+            data: response.data,
+            headers: response.headers,
+            config: response.config,
             });
 
-            if (!response.ok) {
-                if (response.status === 401) {
-                    localStorage.removeItem('token');
-                    router.push('/');
-                    alert('Sessão expirada ou não autorizada. Faça login novamente.');
-                }
-                throw new Error(`Erro ao excluir empresa: HTTP error! status: ${response.status}`);
+            if (response.status === 204) {
+                console.info('[deleteCompany] 204 No Content — empresa excluída com sucesso');
+                alert('Empresa excluída com sucesso!');
+                fetchCompanyQuotas();
+                closeModal();
+                return;
             }
 
-            alert('Empresa excluída com sucesso!');
+            if (response.status === 401) {
+                console.warn('[deleteCompany] 401 não autorizado — token inválido/expirado');
+                localStorage.removeItem('token');
+                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                router.push('/');
+                return;
+            }
+
+            if (response.status >= 400) {
+                console.error('[deleteCompany] erro HTTP:', response.status, response.data);
+                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${JSON.stringify(response.data)}`);
+            }
+
+            console.info('[deleteCompany] status OK, processando corpo da resposta');
+            alert(response.data?.message || 'Empresa excluída com sucesso!');
             fetchCompanyQuotas();
             closeModal();
+
         } catch (err: any) {
-            console.error('Erro ao excluir empresa:', err);
-            setError(err.message);
+            console.error('[deleteCompany] exception capturada no catch:', err);
+            setError(err.message || 'Erro desconhecido');
+            alert(`Falha ao excluir empresa: ${err.message}`);
         }
     };
 
