@@ -82,6 +82,11 @@ export default function AppointmentModal({
     }, [isOpen]);
 
     useEffect(() => {
+        if (!Array.isArray(venues)) {
+            setCurrentVenue(null);
+            return;
+        }
+
         const venue = venues.find((v) => v.id === selectedVenueId);
         setCurrentVenue(venue || null);
         setSelectedSubVenueId('');
