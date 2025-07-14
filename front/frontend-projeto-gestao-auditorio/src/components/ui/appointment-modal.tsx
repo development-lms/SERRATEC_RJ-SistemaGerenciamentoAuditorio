@@ -241,7 +241,7 @@ export default function AppointmentModal({
                             required
                         >
                             <option value="">Selecione um espaço</option>
-                            {venues.map((venue) => (
+                            {Array.isArray(venues) && venues.map((venue) => (
                                 <option key={venue.id} value={venue.id}>
                                     {venue.name} ({venue.venueType})
                                 </option>
@@ -297,7 +297,7 @@ export default function AppointmentModal({
                                 required={!isFullVenue}
                             >
                                 <option value="">Selecione uma parte</option>
-                                {currentVenue.subVenues.map((subVenue) => (
+                                {currentVenue.subVenues && Array.isArray(currentVenue.subVenues) && currentVenue.subVenues.map((subVenue) => (
                                     <option key={subVenue.id} value={subVenue.id}>
                                         {subVenue.name}
                                     </option>
