@@ -178,7 +178,7 @@ export default function AdminDashboard() {
                         />
                         <Card
                             icon={<UserPlus className="w-10 h-10" />}
-                            label="Cadastrar Gestor"
+                            label="Gestor"
                             onClick={() => router.push('/register-manager')}
                         />
                         <Card
