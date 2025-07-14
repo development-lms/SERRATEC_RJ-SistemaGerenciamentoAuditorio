@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     CalendarIcon,
     ChevronLeft,
@@ -19,12 +19,12 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface SubVenue {
+    id: string;
     name: string;
     capacity: number;
     maximumMonths: number;
     openingTime: string;
     closingTime: string;
-    id: string;
 }
 
 interface OpeningHours {
@@ -37,12 +37,12 @@ interface Venue {
     venueId: string;
     name: string;
     capacity: number;
-    size: number;
-    image: string;
-    minimumHoursToCancel: string;
-    parking: boolean;
+    size?: string | number;
+    image?: string;
+    minimumHoursToCancel?: number;
+    parking?: boolean;
     accessibilityId?: string;
-    venueType: 'AUDITORIUM' | 'COWORKING' | 'MEETING_ROOM';
+    venueType?: 'AUDITORIUM' | 'COWORKING' | 'MEETING_ROOM' | null;
     divisible?: boolean;
     maximumMonths?: number;
     openingTime?: string;
@@ -53,28 +53,13 @@ interface Venue {
 
 interface VenueApiResponse {
     content: Venue[];
-    pageable: {
-        pageNumber: number;
-        pageSize: number;
-        sort: {
-            empty: boolean;
-            sorted: boolean;
-            unsorted: boolean;
-        };
-        offset: number;
-        paged: boolean;
-        unpaged: boolean;
-    };
+    pageable: any;
     last: boolean;
     totalPages: number;
     totalElements: number;
     size: number;
     number: number;
-    sort: {
-        empty: boolean;
-        sorted: boolean;
-        unsorted: boolean;
-    };
+    sort: any;
     first: boolean;
     numberOfElements: number;
     empty: boolean;
@@ -125,7 +110,12 @@ export default function AppointmentCalendar() {
             }
             try {
                 const response = await axios.get<VenueApiResponse>('http://localhost:8080/venue');
-                setVenues(response.data.content);
+                if (Array.isArray(response.data.content)) {
+                    setVenues(response.data.content);
+                } else {
+                    console.error('API /venue não retornou um array em .content:', response.data);
+                    setVenues([]);
+                }
             } catch (error) {
                 console.error('Erro ao buscar espaços:', error);
                 toast.error('Erro ao carregar a lista de espaços.');
@@ -153,7 +143,7 @@ export default function AppointmentCalendar() {
             }
 
             try {
-                const response = await axios.get<Appointment[]>(`${baseUrl}/all`);
+                const response = await axios.get<Appointment[]>(`${baseUrl}`);
                 setAppointments(response.data);
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
@@ -162,21 +152,21 @@ export default function AppointmentCalendar() {
         fetchAppointments();
     }, [month, year, view, user, userRoleNormalized, token]);
 
-    const fetchAvailableTimes = async (venueId: string, subVenueId: string | null, date: Date) => {
+    const fetchAvailableTimes = useCallback(async (venueId: string, subVenueId: string | null, date: Date) => {
         setLoadingAvailableTimes(true);
         setAvailableTimes([]);
         try {
             const formattedDate = date.toISOString().split('T')[0];
             const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
 
-            const selectedVenue = venues.find(v => v.venueId === venueId);
+            const selectedVenue = venues.find(v => v.venueId === venueId); 
             if (!selectedVenue) {
                 toast.error('Espaço não encontrado.');
                 return;
             }
 
-            let effectiveOpeningTime = selectedVenue.openingTime;
-            let effectiveClosingTime = selectedVenue.closingTime;
+            let effectiveOpeningTime = selectedVenue.openingTime || '00:00:00';
+            let effectiveClosingTime = selectedVenue.closingTime || '23:59:59';
 
             if (subVenueId && selectedVenue.divisible) {
                 const selectedSubVenue = selectedVenue.subVenues?.find(sv => sv.id === subVenueId);
@@ -193,8 +183,8 @@ export default function AppointmentCalendar() {
             }
 
             const times = [];
-            const [openH, openM] = (effectiveOpeningTime || '00:00:00').split(':').map(Number);
-            const [closeH, closeM] = (effectiveClosingTime || '23:59:59').split(':').map(Number);
+            const [openH, openM] = effectiveOpeningTime.split(':').map(Number);
+            const [closeH, closeM] = effectiveClosingTime.split(':').map(Number);
 
             let currentHour = openH;
             let currentMinute = openM;
@@ -241,7 +231,8 @@ export default function AppointmentCalendar() {
         } finally {
             setLoadingAvailableTimes(false);
         }
-    };
+    }, [venues, appointments]);
+
 
     const getDaysInMonth = (month: number, year: number) => new Date(year, month + 1, 0).getDate();
     const getFirstDayOfMonth = (month: number, year: number) => new Date(year, month, 1).getDay();
