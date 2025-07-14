@@ -17,60 +17,7 @@ import AppointmentModal from './appointment-modal';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
-
-interface SubVenue {
-    id: string;
-    name: string;
-    capacity: number;
-    maximumMonths: number;
-    openingTime: string;
-    closingTime: string;
-}
-
-interface OpeningHours {
-    dayOfWeek: string;
-    openingTime: string;
-    closingTime: string;
-}
-
-interface Venue {
-    venueId: string;
-    name: string;
-    capacity: number;
-    size?: string | number;
-    image?: string;
-    minimumHoursToCancel?: number;
-    parking?: boolean;
-    accessibilityId?: string;
-    venueType?: 'AUDITORIUM' | 'COWORKING' | 'MEETING_ROOM' | null;
-    divisible?: boolean;
-    maximumMonths?: number;
-    openingTime?: string;
-    closingTime?: string;
-    subVenues?: SubVenue[];
-    openingHours?: OpeningHours[];
-}
-
-interface VenueApiResponse {
-    content: Venue[];
-    pageable: any;
-    last: boolean;
-    totalPages: number;
-    totalElements: number;
-    size: number;
-    number: number;
-    sort: any;
-    first: boolean;
-    numberOfElements: number;
-    empty: boolean;
-}
-
-type Appointment = {
-    id: string;
-    title: string;
-    startAt: string;
-    endAt: string;
-};
+import { Venue, VenueApiResponse, Appointment } from '@/interfaces'; 
 
 export default function AppointmentCalendar() {
     const { user, hasRole, token } = useAuth();
@@ -143,7 +90,7 @@ export default function AppointmentCalendar() {
             }
 
             try {
-                const response = await axios.get<Appointment[]>(`${baseUrl}`);
+                const response = await axios.get<Appointment[]>(`${baseUrl}`); 
                 setAppointments(response.data);
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
@@ -168,7 +115,7 @@ export default function AppointmentCalendar() {
             let effectiveOpeningTime = selectedVenue.openingTime || '00:00:00';
             let effectiveClosingTime = selectedVenue.closingTime || '23:59:59';
 
-            if (subVenueId && selectedVenue.divisible) {
+            if (selectedVenue.divisible && subVenueId) {
                 const selectedSubVenue = selectedVenue.subVenues?.find(sv => sv.id === subVenueId);
                 if (selectedSubVenue) {
                     effectiveOpeningTime = selectedSubVenue.openingTime;
@@ -183,26 +130,38 @@ export default function AppointmentCalendar() {
             }
 
             const times = [];
-            const [openH, openM] = effectiveOpeningTime.split(':').map(Number);
-            const [closeH, closeM] = effectiveClosingTime.split(':').map(Number);
+            const [openH, openM] = effectiveOpeningTime.split(':').map(Number); 
+            const [closeH, closeM] = effectiveClosingTime.split(':').map(Number); 
 
             let currentHour = openH;
             let currentMinute = openM;
 
-            const checkDate = new Date(date);
+            const now = new Date();
+            const isTodaySelected = date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
 
             while (
                 currentHour < closeH ||
                 (currentHour === closeH && currentMinute < closeM)
             ) {
-                checkDate.setHours(currentHour, currentMinute, 0, 0);
-                const timeSlotStart = checkDate.getTime();
+                const slotDateTime = new Date(date);
+                slotDateTime.setHours(currentHour, currentMinute, 0, 0);
 
-                const nextSlotEnd = new Date(date);
-                nextSlotEnd.setHours(currentHour, currentMinute + 30, 0, 0);
-                const timeSlotEnd = nextSlotEnd.getTime();
+                if (isTodaySelected && slotDateTime.getTime() <= now.getTime()) {
+                    currentMinute += 30;
+                    if (currentMinute >= 60) {
+                        currentHour += 1;
+                        currentMinute -= 60;
+                    }
+                    continue;
+                }
 
-                const isBooked = appointments.some(appointment => {
+                const timeSlotStart = slotDateTime.getTime();
+
+                const nextSlotTime = new Date(date);
+                nextSlotTime.setHours(currentHour, currentMinute + 30, 0, 0);
+                const timeSlotEnd = nextSlotTime.getTime();
+
+                const isBooked = Array.isArray(appointments) && appointments.some(appointment => {
                     const existingStart = new Date(appointment.startAt).getTime();
                     const existingEnd = new Date(appointment.endAt).getTime();
 
@@ -213,7 +172,7 @@ export default function AppointmentCalendar() {
                     );
                 });
 
-                if (!isBooked) {
+                if (!isBooked && (currentHour < closeH || (currentHour === closeH && currentMinute + 30 <= closeM))) {
                     times.push(`${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`);
                 }
 
@@ -231,7 +190,7 @@ export default function AppointmentCalendar() {
         } finally {
             setLoadingAvailableTimes(false);
         }
-    }, [venues, appointments]);
+    }, [venues, appointments]); 
 
 
     const getDaysInMonth = (month: number, year: number) => new Date(year, month + 1, 0).getDate();
@@ -602,7 +561,7 @@ export default function AppointmentCalendar() {
                 <AppointmentModal
                     isOpen={isAppointmentModalOpen}
                     onClose={() => setIsAppointmentModalOpen(false)}
-                    venues={venues}
+                    venues={venues} 
                     fetchAvailableTimes={fetchAvailableTimes}
                     availableTimes={availableTimes}
                     loadingTimes={loadingAvailableTimes}
