@@ -89,6 +89,11 @@ export default function AppointmentCalendar() {
 
     useEffect(() => {
         const fetchVenues = async () => {
+            if (!token) {
+                console.warn('Token não disponível para buscar espaços.');
+                setVenues([]);
+                return;
+            }
             try {
                 const response = await axios.get<Venue[]>('http://localhost:8080/venue');
                 setVenues(response.data);
@@ -98,11 +103,11 @@ export default function AppointmentCalendar() {
             }
         };
         fetchVenues();
-    }, []);
+    }, [token]);
 
     useEffect(() => {
         const fetchAppointments = async () => {
-            if (!user || !userRoleNormalized) {
+            if (!user || !userRoleNormalized || !token) {
                 setAppointments([]);
                 return;
             }
@@ -126,7 +131,7 @@ export default function AppointmentCalendar() {
             }
         };
         fetchAppointments();
-    }, [month, year, view, user, userRoleNormalized]);
+    }, [month, year, view, user, userRoleNormalized, token]);
 
     const fetchAvailableTimes = async (venueId: string, subVenueId: string | null, date: Date) => {
         setLoadingAvailableTimes(true);
@@ -225,12 +230,22 @@ export default function AppointmentCalendar() {
         return monthNames[month];
     };
     const previousMonth = () => {
-        setSelectedDate(prev => { const newDate = new Date(prev); newDate.setMonth(newDate.getMonth() - 1); return newDate; });
-        if (month === 0) { setMonth(11); setYear(year - 1); } else { setMonth(month - 1); }
+        setSelectedDate(prev => { 
+            const newDate = new Date(prev); 
+            newDate.setMonth(newDate.getMonth() - 1); 
+            setMonth(newDate.getMonth()); 
+            setYear(newDate.getFullYear()); 
+            return newDate; 
+        });
     };
     const nextMonth = () => {
-        setSelectedDate(prev => { const newDate = new Date(prev); newDate.setMonth(newDate.getMonth() + 1); return newDate; });
-        if (month === 11) { setMonth(0); setYear(year + 1); } else { setMonth(month + 1); }
+        setSelectedDate(prev => { 
+            const newDate = new Date(prev); 
+            newDate.setMonth(newDate.getMonth() + 1); 
+            setMonth(newDate.getMonth()); 
+            setYear(newDate.getFullYear()); 
+            return newDate; 
+        });
     };
     const getWeekDays = () => {
         const date = new Date(selectedDate);
@@ -254,6 +269,10 @@ export default function AppointmentCalendar() {
     });
 
     const getAppointmentsForDate = (date: Date) => {
+        if (!Array.isArray(appointments)) {
+            return [];
+        }
+
         return appointments.filter(appointment => {
             const apptDate = new Date(appointment.startAt);
             return (
@@ -287,42 +306,35 @@ export default function AppointmentCalendar() {
     const goToToday = () => { const today = new Date(); setSelectedDate(today); setMonth(today.getMonth()); setYear(today.getFullYear()); };
 
     const renderMonthView = () => {
-        const daysInMonth = getDaysInMonth(selectedDate.getMonth(), selectedDate.getFullYear());
-        const firstDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1).getDay();
-        const days = [];
-        const firstDayAdjusted = firstDay;
-        for (let i = 0; i < firstDayAdjusted; i++) days.push(null);
-        for (let i = 1; i <= daysInMonth; i++) days.push(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), i));
+        const days = generateCalendarDays();
 
         return (
             <div className="grid grid-cols-7 gap-1">
                 {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
                     <div key={day} className="p-2 text-center text-sm font-medium text-gray-700">{day}</div>
                 ))}
-                {days.map((day, index) => (
-                    <div key={index} className={`min-h-[100px] p-1 border rounded-md ${day ? 'bg-white' : 'bg-gray-50'}`}>
-                        {day && (
-                            <>
-                                <div className={`text-right text-sm font-medium p-1 rounded-full w-6 h-6 flex items-center justify-center ml-auto ${isToday(day) ? 'bg-teal-600 text-white' : 'text-gray-700'}`}>
-                                    {day.getDate()}
-                                </div>
-                                <div className="space-y-1 mt-1">
-                                    {getAppointmentsForDate(day).slice(0, 2).map((appointment) => (
-                                        <div key={appointment.id} className={`${appointment.color} text-white text-xs p-1 rounded truncate`}>
-                                            {appointment.title}
-                                        </div>
-                                    ))}
-                                    {getAppointmentsForDate(day).length > 2 && (
-                                        <div className="text-xs text-gray-500 pl-1">
-                                            +{getAppointmentsForDate(day).length - 2}{' '}
-                                            mais
-                                        </div>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                    </div>
-                ))}
+                {days.map((day, index) => {
+                    if (day === null) {
+                        return (<div key={`empty-${index}`} className="h-6"></div>);
+                    }
+                    const date = new Date(year, month, day); 
+                    const isCurrentDay = isToday(date);
+                    const isSelectedDay = isSelected(date);
+
+                    return (
+                        <button
+                            key={`day-${day}`}
+                            className={`h-6 w-6 rounded-full text-xs flex items-center justify-center mx-auto ${
+                                isCurrentDay ? 'bg-teal-600 text-white' :
+                                isSelectedDay ? 'bg-teal-100 text-teal-800' :
+                                'hover:bg-gray-200 text-gray-700'
+                            }`}
+                            onClick={() => handleDateSelect(date)}
+                        >
+                            {day}
+                        </button>
+                    );
+                })}
             </div>
         );
     };
@@ -405,7 +417,7 @@ export default function AppointmentCalendar() {
                             const [startHour, startMinute] = appointment.start.split(':').map(Number);
                             const [endHour, endMinute] = appointment.end.split(':').map(Number);
                             const startTimeInHours = startHour + startMinute / 60;
-                            const endTimeInHours = endHour + endMinute / 60;
+                            const endTimeInHours = endHour + endMinute / 60; 
                             const top = (startTimeInHours - 8) * 64;
                             const height = (endTimeInHours - startTimeInHours) * 64;
 
@@ -417,7 +429,7 @@ export default function AppointmentCalendar() {
                                 >
                                     <div className="text-xs font-medium">{appointment.title}</div>
                                     <div className="text-xs opacity-80">{appointment.start} - {appointment.end}</div>
-                                </div>
+                                    </div>
                             );
                         })}
                     </div>

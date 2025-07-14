@@ -94,7 +94,6 @@ export default function AppointmentModal({
                 }
             }
         } else {
-
         }
     }, [selectedVenueId, venues, selectedDate, fetchAvailableTimes, isFullVenue]);
 
@@ -109,7 +108,6 @@ export default function AppointmentModal({
             }
         }
     }, [selectedSubVenueId, currentVenue, selectedDate, fetchAvailableTimes, isFullVenue]);
-
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
