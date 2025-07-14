@@ -578,11 +578,10 @@ export default function AppointmentCalendar() {
                 </div>
             </div>
 
-            {isAppointmentModalOpen && selectedDate && (
+            {isAppointmentModalOpen && (
                 <AppointmentModal
                     isOpen={isAppointmentModalOpen}
                     onClose={() => setIsAppointmentModalOpen(false)}
-                    selectedDate={selectedDate}
                     venues={venues}
                     fetchAvailableTimes={fetchAvailableTimes}
                     availableTimes={availableTimes}
