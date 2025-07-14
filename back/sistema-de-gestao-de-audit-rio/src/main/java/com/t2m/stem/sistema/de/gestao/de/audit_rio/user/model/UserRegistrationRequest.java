@@ -49,6 +49,10 @@ public class UserRegistrationRequest {
     private String phoneNumber;
 
     @Column(name = "rg_number", nullable = false)
+    @Pattern(
+            regexp = "^([0-9]{1,2}\\.?[0-9]{3}\\.?[0-9]{3}-?[0-9Xx])|([0-9]{8,10})$",
+            message = "Invalid ID. Use XX.XXX.XXX-X ou XXXXXXXX"
+    )
     private String rgNumber;
 
     @ManyToOne
