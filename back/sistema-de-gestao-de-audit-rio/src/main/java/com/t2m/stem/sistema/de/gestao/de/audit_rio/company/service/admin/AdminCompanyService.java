@@ -28,14 +28,14 @@ public class AdminCompanyService {
     public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
         userValidator.validateAdminAccess();
 
-        return companyRepository.findAll(pageable)
+        return companyRepository.findAllActive(pageable)
                 .map(CompanyResponseDTO::from);
     }
 
     public CompanyResponseDTO getCompanyById(UUID companyId){
         userValidator.validateAdminAccess();
 
-        return companyRepository.findById(companyId)
+        return companyRepository.findActiveById(companyId)
                 .map(CompanyResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
     }
@@ -43,7 +43,7 @@ public class AdminCompanyService {
     public List<CompanyResponseDTO> getCompanyByName(String name){
         userValidator.validateAdminAccess();
 
-        List<Company> companies = companyRepository.findByName(name);
+        List<Company> companies = companyRepository.findActiveByName(name);
 
         return companies.stream()
                 .map(CompanyResponseDTO::from)

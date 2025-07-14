@@ -23,6 +23,7 @@ public class SchedulingValidator {
     private SchedulingDeleteValidator schedulingDeleteValidator;
 
     public void validateForCreate(SchedulingRegisterRequestDTO schedulingRegisterRequestDTO, Venue venue) {
+        schedulingCreatorValidator.validateCompanyIsActive();
         schedulingCreatorValidator.validateStartAt(schedulingRegisterRequestDTO, venue);
         schedulingCreatorValidator.validateEndAt(schedulingRegisterRequestDTO.startAt(), schedulingRegisterRequestDTO.endAt());
         schedulingCreatorValidator.validateDate(schedulingRegisterRequestDTO, venue);
