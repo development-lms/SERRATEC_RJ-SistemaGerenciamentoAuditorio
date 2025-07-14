@@ -119,7 +119,7 @@ export default function AppointmentCalendar() {
             }
 
             try {
-                const response = await axios.get<Appointment[]>(`${baseUrl}/all`);
+                const response = await axios.get<Appointment[]>(`${baseUrl}`);
                 setAppointments(response.data);
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
