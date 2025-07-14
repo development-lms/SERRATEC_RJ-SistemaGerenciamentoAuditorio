@@ -21,7 +21,7 @@ interface OpeningHours {
 }
 
 interface Venue {
-    id: string;
+    venueId: string;
     name: string;
     capacity: number;
     size: number;
@@ -87,13 +87,13 @@ export default function AppointmentModal({
             return;
         }
 
-        const venue = venues.find((v) => v.id === selectedVenueId);
+        const venue = venues.find((v) => v.venueId === selectedVenueId);
         setCurrentVenue(venue || null);
         setSelectedSubVenueId('');
 
         if (venue && selectedDate) {
             if (!venue.divisible || (venue.divisible && isFullVenue)) {
-                fetchAvailableTimes(venue.id, null, selectedDate);
+                fetchAvailableTimes(venue.venueId, null, selectedDate);
             } else {
                 if (!isFullVenue && !selectedSubVenueId) {
                 }
@@ -106,9 +106,9 @@ export default function AppointmentModal({
         if (currentVenue && selectedDate) {
             if (currentVenue.divisible) {
                 if (!isFullVenue && selectedSubVenueId) {
-                    fetchAvailableTimes(currentVenue.id, selectedSubVenueId, selectedDate);
+                    fetchAvailableTimes(currentVenue.venueId, selectedSubVenueId, selectedDate);
                 } else if (isFullVenue) {
-                    fetchAvailableTimes(currentVenue.id, null, selectedDate);
+                    fetchAvailableTimes(currentVenue.venueId, null, selectedDate);
                 }
             }
         }
@@ -167,7 +167,7 @@ export default function AppointmentModal({
                 description: description || title,
                 startAt: startDateTime.toISOString(),
                 endAt: endDateTime.toISOString(),
-                venueId: currentVenue.id,
+                venueId: currentVenue.venueId,
                 BookingPeriod: bookingPeriod,
             };
             if (!isFullVenue && selectedSubVenueId) {
@@ -179,7 +179,7 @@ export default function AppointmentModal({
                 description: description || title,
                 startAt: startDateTime.toISOString(),
                 endAt: endDateTime.toISOString(),
-                venueId: currentVenue.id,
+                venueId: currentVenue.venueId,
             };
             if (currentVenue.venueType === 'AUDITORIUM') {
                 newAppointmentPayload.BookingPeriod = bookingPeriod;
@@ -261,7 +261,7 @@ export default function AppointmentModal({
                         >
                             <option value="">Selecione um espaço</option>
                             {Array.isArray(venues) && venues.map((venue) => (
-                                <option key={venue.id} value={venue.id}>
+                                <option key={venue.venueId} value={venue.venueId}>
                                     {venue.name} ({venue.venueType})
                                 </option>
                             ))}
