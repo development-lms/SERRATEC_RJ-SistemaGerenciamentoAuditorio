@@ -23,15 +23,29 @@ INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, co
                                  max_monthly_hours_auditorium, max_monthly_hours_coworking, max_monthly_hours_meeting_room)
 VALUES
     (
-             'e3b45cf0-9a31-49d6-8b6a-98cf8c6b6a77',
+             '38a83e3e-3efe-44fe-8615-9aa5ea935f8b',
              20,
-             5,
+             0,
              2,
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
+             '58a5bfab-eacd-49e9-b1b3-58f43b954056',
              12,
              12,
              12
     );
+
+-- INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id,
+--                                  max_monthly_hours_auditorium, max_monthly_hours_coworking, max_monthly_hours_meeting_room)
+-- VALUES
+--     (
+--         'e3b45cf0-9a31-49d6-8b6a-98cf8c6b6a77',
+--         20,
+--         5,
+--         2,
+--         'db72b375-bd1b-4257-91ca-040fdd807f55',
+--         12,
+--         12,
+--         12
+--     );
 
 
 

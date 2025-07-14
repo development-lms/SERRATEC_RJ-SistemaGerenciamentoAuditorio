@@ -29,7 +29,9 @@ public class AdminCompanyService {
     public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
         userValidator.validateAdminAccess();
 
-        return companyRepository.findAll(pageable)
+        UUID currentCompanyId = userValidator.getAuthenticatedUser().getCompany().getCompanyId();
+
+        return companyRepository.findByCompanyIdNot(currentCompanyId, pageable)
                 .map(CompanyResponseDTO::from);
     }
 
