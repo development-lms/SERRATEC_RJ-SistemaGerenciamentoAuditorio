@@ -22,6 +22,7 @@ public class ManagerSchedulingValidator{
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
 
     public void managerValidateForCreate(SchedulingRegisterRequestDTO schedulingRegisterRequestDTO, Venue venue){
+        schedulingCreatorValidator.validateCompanyIsActive();
         schedulingCreatorValidator.validateStartAtManager(schedulingRegisterRequestDTO.startAt());
         schedulingCreatorValidator.validateEndAt(schedulingRegisterRequestDTO.startAt(), schedulingRegisterRequestDTO.endAt());
         schedulingCreatorValidator.validateOperatingHours(schedulingRegisterRequestDTO, venue);

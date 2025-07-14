@@ -9,10 +9,17 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
-    List<Company> findByName(String name);
-    Page<Company> findByCompanyIdNot(UUID excludedCompanyId, Pageable pageable);
+    @Query("SELECT c FROM companies c WHERE c.name = :name AND c.deleted = false")
+    List<Company> findActiveByName(String name);
+
+    @Query("SELECT c FROM companies c WHERE c.deleted = false")
+    Page<Company> findAllActive(Pageable pageable);
+
+    @Query("SELECT c FROM companies c WHERE c.companyId = :id AND c.deleted = false")
+    Optional<Company> findActiveById(@Param("id") UUID id);
 }

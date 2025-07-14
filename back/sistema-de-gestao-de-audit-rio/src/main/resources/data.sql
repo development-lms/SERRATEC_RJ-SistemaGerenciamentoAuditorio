@@ -1,22 +1,24 @@
 CREATE SCHEMA IF NOT EXISTS gestao_auditorio;
 
 
-INSERT INTO companies (company_id, cnpj, email, name)
+INSERT INTO companies (company_id, cnpj, email, name, deleted)
 VALUES
     (
         '58a5bfab-eacd-49e9-b1b3-58f43b954056',
         '12345654789098',
         'company@email.com',
-        'company'
+        'company',
+     false
     );
 
-INSERT INTO companies (company_id, cnpj, email, name)
+INSERT INTO companies (company_id, cnpj, email, name, deleted)
 VALUES
     (
         'db72b375-bd1b-4257-91ca-040fdd807f55',
         '12349854789098',
         'company2@email.com',
-        'company2'
+        'company2',
+        false
     );
 
 INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id,

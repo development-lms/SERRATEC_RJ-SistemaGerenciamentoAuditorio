@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import org.hibernate.annotations.SQLDelete;
 import org.hibernate.validator.constraints.br.CNPJ;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 @Data
 @Entity(name="companies")
+@SQLDelete(sql = "UPDATE companies SET deleted = true WHERE company_id = ?")
 public class Company {
     @Id
     @GeneratedValue(generator = "UUID")
@@ -28,6 +30,8 @@ public class Company {
     @Column(name="cnpj", nullable = false, unique = true)
     @CNPJ(message = "CNPJ is not valid")
     private String cnpj;
+
+    private boolean deleted = false;
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<User> users;
