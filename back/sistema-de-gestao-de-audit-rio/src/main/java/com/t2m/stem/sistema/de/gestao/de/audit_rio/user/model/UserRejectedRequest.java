@@ -3,6 +3,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.RequestStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -31,6 +32,10 @@ public class UserRejectedRequest {
     private String photoUrl;
 
     @Column(name = "phone_number", nullable = true, unique = true)
+    @Pattern(
+            regexp = "^\\(?(\\d{2})\\)?[\\s-]?(\\d{4,5})[\\s-]?(\\d{4})$",
+            message = "Invalid phone number. Use (XX) XXXX-XXXX ou (XX) 9XXXX-XXXX"
+    )
     private String phoneNumber;
 
     @Column(name = "rg_number", nullable = false, unique = true)
