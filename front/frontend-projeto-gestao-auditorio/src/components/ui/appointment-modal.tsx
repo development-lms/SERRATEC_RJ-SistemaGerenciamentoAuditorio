@@ -41,7 +41,7 @@ interface Venue {
 type AppointmentModalProps = {
     isOpen: boolean;
     onClose: () => void;
-    venues: Venue[];
+    venues: Venue[] | any;
     fetchAvailableTimes: (venueId: string, subVenueId: string | null, date: Date) => Promise<void>;
     availableTimes: string[];
     loadingTimes: boolean;
