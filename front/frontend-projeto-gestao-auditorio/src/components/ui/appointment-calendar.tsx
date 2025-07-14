@@ -124,7 +124,7 @@ export default function AppointmentCalendar() {
             }
 
             try {
-                const response = await axios.get<Appointment[]>(`${baseUrl}`);
+                const response = await axios.get<Appointment[]>(`${baseUrl}/all`);
                 setAppointments(response.data);
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
@@ -578,11 +578,10 @@ export default function AppointmentCalendar() {
                 </div>
             </div>
 
-            {isAppointmentModalOpen && selectedDate && (
+            {isAppointmentModalOpen && (
                 <AppointmentModal
                     isOpen={isAppointmentModalOpen}
                     onClose={() => setIsAppointmentModalOpen(false)}
-                    selectedDate={selectedDate}
                     venues={venues}
                     fetchAvailableTimes={fetchAvailableTimes}
                     availableTimes={availableTimes}

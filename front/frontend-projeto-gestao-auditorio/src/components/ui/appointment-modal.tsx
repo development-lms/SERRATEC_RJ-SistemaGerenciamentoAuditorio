@@ -41,7 +41,6 @@ interface Venue {
 type AppointmentModalProps = {
     isOpen: boolean;
     onClose: () => void;
-    selectedDate: Date;
     venues: Venue[];
     fetchAvailableTimes: (venueId: string, subVenueId: string | null, date: Date) => Promise<void>;
     availableTimes: string[];
@@ -52,7 +51,6 @@ type AppointmentModalProps = {
 export default function AppointmentModal({
     isOpen,
     onClose,
-    selectedDate,
     venues,
     fetchAvailableTimes,
     availableTimes,
@@ -67,6 +65,7 @@ export default function AppointmentModal({
     const [isFullVenue, setIsFullVenue] = useState(true);
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date()); 
 
     useEffect(() => {
         if (isOpen) {
@@ -78,6 +77,7 @@ export default function AppointmentModal({
             setIsFullVenue(true);
             setStartTime('');
             setEndTime('');
+            setSelectedDate(new Date()); 
         }
     }, [isOpen]);
 
@@ -202,7 +202,7 @@ export default function AppointmentModal({
         <div className="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold">Novo Agendamento para {selectedDate.toLocaleDateString('pt-BR')}</h2>
+                    <h2 className="text-xl font-semibold">Novo Agendamento para {selectedDate.toLocaleDateString('pt-BR')}</h2> 
                     <button onClick={onClose}>
                         <X className="h-6 w-6" />
                     </button>
@@ -223,7 +223,7 @@ export default function AppointmentModal({
                     </div>
                     <div className="mb-4">
                         <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                            Descrição (Opcional)
+                            Descrição
                         </label>
                         <textarea
                             id="description"
@@ -235,8 +235,22 @@ export default function AppointmentModal({
                     </div>
 
                     <div className="mb-4">
+                        <label htmlFor="date" className="block text-sm font-medium text-gray-700">
+                            Data do Agendamento
+                        </label>
+                        <input
+                            type="date"
+                            id="date"
+                            value={selectedDate.toISOString().split('T')[0]}
+                            onChange={(e) => setSelectedDate(new Date(e.target.value))}
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-4">
                         <label htmlFor="venue" className="block text-sm font-medium text-gray-700">
-                            Espaço Principal
+                            Espaços
                         </label>
                         <select
                             id="venue"
