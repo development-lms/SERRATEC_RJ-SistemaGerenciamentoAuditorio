@@ -90,7 +90,7 @@ export default function AppointmentCalendar() {
     useEffect(() => {
         const fetchVenues = async () => {
             try {
-                const response = await axios.get<Venue[]>('http://localhost:8080/manager/venue');
+                const response = await axios.get<Venue[]>('http://localhost:8080/venue');
                 setVenues(response.data);
             } catch (error) {
                 console.error('Erro ao buscar espaços:', error);
