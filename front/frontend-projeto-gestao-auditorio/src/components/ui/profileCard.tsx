@@ -1,13 +1,15 @@
 'use client';
 
 import {
-    Card,
+    Card as MtwCard,
     CardHeader,
     CardBody,
     CardFooter,
     Typography,
     Tooltip,
 } from '@material-tailwind/react';
+import type { CardProps } from '@material-tailwind/react';
+
 import { Linkedin, Github } from 'lucide-react';
 
 type ProfileCardProps = {
@@ -16,6 +18,7 @@ type ProfileCardProps = {
     role: string;
     linkedinUrl: string;
     githubUrl: string;
+    className?: string;
 };
 
 export function ProfileCard({
@@ -24,9 +27,23 @@ export function ProfileCard({
     role,
     linkedinUrl,
     githubUrl,
+    className,
 }: ProfileCardProps) {
+    const mtwCardProps: Partial<CardProps> = {
+        className: [
+            'w-96',
+            'border border-gray-200',
+            'rounded-xl',
+            'hover:shadow-lg',
+            'transition-shadow duration-300',
+            className,
+        ]
+            .filter(Boolean)
+            .join(' '),
+    };
+
     return (
-        <Card className="w-96 border border-gray-200 rounded-xl hover:shadow-lg transition-shadow duration-300">
+        <MtwCard {...mtwCardProps}>
             <CardHeader floated={false} className="h-96 rounded-t-xl p-4">
                 <div className="w-full h-full flex items-center justify-center overflow-hidden rounded-t-xl">
                     <img
@@ -36,6 +53,7 @@ export function ProfileCard({
                     />
                 </div>
             </CardHeader>
+
             <CardBody className="text-center">
                 <Typography variant="h4" color="blue-gray" className="mb-2">
                     {name}
@@ -48,6 +66,7 @@ export function ProfileCard({
                     {role}
                 </Typography>
             </CardBody>
+
             <CardFooter className="flex justify-center gap-7 pt-2 pb-4">
                 <Tooltip content="LinkedIn">
                     <a
@@ -78,6 +97,6 @@ export function ProfileCard({
                     </a>
                 </Tooltip>
             </CardFooter>
-        </Card>
+        </MtwCard>
     );
 }

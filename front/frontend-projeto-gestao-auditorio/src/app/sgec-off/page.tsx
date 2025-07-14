@@ -1,9 +1,26 @@
-import Image from "next/image"
-import Link from "next/link"
-import {Building, Users, Monitor, ChevronRight, ArrowRight, CheckCircle2, Menu, Settings, User} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import Image from 'next/image';
+import Link from 'next/link';
+import {
+    Building,
+    Users,
+    Monitor,
+    ChevronRight,
+    ArrowRight,
+    CheckCircle2,
+    Menu,
+    Settings,
+    User,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function Home() {
     return (
@@ -14,23 +31,35 @@ export default function Home() {
                     <div className="flex items-center gap-8">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="flex h-8 px-3 items-center justify-center rounded-md bg-gradient-to-br from-slate-900 to-slate-700">
-                <span className="text-base sm:text-lg font-bold text-white">
-                  SGEC
-                </span>
+                                <span className="text-base sm:text-lg font-bold text-white">
+                                    SGEC
+                                </span>
                             </div>
                             {/*<span className="text-xl font-semibold tracking-tight text-slate-900">Sistema de Gestão de Espaços Corporativos</span>*/}
                         </Link>
                         <nav className="hidden md:flex items-center space-x-6">
-                            <Link href="/solutions" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+                            <Link
+                                href="/solutions"
+                                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+                            >
                                 Ambientes
                             </Link>
-                            <Link href="/pricing" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+                            <Link
+                                href="/pricing"
+                                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+                            >
                                 Reservas
                             </Link>
-                            <Link href="/resources" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+                            <Link
+                                href="/resources"
+                                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+                            >
                                 Dicas & Suporte
                             </Link>
-                            <Link href="/enterprise" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+                            <Link
+                                href="/enterprise"
+                                className="text-sm font-medium text-slate-600 hover:text-slate-900"
+                            >
                                 Nossa Equipe
                             </Link>
                         </nav>
@@ -62,11 +91,15 @@ export default function Home() {
                     <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="mx-auto max-w-2xl text-center">
                             <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
-                                <span className="text-slate-700">Espaços projetados para</span> você
+                                <span className="text-slate-700">
+                                    Espaços projetados para
+                                </span>{' '}
+                                você
                             </h1>
                             <p className="mt-6 text-lg leading-8 text-slate-600">
-                                Oferecemos ambientes confortáveis e de alta qualidade para que sua equipe se reúna, colabore e cresça
-                                com tranquilidade e bem-estar.
+                                Oferecemos ambientes confortáveis e de alta
+                                qualidade para que sua equipe se reúna, colabore
+                                e cresça com tranquilidade e bem-estar.
                             </p>
                             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
                                 <Button className="w-full sm:w-auto rounded-md bg-slate-900 hover:bg-slate-800 px-5 py-6 text-base">
@@ -76,7 +109,8 @@ export default function Home() {
                                     variant="outline"
                                     className="w-full sm:w-auto rounded-md border-slate-300 px-5 py-6 text-base text-slate-700 hover:bg-slate-50"
                                 >
-                                    Explorar ambientes <ArrowRight className="ml-2 h-4 w-4" />
+                                    Explorar ambientes{' '}
+                                    <ArrowRight className="ml-2 h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
@@ -102,7 +136,10 @@ export default function Home() {
                         </p>
                         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
                             {[1, 2, 3, 4, 5].map((i) => (
-                                <div key={i} className="flex h-8 items-center justify-center grayscale transition hover:grayscale-0">
+                                <div
+                                    key={i}
+                                    className="flex h-8 items-center justify-center grayscale transition hover:grayscale-0"
+                                >
                                     <div className="h-6 w-24 rounded-md bg-slate-200"></div>
                                 </div>
                             ))}
@@ -118,7 +155,8 @@ export default function Home() {
                                 O conforto e a estrutura que sua equipe merece
                             </h2>
                             <p className="mt-4 text-lg text-slate-600">
-                                Flexibilidade e qualidade, esteja sua equipe onde estiver
+                                Flexibilidade e qualidade, esteja sua equipe
+                                onde estiver
                             </p>
                         </div>
 
@@ -126,20 +164,21 @@ export default function Home() {
                             {[
                                 {
                                     icon: <Building className="h-6 w-6" />,
-                                    title: "Ambientes Sob Medida",
+                                    title: 'Ambientes Sob Medida',
                                     description:
-                                        "Salas e estações equipadas para acomodar desde reuniões rápidas até jornadas de trabalho prolongadas, com todo o conforto que sua equipe merece.",
+                                        'Salas e estações equipadas para acomodar desde reuniões rápidas até jornadas de trabalho prolongadas, com todo o conforto que sua equipe merece.',
                                 },
                                 {
                                     icon: <Monitor className="h-6 w-6" />,
-                                    title: "Conexão Simplificada",
+                                    title: 'Conexão Simplificada',
                                     description:
-                                        "Ferramentas de agendamento integradas, internet de alta velocidade e suportes plug-and-play para você começar a trabalhar sem complicação.",
+                                        'Ferramentas de agendamento integradas, internet de alta velocidade e suportes plug-and-play para você começar a trabalhar sem complicação.',
                                 },
                                 {
                                     icon: <Users className="h-6 w-6" />,
-                                    title: "Rede Colaborativa",
-                                    description: "Encontre colegas, troque insights em nossos espaços compartilhados e participe de encontros que reforçam a união do time.",
+                                    title: 'Rede Colaborativa',
+                                    description:
+                                        'Encontre colegas, troque insights em nossos espaços compartilhados e participe de encontros que reforçam a união do time.',
                                 },
                             ].map((feature, i) => (
                                 <Card
@@ -150,17 +189,25 @@ export default function Home() {
                                         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-900 text-white">
                                             {feature.icon}
                                         </div>
-                                        <CardTitle className="text-xl font-semibold text-slate-900">{feature.title}</CardTitle>
+                                        <CardTitle className="text-xl font-semibold text-slate-900">
+                                            {feature.title}
+                                        </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <CardDescription className="text-base text-slate-600">{feature.description}</CardDescription>
+                                        <CardDescription className="text-base text-slate-600">
+                                            {feature.description}
+                                        </CardDescription>
                                     </CardContent>
                                     <CardFooter>
                                         <Link
-                                            href={`/features/${feature.title.toLowerCase().replace(/\s+/g, "-")}`}
+                                            href={`/features/${feature.title.toLowerCase().replace(/\s+/g, '-')}`}
                                             className="inline-flex items-center text-sm font-medium text-slate-900 hover:text-slate-700"
                                         >
-                                            Saiba mais <ChevronRight size={16} className="ml-1" />
+                                            Saiba mais{' '}
+                                            <ChevronRight
+                                                size={16}
+                                                className="ml-1"
+                                            />
                                         </Link>
                                     </CardFooter>
                                 </Card>
@@ -177,55 +224,89 @@ export default function Home() {
                                 O espaço certo para cada momento
                             </h2>
                             <p className="mt-4 text-lg text-slate-600">
-                                Escolha o ambiente ideal para sua equipe trabalhar com máxima produtividade.
+                                Escolha o ambiente ideal para sua equipe
+                                trabalhar com máxima produtividade.
                             </p>
                         </div>
 
                         <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                             {[
                                 {
-                                    image: "/MEETING.png",
-                                    title: "Salas de Reunião",
+                                    image: '/MEETING.png',
+                                    title: 'Salas de Reunião',
                                     description:
-                                        "Espaços equipados com tecnologia de ponta para reuniões produtivas e apresentações impactantes.",
-                                    features: ["Capacidade para 4-20 pessoas", "Equipamentos audiovisuais", "Serviço de café"],
+                                        'Espaços equipados com tecnologia de ponta para reuniões produtivas e apresentações impactantes.',
+                                    features: [
+                                        'Capacidade para 4-20 pessoas',
+                                        'Equipamentos audiovisuais',
+                                        'Serviço de café',
+                                    ],
                                 },
                                 {
-                                    image: "/ESCRITORIO.png",
-                                    title: "Escritórios Privativos",
+                                    image: '/ESCRITORIO.png',
+                                    title: 'Escritórios Privativos',
                                     description:
-                                        "Ambientes exclusivos e personalizáveis para equipes que precisam de privacidade e foco.",
-                                    features: ["Acesso 24/7", "Mobiliário ergonômico", "Endereço comercial"],
+                                        'Ambientes exclusivos e personalizáveis para equipes que precisam de privacidade e foco.',
+                                    features: [
+                                        'Acesso 24/7',
+                                        'Mobiliário ergonômico',
+                                        'Endereço comercial',
+                                    ],
                                 },
                                 {
-                                    image: "/WORKING.png",
-                                    title: "Coworking",
+                                    image: '/WORKING.png',
+                                    title: 'Coworking',
                                     description:
-                                        "Espaços compartilhados com infraestrutura completa para profissionais independentes e pequenas equipes.",
-                                    features: ["Mesas dedicadas ou flexíveis", "Áreas de descompressão", "Comunidade diversificada"],
+                                        'Espaços compartilhados com infraestrutura completa para profissionais independentes e pequenas equipes.',
+                                    features: [
+                                        'Mesas dedicadas ou flexíveis',
+                                        'Áreas de descompressão',
+                                        'Comunidade diversificada',
+                                    ],
                                 },
                             ].map((space, i) => (
-                                <Card key={i} className="group overflow-hidden border-0 bg-white shadow-lg shadow-slate-200/50">
+                                <Card
+                                    key={i}
+                                    className="group overflow-hidden border-0 bg-white shadow-lg shadow-slate-200/50"
+                                >
                                     <div className="aspect-w-16 aspect-h-9 relative h-48 w-full overflow-hidden rounded-lg">
                                         {/*<div className="absolute inset-0 bg-slate-200"></div>*/}
-                                        <Image src={space.image} alt={space.title} fill className="object-cover" />
+                                        <Image
+                                            src={space.image}
+                                            alt={space.title}
+                                            fill
+                                            className="object-cover"
+                                        />
                                     </div>
                                     <CardHeader>
-                                        <CardTitle className="text-xl font-semibold text-slate-900">{space.title}</CardTitle>
+                                        <CardTitle className="text-xl font-semibold text-slate-900">
+                                            {space.title}
+                                        </CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        <CardDescription className="text-base text-slate-600">{space.description}</CardDescription>
+                                        <CardDescription className="text-base text-slate-600">
+                                            {space.description}
+                                        </CardDescription>
                                         <ul className="space-y-2">
-                                            {space.features.map((feature, j) => (
-                                                <li key={j} className="flex items-start">
-                                                    <CheckCircle2 className="mr-2 h-5 w-5 flex-shrink-0 text-emerald-500" />
-                                                    <span className="text-sm text-slate-700">{feature}</span>
-                                                </li>
-                                            ))}
+                                            {space.features.map(
+                                                (feature, j) => (
+                                                    <li
+                                                        key={j}
+                                                        className="flex items-start"
+                                                    >
+                                                        <CheckCircle2 className="mr-2 h-5 w-5 flex-shrink-0 text-emerald-500" />
+                                                        <span className="text-sm text-slate-700">
+                                                            {feature}
+                                                        </span>
+                                                    </li>
+                                                ),
+                                            )}
                                         </ul>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full rounded-md bg-slate-900 hover:bg-slate-800">Reservar agora</Button>
+                                        <Button className="w-full rounded-md bg-slate-900 hover:bg-slate-800">
+                                            Reservar agora
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -243,7 +324,8 @@ export default function Home() {
                                         Precisa de ajuda?
                                     </h2>
                                     <p className="mt-4 max-w-xl text-lg text-slate-300">
-                                        Encontre respostas ou fale diretamente com nosso suporte.
+                                        Encontre respostas ou fale diretamente
+                                        com nosso suporte.
                                     </p>
                                 </div>
                                 <div className="mt-8 lg:mt-0 lg:flex-shrink-0">
@@ -272,26 +354,38 @@ export default function Home() {
                                 O que nossos usuários dizem
                             </h2>
                             <p className="mt-4 text-lg text-slate-600">
-                                Empresas de diversos setores transformaram sua forma de trabalhar com nossas soluções.
+                                Empresas de diversos setores transformaram sua
+                                forma de trabalhar com nossas soluções.
                             </p>
                         </div>
 
                         <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                             {[1, 2, 3].map((i) => (
-                                <Card key={i} className="border-0 bg-white shadow-lg shadow-slate-200/50">
+                                <Card
+                                    key={i}
+                                    className="border-0 bg-white shadow-lg shadow-slate-200/50"
+                                >
                                     <CardHeader>
                                         <div className="flex items-center gap-4">
                                             <div className="h-10 w-10 rounded-full bg-slate-200"></div>
                                             <div>
-                                                <p className="font-medium text-slate-900">Nome do usuário</p>
-                                                <p className="text-sm text-slate-500">Cargo, Empresa</p>
+                                                <p className="font-medium text-slate-900">
+                                                    Nome do usuário
+                                                </p>
+                                                <p className="text-sm text-slate-500">
+                                                    Cargo, Empresa
+                                                </p>
                                             </div>
                                         </div>
                                     </CardHeader>
                                     <CardContent>
                                         <p className="text-slate-600">
-                                            "Os espaços de trabalho flexíveis e a infraestrutura de alta qualidade permitiram que nossa equipe
-                                            colaborasse de forma mais eficiente, resultando em um aumento significativo de produtividade."
+                                            "Os espaços de trabalho flexíveis e
+                                            a infraestrutura de alta qualidade
+                                            permitiram que nossa equipe
+                                            colaborasse de forma mais eficiente,
+                                            resultando em um aumento
+                                            significativo de produtividade."
                                         </p>
                                     </CardContent>
                                 </Card>
@@ -308,33 +402,54 @@ export default function Home() {
                         <div>
                             <div className="flex items-center gap-2">
                                 <div className="flex h-8 px-3 items-center justify-center rounded-md bg-gradient-to-br from-slate-900 to-slate-700">
-                  <span className="text-base sm:text-lg font-bold text-white">
-                    SGEC
-                  </span>
+                                    <span className="text-base sm:text-lg font-bold text-white">
+                                        SGEC
+                                    </span>
                                 </div>
-                                <span className="text-xl font-semibold tracking-tight text-slate-900">Sistema Gestão de Espaços Corporativos</span>
+                                <span className="text-xl font-semibold tracking-tight text-slate-900">
+                                    Sistema Gestão de Espaços Corporativos
+                                </span>
                             </div>
                             <p className="mt-4 text-sm text-slate-600">
-                                Ambientes personalizados que unem praticidade e bem-estar para o dia a dia do seu time.
+                                Ambientes personalizados que unem praticidade e
+                                bem-estar para o dia a dia do seu time.
                             </p>
                             <div className="mt-6 flex space-x-4">
-                                {["twitter", "linkedin", "facebook", "instagram"].map((social) => (
+                                {[
+                                    'twitter',
+                                    'linkedin',
+                                    'facebook',
+                                    'instagram',
+                                ].map((social) => (
                                     <Link
                                         key={social}
                                         href={`https://${social}.com`}
                                         className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
                                     >
-                                        <span className="sr-only">{social}</span>
+                                        <span className="sr-only">
+                                            {social}
+                                        </span>
                                     </Link>
                                 ))}
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">Produto</h3>
+                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">
+                                Produto
+                            </h3>
                             <ul className="mt-4 space-y-3">
-                                {["Espaços", "Opções de Reserva", "Recursos", "Empresas", "Depoimentos"].map((item) => (
+                                {[
+                                    'Espaços',
+                                    'Opções de Reserva',
+                                    'Recursos',
+                                    'Empresas',
+                                    'Depoimentos',
+                                ].map((item) => (
                                     <li key={item}>
-                                        <Link href="#" className="text-sm text-slate-600 hover:text-slate-900">
+                                        <Link
+                                            href="#"
+                                            className="text-sm text-slate-600 hover:text-slate-900"
+                                        >
                                             {item}
                                         </Link>
                                     </li>
@@ -342,11 +457,22 @@ export default function Home() {
                             </ul>
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">Empresa</h3>
+                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">
+                                Empresa
+                            </h3>
                             <ul className="mt-4 space-y-3">
-                                {["Sobre nós", "Carreiras", "Blog", "Notícias", "Contato"].map((item) => (
+                                {[
+                                    'Sobre nós',
+                                    'Carreiras',
+                                    'Blog',
+                                    'Notícias',
+                                    'Contato',
+                                ].map((item) => (
                                     <li key={item}>
-                                        <Link href="#" className="text-sm text-slate-600 hover:text-slate-900">
+                                        <Link
+                                            href="#"
+                                            className="text-sm text-slate-600 hover:text-slate-900"
+                                        >
                                             {item}
                                         </Link>
                                     </li>
@@ -354,11 +480,22 @@ export default function Home() {
                             </ul>
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">Legal</h3>
+                            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900">
+                                Legal
+                            </h3>
                             <ul className="mt-4 space-y-3">
-                                {["Termos de Uso", "Privacidade", "Cookies", "Licenças", "Configurações"].map((item) => (
+                                {[
+                                    'Termos de Uso',
+                                    'Privacidade',
+                                    'Cookies',
+                                    'Licenças',
+                                    'Configurações',
+                                ].map((item) => (
                                     <li key={item}>
-                                        <Link href="#" className="text-sm text-slate-600 hover:text-slate-900">
+                                        <Link
+                                            href="#"
+                                            className="text-sm text-slate-600 hover:text-slate-900"
+                                        >
                                             {item}
                                         </Link>
                                     </li>
@@ -374,5 +511,5 @@ export default function Home() {
                 </div>
             </footer>
         </div>
-    )
+    );
 }

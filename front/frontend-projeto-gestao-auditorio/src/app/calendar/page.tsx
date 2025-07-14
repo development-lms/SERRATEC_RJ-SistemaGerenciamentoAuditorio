@@ -1,5 +1,5 @@
-import AppointmentCalendar from "@/components/ui/appointment-calendar";
+import AppointmentCalendar from '@/components/ui/appointment-calendar';
 
 export default function Home() {
-    return <AppointmentCalendar />
+    return <AppointmentCalendar />;
 }

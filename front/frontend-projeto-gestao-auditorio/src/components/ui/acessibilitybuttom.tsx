@@ -1,9 +1,9 @@
 import { PersonStanding } from 'lucide-react';
 
 export default function AccessibilityButton() {
-  return (
-    <button
-      className="
+    return (
+        <button
+            className="
         absolute 
         right-0 
         top-1/2 
@@ -16,9 +16,9 @@ export default function AccessibilityButton() {
         cursor-pointer
         hover:bg-blue-600
       "
-      aria-label="Acessibilidade"
-    >
-      <PersonStanding size={24} />
-    </button>
-  );
+            aria-label="Acessibilidade"
+        >
+            <PersonStanding size={24} />
+        </button>
+    );
 }
