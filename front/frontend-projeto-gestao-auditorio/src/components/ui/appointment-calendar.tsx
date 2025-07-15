@@ -82,7 +82,7 @@ export default function AppointmentCalendar() {
             }
             try {
                 const response = await axios.get(baseUrl);
-
+                
                 console.log("Resposta da API de agendamentos:", response.data);
 
                 if (response.data && Array.isArray(response.data.content)) {
