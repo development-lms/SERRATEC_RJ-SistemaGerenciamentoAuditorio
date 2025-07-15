@@ -78,6 +78,11 @@ export default function AppointmentModal({
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        
+        console.log('--- INICIANDO DEBUG DO SUBMIT ---');
+        console.log('1. Data Selecionada (Objeto Date):', selectedDate);
+        console.log('2. Período Selecionado:', selectedPeriod);
+        console.log('3. Venue Atual (Verificar openingHours):', currentVenue);
 
         if (!currentVenue) {
             toast.error('Por favor, selecione um espaço.');
@@ -95,6 +100,7 @@ export default function AppointmentModal({
             }
 
             const dayOfWeek = selectedDate.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+            console.log('4. Dia da semana calculado:', dayOfWeek);
             const allOpeningHours = currentVenue.openingHours || [];
             
             let relevantSlot: OpeningHours | undefined;
@@ -105,6 +111,8 @@ export default function AppointmentModal({
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
             }
             
+            console.log('5. Slot de Horário Relevante Encontrado:', relevantSlot);
+
             if (!relevantSlot) {
                 toast.error(`Não há horário de funcionamento definido para o período da ${selectedPeriod.toLowerCase()} neste dia.`);
                 return;
@@ -117,6 +125,9 @@ export default function AppointmentModal({
             const durationInHours = selectedPeriod === 'FULL_TIME' ? 8 : 4;
             endDateTime = new Date(startDateTime);
             endDateTime.setHours(endDateTime.getHours() + durationInHours);
+            
+            console.log('6. startDateTime (Antes do ISOString):', startDateTime);
+            console.log('7. endDateTime (Antes do ISOString):', endDateTime);
             
             bookingPeriod = selectedPeriod;
 
@@ -151,6 +162,8 @@ export default function AppointmentModal({
         if (currentVenue.venueType === 'AUDITORIUM') {
             newAppointmentPayload.BookingPeriod = bookingPeriod;
         }
+        
+        console.log('8. PAYLOAD FINAL ENVIADO PARA API:', newAppointmentPayload);
         
         let endpoint = '';
         if (userRole === 'COLLABORATOR') {

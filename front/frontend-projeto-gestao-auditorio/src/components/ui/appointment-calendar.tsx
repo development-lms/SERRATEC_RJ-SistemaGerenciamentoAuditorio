@@ -81,11 +81,18 @@ export default function AppointmentCalendar() {
                 return;
             }
             try {
-                const response = await axios.get<Appointment[]>(baseUrl);
-                if (Array.isArray(response.data)) {
+                const response = await axios.get(baseUrl);
+
+                console.log("Resposta da API de agendamentos:", response.data);
+
+                if (response.data && Array.isArray(response.data.content)) {
+                    console.log("Detectado formato paginado. Extraindo 'content'.");
+                    setAppointments(response.data.content);
+                } else if (Array.isArray(response.data)) {
+                    console.log("Detectado formato de array simples.");
                     setAppointments(response.data);
                 } else {
-                    console.warn('A API de agendamentos não retornou um array. A resposta foi:', response.data);
+                    console.warn('A API de agendamentos não retornou um formato esperado. Resetando para array vazio.');
                     setAppointments([]);
                 }
             } catch (error) {
