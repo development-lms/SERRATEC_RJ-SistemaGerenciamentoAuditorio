@@ -4,39 +4,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { X } from 'lucide-react';
-
-interface SubVenue {
-    id: string;
-    name: string;
-    capacity: number;
-    maximumMonths: number;
-    openingTime: string;
-    closingTime: string;
-}
-
-interface OpeningHours {
-    dayOfWeek: string;
-    openingTime: string;
-    closingTime: string;
-}
-
-interface Venue {
-    venueId: string;
-    name: string;
-    capacity: number;
-    size: number;
-    image: string;
-    minimumHoursToCancel: string;
-    parking: boolean;
-    accessibilityId: string;
-    venueType: 'AUDITORIUM' | 'COWORKING' | 'MEETING_ROOM';
-    divisible: boolean;
-    maximumMonths: number;
-    openingTime: string;
-    closingTime: string;
-    subVenues: SubVenue[];
-    openingHours: OpeningHours[];
-}
+import { Venue } from '@/interfaces';
 
 type AppointmentModalProps = {
     isOpen: boolean;
@@ -65,7 +33,8 @@ export default function AppointmentModal({
     const [isFullVenue, setIsFullVenue] = useState(true);
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
-    const [selectedDate, setSelectedDate] = useState<Date>(new Date()); 
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'NIGHT' | ''>('');
 
     useEffect(() => {
         if (isOpen) {
@@ -77,7 +46,8 @@ export default function AppointmentModal({
             setIsFullVenue(true);
             setStartTime('');
             setEndTime('');
-            setSelectedDate(new Date()); 
+            setSelectedDate(new Date());
+            setSelectedPeriod('');
         }
     }, [isOpen]);
 
@@ -87,30 +57,22 @@ export default function AppointmentModal({
             return;
         }
 
-        const venue = venues.find((v) => v.venueId === selectedVenueId);
+        const venue = venues.find((v: Venue) => v.venueId === selectedVenueId);
         setCurrentVenue(venue || null);
         setSelectedSubVenueId('');
 
         if (venue && selectedDate) {
-            if (!venue.divisible || (venue.divisible && isFullVenue)) {
+            if (venue.venueType === 'AUDITORIUM') {
                 fetchAvailableTimes(venue.venueId, null, selectedDate);
-            } else {
-                if (!isFullVenue && !selectedSubVenueId) {
-                }
+            } else if (!venue.divisible || (venue.divisible && isFullVenue)) {
+                fetchAvailableTimes(venue.venueId, null, selectedDate);
             }
-        } else {
         }
     }, [selectedVenueId, venues, selectedDate, fetchAvailableTimes, isFullVenue]);
-
+    
     useEffect(() => {
-        if (currentVenue && selectedDate) {
-            if (currentVenue.divisible) {
-                if (!isFullVenue && selectedSubVenueId) {
-                    fetchAvailableTimes(currentVenue.venueId, selectedSubVenueId, selectedDate);
-                } else if (isFullVenue) {
-                    fetchAvailableTimes(currentVenue.venueId, null, selectedDate);
-                }
-            }
+        if (currentVenue && currentVenue.divisible && !isFullVenue && selectedSubVenueId && selectedDate) {
+            fetchAvailableTimes(currentVenue.venueId, selectedSubVenueId, selectedDate);
         }
     }, [selectedSubVenueId, currentVenue, selectedDate, fetchAvailableTimes, isFullVenue]);
 
@@ -121,37 +83,66 @@ export default function AppointmentModal({
             toast.error('Por favor, selecione um espaço.');
             return;
         }
-        if (!startTime || !endTime) {
-            toast.error('Por favor, selecione os horários de início e fim.');
-            return;
+
+        let startDateTime: Date;
+        let endDateTime: Date;
+        let bookingPeriod: 'MORNING' | 'AFTERNOON' | 'NIGHT' | '' = '';
+
+        if (currentVenue.venueType === 'AUDITORIUM') {
+            if (!selectedPeriod) {
+                toast.error('Por favor, selecione um período (Manhã, Tarde ou Noite).');
+                return;
+            }
+            
+            const periodTimes = {
+                MORNING: { start: '07:00', end: '12:00' },
+                AFTERNOON: { start: '13:00', end: '18:00' },
+                NIGHT: { start: '19:00', end: '22:00' },
+            };
+
+            const { start, end } = periodTimes[selectedPeriod];
+            
+            startDateTime = new Date(selectedDate);
+            startDateTime.setHours(parseInt(start.split(':')[0]), parseInt(start.split(':')[1]), 0, 0);
+
+            endDateTime = new Date(selectedDate);
+            endDateTime.setHours(parseInt(end.split(':')[0]), parseInt(end.split(':')[1]), 0, 0);
+
+            bookingPeriod = selectedPeriod;
+
+        } else {
+            if (!startTime || !endTime) {
+                toast.error('Por favor, selecione os horários de início e fim.');
+                return;
+            }
+            if (new Date(`1970-01-01T${endTime}`) <= new Date(`1970-01-01T${startTime}`)) {
+                toast.error('O horário de término deve ser posterior ao horário de início.');
+                return;
+            }
+            startDateTime = new Date(selectedDate);
+            startDateTime.setHours(parseInt(startTime.split(':')[0]), parseInt(startTime.split(':')[1]), 0, 0);
+
+            endDateTime = new Date(selectedDate);
+            endDateTime.setHours(parseInt(endTime.split(':')[0]), parseInt(endTime.split(':')[1]), 0, 0);
         }
-        const startSelectedTime = new Date(`2000-01-01T${startTime}`);
-        const endSelectedTime = new Date(`2000-01-01T${endTime}`);
 
-        if (endSelectedTime <= startSelectedTime) {
-            toast.error('O horário de término deve ser posterior ao horário de início.');
-            return;
+        const newAppointmentPayload: any = {
+            name: title,
+            description: description || title,
+            startAt: startDateTime.toISOString(),
+            endAt: endDateTime.toISOString(),
+            venueId: currentVenue.venueId,
+        };
+
+        if (currentVenue.divisible && !isFullVenue && selectedSubVenueId) {
+            newAppointmentPayload.subVenueId = selectedSubVenueId;
         }
 
-        const startDateTime = new Date(selectedDate);
-        startDateTime.setHours(parseInt(startTime.split(':')[0]), parseInt(startTime.split(':')[1]), 0, 0);
-
-        const endDateTime = new Date(selectedDate);
-        endDateTime.setHours(parseInt(endTime.split(':')[0]), parseInt(endTime.split(':')[1]), 0, 0);
-
-        const hour = startDateTime.getHours();
-        let bookingPeriod = '';
-        if (hour >= 6 && hour < 12) {
-            bookingPeriod = 'MORNING';
-        } else if (hour >= 12 && hour < 18) {
-            bookingPeriod = 'AFTERNOON';
-        } else if (hour >= 18 || hour < 6) {
-            bookingPeriod = 'NIGHT';
+        if (currentVenue.venueType === 'AUDITORIUM') {
+            newAppointmentPayload.BookingPeriod = bookingPeriod;
         }
 
-        let newAppointmentPayload: any;
         let endpoint = '';
-
         if (userRole === 'COLLABORATOR') {
             endpoint = 'http://localhost:8080/collaborator/scheduling';
         } else if (userRole === 'MANAGER') {
@@ -159,31 +150,6 @@ export default function AppointmentModal({
         } else {
             toast.error('Role de usuário desconhecida. Não é possível agendar.');
             return;
-        }
-
-        if (currentVenue.venueType === 'AUDITORIUM' && currentVenue.divisible) {
-            newAppointmentPayload = {
-                name: title,
-                description: description || title,
-                startAt: startDateTime.toISOString(),
-                endAt: endDateTime.toISOString(),
-                venueId: currentVenue.venueId,
-                BookingPeriod: bookingPeriod,
-            };
-            if (!isFullVenue && selectedSubVenueId) {
-                newAppointmentPayload.subVenueId = selectedSubVenueId;
-            }
-        } else {
-            newAppointmentPayload = {
-                name: title,
-                description: description || title,
-                startAt: startDateTime.toISOString(),
-                endAt: endDateTime.toISOString(),
-                venueId: currentVenue.venueId,
-            };
-            if (currentVenue.venueType === 'AUDITORIUM') {
-                newAppointmentPayload.BookingPeriod = bookingPeriod;
-            }
         }
 
         try {
@@ -202,204 +168,121 @@ export default function AppointmentModal({
         <div className="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold">Novo Agendamento para {selectedDate.toLocaleDateString('pt-BR')}</h2> 
-                    <button onClick={onClose}>
-                        <X className="h-6 w-6" />
-                    </button>
+                    <h2 className="text-xl font-semibold">Novo Agendamento</h2>
+                    <button onClick={onClose}><X className="h-6 w-6" /></button>
                 </div>
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
-                        <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                            Título
-                        </label>
-                        <input
-                            type="text"
-                            id="title"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            required
-                        />
+                        <label htmlFor="title" className="block text-sm font-medium text-gray-700">Título</label>
+                        <input type="text" id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required />
                     </div>
                     <div className="mb-4">
-                        <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                            Descrição
-                        </label>
-                        <textarea
-                            id="description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            rows={3}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        ></textarea>
+                        <label htmlFor="description" className="block text-sm font-medium text-gray-700">Descrição</label>
+                        <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"></textarea>
                     </div>
-
                     <div className="mb-4">
-                        <label htmlFor="date" className="block text-sm font-medium text-gray-700">
-                            Data do Agendamento
-                        </label>
-                        <input
-                            type="date"
-                            id="date"
-                            value={selectedDate.toISOString().split('T')[0]}
-                            onChange={(e) => setSelectedDate(new Date(e.target.value))}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            required
-                        />
+                        <label htmlFor="date" className="block text-sm font-medium text-gray-700">Data do Agendamento</label>
+                        <input type="date" id="date" value={selectedDate.toISOString().split('T')[0]} onChange={(e) => setSelectedDate(new Date(e.target.value))} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required />
                     </div>
-
                     <div className="mb-4">
-                        <label htmlFor="venue" className="block text-sm font-medium text-gray-700">
-                            Espaços
-                        </label>
-                        <select
-                            id="venue"
-                            value={selectedVenueId}
-                            onChange={(e) => setSelectedVenueId(e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                            required
-                        >
+                        <label htmlFor="venue" className="block text-sm font-medium text-gray-700">Espaços</label>
+                        <select id="venue" value={selectedVenueId} onChange={(e) => setSelectedVenueId(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required>
                             <option value="">Selecione um espaço</option>
-                            {Array.isArray(venues) && venues.map((venue) => (
-                                <option key={venue.venueId} value={venue.venueId}>
-                                    {venue.name} ({venue.venueType})
-                                </option>
+                            {Array.isArray(venues) && venues.map((venue: Venue) => (
+                                <option key={venue.venueId} value={venue.venueId}>{venue.name} ({venue.venueType})</option>
                             ))}
                         </select>
                     </div>
-
                     {currentVenue && currentVenue.venueType === 'AUDITORIUM' && currentVenue.divisible && (
                         <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700">
-                                Uso do Auditório
-                            </label>
+                            <label className="block text-sm font-medium text-gray-700">Uso do Auditório</label>
                             <div className="mt-1 flex gap-4">
                                 <label className="inline-flex items-center">
-                                    <input
-                                        type="radio"
-                                        className="form-radio"
-                                        name="auditoriumUse"
-                                        value="full"
-                                        checked={isFullVenue}
-                                        onChange={() => {
-                                            setIsFullVenue(true);
-                                            setSelectedSubVenueId('');
-                                        }}
-                                    />
+                                    <input type="radio" className="form-radio" name="auditoriumUse" value="full" checked={isFullVenue} onChange={() => { setIsFullVenue(true); setSelectedSubVenueId(''); }} />
                                     <span className="ml-2">Auditório Completo</span>
                                 </label>
                                 <label className="inline-flex items-center">
-                                    <input
-                                        type="radio"
-                                        className="form-radio"
-                                        name="auditoriumUse"
-                                        value="part"
-                                        checked={!isFullVenue}
-                                        onChange={() => setIsFullVenue(false)}
-                                    />
+                                    <input type="radio" className="form-radio" name="auditoriumUse" value="part" checked={!isFullVenue} onChange={() => setIsFullVenue(false)} />
                                     <span className="ml-2">Parte do Auditório</span>
                                 </label>
                             </div>
                         </div>
                     )}
-
                     {currentVenue && currentVenue.venueType === 'AUDITORIUM' && currentVenue.divisible && !isFullVenue && (
-                        <div className="mb-4">
-                            <label htmlFor="subVenue" className="block text-sm font-medium text-gray-700">
-                                Selecione a Parte (Sub-local)
-                            </label>
-                            <select
-                                id="subVenue"
-                                value={selectedSubVenueId}
-                                onChange={(e) => setSelectedSubVenueId(e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required={!isFullVenue}
-                            >
+                         <div className="mb-4">
+                            <label htmlFor="subVenue" className="block text-sm font-medium text-gray-700">Selecione a Parte (Sub-local)</label>
+                            <select id="subVenue" value={selectedSubVenueId} onChange={(e) => setSelectedSubVenueId(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required={!isFullVenue}>
                                 <option value="">Selecione uma parte</option>
                                 {currentVenue.subVenues && Array.isArray(currentVenue.subVenues) && currentVenue.subVenues.map((subVenue) => (
-                                    <option key={subVenue.id} value={subVenue.id}>
-                                        {subVenue.name}
-                                    </option>
+                                    <option key={subVenue.id} value={subVenue.id}>{subVenue.name}</option>
                                 ))}
                             </select>
                         </div>
                     )}
-
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">
-                            Horários Disponíveis para {selectedDate.toLocaleDateString('pt-BR')}
-                        </label>
-                        {loadingTimes ? (
-                            <p className="text-gray-500 mt-2">Carregando horários...</p>
-                        ) : (
-                            <>
-                                {availableTimes.length > 0 ? (
+                    {currentVenue && currentVenue.venueType === 'AUDITORIUM' ? (
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700">Período do Evento</label>
+                            <div className="mt-2 flex flex-col gap-2 rounded-md border p-3">
+                                {['MORNING', 'AFTERNOON', 'NIGHT'].map((period) => (
+                                    <label key={period} className="inline-flex items-center cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            className="form-radio h-4 w-4 text-blue-600"
+                                            name="eventPeriod"
+                                            value={period}
+                                            checked={selectedPeriod === period}
+                                            onChange={(e) => setSelectedPeriod(e.target.value as any)}
+                                            required
+                                        />
+                                        <span className="ml-3 text-sm">
+                                            {period === 'MORNING' && 'Manhã (07:00 - 12:00)'}
+                                            {period === 'AFTERNOON' && 'Tarde (13:00 - 18:00)'}
+                                            {period === 'NIGHT' && 'Noite (19:00 - 22:00)'}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="mb-4">
+                                <label className="block text-sm font-medium text-gray-700">Horários Disponíveis para {selectedDate.toLocaleDateString('pt-BR')}</label>
+                                {loadingTimes ? (
+                                    <p className="text-gray-500 mt-2">Carregando horários...</p>
+                                ) : availableTimes.length > 0 ? (
                                     <div className="grid grid-cols-3 gap-2 mt-2 max-h-40 overflow-y-auto border p-2 rounded-md">
                                         {availableTimes.map((time) => (
-                                            <span
-                                                key={time}
-                                                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200"
+                                            <span key={time} className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200"
                                                 onClick={() => {
                                                     setStartTime(time);
                                                     const [h, m] = time.split(':').map(Number);
                                                     const newM = m + 30;
                                                     const newH = h + Math.floor(newM / 60);
                                                     setEndTime(`${String(newH % 24).padStart(2, '0')}:${String(newM % 60).padStart(2, '0')}`);
-                                                }}
-                                            >
+                                                }}>
                                                 {time}
                                             </span>
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-500 mt-2">Nenhum horário disponível para a seleção atual ou data.</p>
+                                    <p className="text-gray-500 mt-2">Nenhum horário disponível para a seleção atual.</p>
                                 )}
-                            </>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label htmlFor="startTime" className="block text-sm font-medium text-gray-700">
-                                Início
-                            </label>
-                            <input
-                                type="time"
-                                id="startTime"
-                                value={startTime}
-                                onChange={(e) => setStartTime(e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="endTime" className="block text-sm font-medium text-gray-700">
-                                Fim
-                            </label>
-                            <input
-                                type="time"
-                                id="endTime"
-                                value={endTime}
-                                onChange={(e) => setEndTime(e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required
-                            />
-                        </div>
-                    </div>
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="mr-2 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            type="submit"
-                            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        >
-                            Solicitar Agendamento
-                        </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label htmlFor="startTime" className="block text-sm font-medium text-gray-700">Início</label>
+                                    <input type="time" id="startTime" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required />
+                                </div>
+                                <div>
+                                    <label htmlFor="endTime" className="block text-sm font-medium text-gray-700">Fim</label>
+                                    <input type="time" id="endTime" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required />
+                                </div>
+                            </div>
+                        </>
+                    )}
+                    <div className="flex justify-end pt-4">
+                        <button type="button" onClick={onClose} className="mr-2 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Cancelar</button>
+                        <button type="submit" className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">Solicitar Agendamento</button>
                     </div>
                 </form>
             </div>
