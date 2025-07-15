@@ -16,7 +16,7 @@ export interface OpeningHours {
 export interface Venue {
     venueId: string;
     name: string;
-    capacity: string | number; 
+    capacity: string | number;
     size?: string | number;
     image?: string;
     minimumHoursToCancel?: number;
