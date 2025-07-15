@@ -99,35 +99,24 @@ export default function AppointmentModal({
                 return;
             }
 
-            const dayOfWeek = selectedDate.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
-            console.log('4. Dia da semana calculado:', dayOfWeek);
-            const allOpeningHours = currentVenue.openingHours || [];
+            const periodStartHours = {
+                MORNING: 8,
+                AFTERNOON: 14,
+                FULL_TIME: 8
+            };
+
+            const startHour = periodStartHours[selectedPeriod];
+            console.log('4. Hora de início canônica para o período:', startHour);
             
-            let relevantSlot: OpeningHours | undefined;
-
-            if (selectedPeriod === 'MORNING' || selectedPeriod === 'FULL_TIME') {
-                relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) < 12);
-            } else {
-                relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
-            }
-            
-            console.log('5. Slot de Horário Relevante Encontrado:', relevantSlot);
-
-            if (!relevantSlot) {
-                toast.error(`Não há horário de funcionamento definido para o período da ${selectedPeriod.toLowerCase()} neste dia.`);
-                return;
-            }
-
-            const [startH, startM, startS] = relevantSlot.openingTime.split(':').map(Number);
             startDateTime = new Date(selectedDate);
-            startDateTime.setHours(startH, startM, startS || 0, 0);
+            startDateTime.setHours(startHour, 0, 0, 0);
 
             const durationInHours = selectedPeriod === 'FULL_TIME' ? 8 : 4;
             endDateTime = new Date(startDateTime);
             endDateTime.setHours(endDateTime.getHours() + durationInHours);
             
-            console.log('6. startDateTime (Antes do ISOString):', startDateTime);
-            console.log('7. endDateTime (Antes do ISOString):', endDateTime);
+            console.log('5. startDateTime (Antes do ISOString):', startDateTime);
+            console.log('6. endDateTime (Antes do ISOString):', endDateTime);
             
             bookingPeriod = selectedPeriod;
 
@@ -163,7 +152,7 @@ export default function AppointmentModal({
             newAppointmentPayload.BookingPeriod = bookingPeriod;
         }
         
-        console.log('8. PAYLOAD FINAL ENVIADO PARA API:', newAppointmentPayload);
+        console.log('7. PAYLOAD FINAL ENVIADO PARA API:', newAppointmentPayload);
         
         let endpoint = '';
         if (userRole === 'COLLABORATOR') {
