@@ -34,7 +34,7 @@ export default function AppointmentModal({
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
     const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-    const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'NIGHT' | ''>('');
+    const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'FULL_TIME' | ''>('');
 
     useEffect(() => {
         if (isOpen) {
@@ -56,11 +56,9 @@ export default function AppointmentModal({
             setCurrentVenue(null);
             return;
         }
-
         const venue = venues.find((v: Venue) => v.venueId === selectedVenueId);
         setCurrentVenue(venue || null);
         setSelectedSubVenueId('');
-
         if (venue && selectedDate) {
             if (venue.venueType === 'AUDITORIUM') {
                 fetchAvailableTimes(venue.venueId, null, selectedDate);
@@ -86,11 +84,11 @@ export default function AppointmentModal({
 
         let startDateTime: Date;
         let endDateTime: Date;
-        let bookingPeriod: 'MORNING' | 'AFTERNOON' | 'NIGHT' | '' = '';
+        let bookingPeriod: 'MORNING' | 'AFTERNOON' | 'FULL_TIME' | '' = '';
 
         if (currentVenue.venueType === 'AUDITORIUM') {
             if (!selectedPeriod) {
-                toast.error('Por favor, selecione um período (Manhã, Tarde ou Noite).');
+                toast.error('Por favor, selecione um período.');
                 return;
             }
 
@@ -99,7 +97,7 @@ export default function AppointmentModal({
             
             let relevantSlot: OpeningHours | undefined;
 
-            if (selectedPeriod === 'MORNING') {
+            if (selectedPeriod === 'MORNING' || selectedPeriod === 'FULL_TIME') {
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) < 12);
             } else {
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
@@ -111,13 +109,12 @@ export default function AppointmentModal({
             }
 
             const [startH, startM, startS] = relevantSlot.openingTime.split(':').map(Number);
-            const [endH, endM, endS] = relevantSlot.closingTime.split(':').map(Number);
-
             startDateTime = new Date(selectedDate);
             startDateTime.setHours(startH, startM, startS || 0, 0);
 
-            endDateTime = new Date(selectedDate);
-            endDateTime.setHours(endH, endM, endS || 0, 0);
+            const durationInHours = selectedPeriod === 'FULL_TIME' ? 8 : 4;
+            endDateTime = new Date(startDateTime);
+            endDateTime.setHours(endDateTime.getHours() + durationInHours);
             
             bookingPeriod = selectedPeriod;
 
@@ -152,7 +149,7 @@ export default function AppointmentModal({
         if (currentVenue.venueType === 'AUDITORIUM') {
             newAppointmentPayload.BookingPeriod = bookingPeriod;
         }
-
+        
         let endpoint = '';
         if (userRole === 'COLLABORATOR') {
             endpoint = 'http://localhost:8080/collaborator/scheduling';
@@ -241,7 +238,7 @@ export default function AppointmentModal({
                         <div className="mb-4">
                             <label className="block text-sm font-medium text-gray-700">Período do Evento</label>
                             <div className="mt-2 flex flex-col gap-2 rounded-md border p-3">
-                                {['MORNING', 'AFTERNOON', 'NIGHT'].map((period) => (
+                                {['MORNING', 'AFTERNOON', 'FULL_TIME'].map((period) => (
                                     <label key={period} className="inline-flex items-center cursor-pointer">
                                         <input
                                             type="radio"
@@ -253,9 +250,9 @@ export default function AppointmentModal({
                                             required
                                         />
                                         <span className="ml-3 text-sm">
-                                            {period === 'MORNING' && 'Manhã'}
-                                            {period === 'AFTERNOON' && 'Tarde'}
-                                            {period === 'NIGHT' && 'Noite'}
+                                            {period === 'MORNING' && 'Manhã (4 horas)'}
+                                            {period === 'AFTERNOON' && 'Tarde (4 horas)'}
+                                            {period === 'FULL_TIME' && 'Período Integral (8 horas)'}
                                         </span>
                                     </label>
                                 ))}
