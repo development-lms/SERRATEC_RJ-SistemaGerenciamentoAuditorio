@@ -187,44 +187,68 @@ export default function AppointmentCalendar() {
     };
     const getMonthName = (month: number) => new Date(year, month).toLocaleString('pt-BR', { month: 'long' });
     const previousMonth = () => {
-        const newDate = new Date(year, month - 1);
-        setMonth(newDate.getMonth());
-        setYear(newDate.getFullYear());
+        setSelectedDate(prev => {
+            const newDate = new Date(prev);
+            newDate.setMonth(newDate.getMonth() - 1);
+            setMonth(newDate.getMonth());
+            setYear(newDate.getFullYear());
+            return newDate;
+        });
     };
     const nextMonth = () => {
-        const newDate = new Date(year, month + 1);
-        setMonth(newDate.getMonth());
-        setYear(newDate.getFullYear());
+        setSelectedDate(prev => {
+            const newDate = new Date(prev);
+            newDate.setMonth(newDate.getMonth() + 1);
+            setMonth(newDate.getMonth());
+            setYear(newDate.getFullYear());
+            return newDate;
+        });
     };
     const getWeekDays = () => {
-        const startOfWeek = new Date(selectedDate);
-        startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
-        return Array.from({ length: 7 }, (_, i) => {
-            const day = new Date(startOfWeek);
-            day.setDate(day.getDate() + i);
-            return day;
-        });
+        const date = new Date(selectedDate);
+        const day = date.getDay();
+        const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+        const monday = new Date(date.setDate(diff));
+        const weekDays = [];
+        for (let i = 0; i < 7; i++) {
+            const nextDay = new Date(monday);
+            nextDay.setDate(monday.getDate() + i);
+            weekDays.push(nextDay);
+        }
+        return weekDays;
     };
     const timeSlots = Array.from({ length: (21 - 8) * 2 }, (_, i) => {
         const totalMinutes = (8 * 60) + (i * 30);
-        return `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
+        const hour = Math.floor(totalMinutes / 60);
+        const minute = totalMinutes % 60;
+        return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
     });
     const getAppointmentsForDate = (date: Date) => {
-        return (Array.isArray(appointments) ? appointments : [])
-            .filter(appt => new Date(appt.startAt).toDateString() === date.toDateString())
-            .map(appt => ({
-                id: appt.id,
-                title: appt.title,
-                start: new Date(appt.startAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-                end: new Date(appt.endAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        if (!Array.isArray(appointments)) return [];
+        return appointments.filter(appointment => {
+            const apptDate = new Date(appointment.startAt);
+            return (
+                apptDate.getDate() === date.getDate() &&
+                apptDate.getMonth() === date.getMonth() &&
+                apptDate.getFullYear() === date.getFullYear()
+            );
+        }).map(appointment => {
+            const start = new Date(appointment.startAt);
+            const end = new Date(appointment.endAt);
+            return {
+                id: appointment.id,
+                title: appointment.title,
+                start: `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`,
+                end: `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`,
                 color: 'bg-blue-500',
-            }));
+            };
+        });
     };
     const formatDateHeader = (date: Date) => date.toLocaleDateString('pt-BR', { month: 'long', day: 'numeric', year: 'numeric' });
-    const getDayName = (date: Date) => date.toLocaleDateString('pt-BR', { weekday: 'short' });
-    const isToday = (date: Date) => date.toDateString() === new Date().toDateString();
-    const isSelected = (date: Date) => date.toDateString() === selectedDate.toDateString();
-    const handleDateSelect = (day: number) => setSelectedDate(new Date(year, month, day));
+    const getDayName = (date: Date) => date.toLocaleDateString('pt-BR', { weekday: 'short' }).toUpperCase();
+    const isToday = (date: Date) => new Date().toDateString() === date.toDateString();
+    const isSelected = (date: Date) => selectedDate.toDateString() === date.toDateString();
+    const handleDateSelect = (date: Date | null) => { if (date) setSelectedDate(date); };
     const goToToday = () => { 
         const today = new Date(); 
         setSelectedDate(today); 
@@ -232,9 +256,133 @@ export default function AppointmentCalendar() {
         setYear(today.getFullYear()); 
     };
     
-    const renderMonthView = () => { return <div>Visualização de Mês Indisponível</div>; };
-    const renderWeekView = () => { return <div>Visualização de Semana Indisponível</div>; };
-    const renderDayView = () => { return <div>Visualização de Dia Indisponível</div>; };
+    const renderMonthView = () => {
+        const days = generateCalendarDays();
+        return (
+            <div className="grid grid-cols-7 gap-1">
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
+                    <div key={day} className="p-2 text-center text-sm font-medium text-gray-700">{day}</div>
+                ))}
+                {days.map((day, index) => {
+                    if (day === null) {
+                        return (<div key={`empty-${index}`} className="h-24 border border-gray-100"></div>);
+                    }
+                    const date = new Date(year, month, day);
+                    const isCurrentDay = isToday(date);
+                    const isSelectedDay = isSelected(date);
+                    return (
+                        <div key={`day-${day}`} className="h-24 border border-gray-100 p-1">
+                            <button
+                                className={`h-6 w-6 rounded-full text-xs flex items-center justify-center ${isCurrentDay ? 'bg-teal-600 text-white' : isSelectedDay ? 'bg-teal-100 text-teal-800' : 'hover:bg-gray-200 text-gray-700'}`}
+                                onClick={() => handleDateSelect(date)}
+                            >
+                                {day}
+                            </button>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
+
+    const renderWeekView = () => {
+        const weekDays = getWeekDays();
+        return (
+            <div className="flex flex-col">
+                <div className="grid grid-cols-8 border-b">
+                    <div className="p-2 border-r"></div>
+                    {weekDays.map((date, index) => (
+                        <div key={index} className="p-2 text-center border-r last:border-r-0">
+                            <div className="text-xs text-gray-500">{getDayName(date)}</div>
+                            <div className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 ${isToday(date) ? 'bg-teal-600 text-white' : isSelected(date) ? 'bg-teal-100' : ''}`}>
+                                {date.getDate()}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                <div className="grid grid-cols-8">
+                    <div className="border-r">
+                        {timeSlots.map((time, index) => (
+                            <div key={index} className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2">{time}</div>
+                        ))}
+                    </div>
+                    {weekDays.map((date, dayIndex) => (
+                        <div key={dayIndex} className="border-r last:border-r-0 relative">
+                            {timeSlots.map((_, timeIndex) => (
+                                <div key={timeIndex} className="h-16 border-b last:border-b-0"></div>
+                            ))}
+                            {getAppointmentsForDate(date).map((appointment) => {
+                                const [startHour, startMinute] = appointment.start.split(':').map(Number);
+                                const [endHour, endMinute] = appointment.end.split(':').map(Number);
+                                const startTimeInHours = startHour + startMinute / 60;
+                                const endTimeInHours = endHour + endMinute / 60;
+                                const top = (startTimeInHours - 8) * 64; 
+                                const height = (endTimeInHours - startTimeInHours) * 64;
+
+                                return (
+                                    <div
+                                        key={appointment.id}
+                                        className={`absolute rounded-md p-2 left-0 right-0 mx-1 ${appointment.color} text-white`}
+                                        style={{ top: `${top}px`, height: `${height}px` }}
+                                    >
+                                        <div className="text-xs font-medium truncate">{appointment.title}</div>
+                                        <div className="text-xs opacity-80">{appointment.start} - {appointment.end}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const renderDayView = () => {
+        return (
+            <div className="flex flex-col">
+                <div className="grid grid-cols-2 border-b">
+                    <div className="p-2 border-r"></div>
+                    <div className="p-2 text-center">
+                        <div className="text-xs text-gray-500">{getDayName(selectedDate)}</div>
+                        <div className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 ${isToday(selectedDate) ? 'bg-teal-600 text-white' : ''}`}>
+                            {selectedDate.getDate()}
+                        </div>
+                    </div>
+                </div>
+                <div className="grid grid-cols-2">
+                    <div className="border-r">
+                        {timeSlots.map((time, index) => (
+                            <div key={index} className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2">{time}</div>
+                        ))}
+                    </div>
+                    <div className="relative">
+                        {timeSlots.map((_, timeIndex) => (
+                            <div key={timeIndex} className="h-16 border-b last:border-b-0"></div>
+                        ))}
+                        {getAppointmentsForDate(selectedDate).map((appointment) => {
+                            const [startHour, startMinute] = appointment.start.split(':').map(Number);
+                            const [endHour, endMinute] = appointment.end.split(':').map(Number);
+                            const startTimeInHours = startHour + startMinute / 60;
+                            const endTimeInHours = endHour + endMinute / 60; 
+                            const top = (startTimeInHours - 8) * 64;
+                            const height = (endTimeInHours - startTimeInHours) * 64;
+
+                            return (
+                                <div
+                                    key={appointment.id}
+                                    className={`absolute rounded-md p-2 left-0 right-0 mx-1 ${appointment.color} text-white`}
+                                    style={{ top: `${top}px`, height: `${height}px` }}
+                                >
+                                    <div className="text-xs font-medium">{appointment.title}</div>
+                                    <div className="text-xs opacity-80">{appointment.start} - {appointment.end}</div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+        );
+    };
 
     return (
         <div className="flex h-screen bg-gray-50">
@@ -261,12 +409,10 @@ export default function AppointmentCalendar() {
                         {generateCalendarDays().map((day, index) => {
                             if (day === null) return (<div key={`empty-${index}`} className="h-6"></div>);
                             const date = new Date(year, month, day);
-                            const isCurrentDay = isToday(date);
-                            const isSelectedDay = isSelected(date);
                             return (
                                 <button key={`day-${day}`}
-                                    className={`h-6 w-6 rounded-full text-xs flex items-center justify-center mx-auto ${isCurrentDay ? 'bg-teal-600 text-white' : isSelectedDay ? 'bg-teal-100 text-teal-800' : 'hover:bg-gray-200 text-gray-700'}`}
-                                    onClick={() => handleDateSelect(day)}>
+                                    className={`h-6 w-6 rounded-full text-xs flex items-center justify-center mx-auto ${isToday(date) ? 'bg-teal-600 text-white' : isSelected(date) ? 'bg-teal-100 text-teal-800' : 'hover:bg-gray-200 text-gray-700'}`}
+                                    onClick={() => handleDateSelect(date)}>
                                     {day}
                                 </button>
                             );
@@ -295,8 +441,20 @@ export default function AppointmentCalendar() {
                     <div className="flex items-center gap-4">
                         <Button variant="outline" onClick={goToToday}>Hoje</Button>
                         <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" onClick={() => setSelectedDate(new Date(selectedDate.setDate(selectedDate.getDate() - (view === 'week' ? 7 : 1))))}><ChevronLeft className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" onClick={() => setSelectedDate(new Date(selectedDate.setDate(selectedDate.getDate() + (view === 'week' ? 7 : 1))))}><ChevronRight className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" onClick={() => {
+                                const newDate = new Date(selectedDate);
+                                if (view === 'day') newDate.setDate(newDate.getDate() - 1);
+                                else if (view === 'week') newDate.setDate(newDate.getDate() - 7);
+                                else newDate.setMonth(newDate.getMonth() - 1);
+                                setSelectedDate(newDate);
+                            }}><ChevronLeft className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" onClick={() => {
+                                const newDate = new Date(selectedDate);
+                                if (view === 'day') newDate.setDate(newDate.getDate() + 1);
+                                else if (view === 'week') newDate.setDate(newDate.getDate() + 7);
+                                else newDate.setMonth(newDate.getMonth() + 1);
+                                setSelectedDate(newDate);
+                            }}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                         <h2 className="text-lg font-medium text-gray-800">{formatDateHeader(selectedDate)}</h2>
                     </div>
