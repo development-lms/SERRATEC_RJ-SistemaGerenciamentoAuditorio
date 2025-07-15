@@ -66,13 +66,15 @@ export default function AppointmentModal({
                 fetchAvailableTimes(venue.venueId, null, selectedDate);
             }
         }
-    }, [selectedVenueId, venues, selectedDate, fetchAvailableTimes, isFullVenue]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedVenueId, venues, selectedDate, isFullVenue]);
     
     useEffect(() => {
         if (currentVenue && currentVenue.divisible && !isFullVenue && selectedSubVenueId && selectedDate) {
             fetchAvailableTimes(currentVenue.venueId, selectedSubVenueId, selectedDate);
         }
-    }, [selectedSubVenueId, currentVenue, selectedDate, fetchAvailableTimes, isFullVenue]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedSubVenueId, currentVenue, selectedDate, isFullVenue]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -99,7 +101,7 @@ export default function AppointmentModal({
 
             if (selectedPeriod === 'MORNING' || selectedPeriod === 'FULL_TIME') {
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) < 12);
-            } else {
+            } else { // AFTERNOON
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
             }
             
