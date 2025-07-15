@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { X } from 'lucide-react';
-import { Venue } from '@/interfaces';
+import { Venue, OpeningHours } from '@/interfaces';
 
 type AppointmentModalProps = {
     isOpen: boolean;
@@ -93,21 +93,32 @@ export default function AppointmentModal({
                 toast.error('Por favor, selecione um período (Manhã, Tarde ou Noite).');
                 return;
             }
-            
-            const periodTimes = {
-                MORNING: { start: '07:00', end: '12:00' },
-                AFTERNOON: { start: '13:00', end: '18:00' },
-                NIGHT: { start: '19:00', end: '22:00' },
-            };
 
-            const { start, end } = periodTimes[selectedPeriod];
+            const dayOfWeek = selectedDate.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+            const allOpeningHours = currentVenue.openingHours || [];
             
+            let relevantSlot: OpeningHours | undefined;
+
+            if (selectedPeriod === 'MORNING') {
+                relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) < 12);
+            } else {
+                relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
+            }
+            
+            if (!relevantSlot) {
+                toast.error(`Não há horário de funcionamento definido para o período da ${selectedPeriod.toLowerCase()} neste dia.`);
+                return;
+            }
+
+            const [startH, startM, startS] = relevantSlot.openingTime.split(':').map(Number);
+            const [endH, endM, endS] = relevantSlot.closingTime.split(':').map(Number);
+
             startDateTime = new Date(selectedDate);
-            startDateTime.setHours(parseInt(start.split(':')[0]), parseInt(start.split(':')[1]), 0, 0);
+            startDateTime.setHours(startH, startM, startS || 0, 0);
 
             endDateTime = new Date(selectedDate);
-            endDateTime.setHours(parseInt(end.split(':')[0]), parseInt(end.split(':')[1]), 0, 0);
-
+            endDateTime.setHours(endH, endM, endS || 0, 0);
+            
             bookingPeriod = selectedPeriod;
 
         } else {
@@ -235,9 +246,9 @@ export default function AppointmentModal({
                                             required
                                         />
                                         <span className="ml-3 text-sm">
-                                            {period === 'MORNING' && 'Manhã (07:00 - 12:00)'}
-                                            {period === 'AFTERNOON' && 'Tarde (13:00 - 18:00)'}
-                                            {period === 'NIGHT' && 'Noite (19:00 - 22:00)'}
+                                            {period === 'MORNING' && 'Manhã'}
+                                            {period === 'AFTERNOON' && 'Tarde'}
+                                            {period === 'NIGHT' && 'Noite'}
                                         </span>
                                     </label>
                                 ))}
