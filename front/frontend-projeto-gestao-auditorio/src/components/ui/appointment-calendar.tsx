@@ -81,10 +81,16 @@ export default function AppointmentCalendar() {
                 return;
             }
             try {
-                const response = await axios.get<Appointment[]>(baseUrl); 
-                setAppointments(response.data);
+                const response = await axios.get<Appointment[]>(baseUrl);
+                if (Array.isArray(response.data)) {
+                    setAppointments(response.data);
+                } else {
+                    console.warn('A API de agendamentos não retornou um array. A resposta foi:', response.data);
+                    setAppointments([]);
+                }
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
+                setAppointments([]);
             }
         };
         fetchAppointments();
@@ -150,7 +156,7 @@ export default function AppointmentCalendar() {
                 const timeSlotStart = slotDateTime.getTime();
                 const timeSlotEnd = new Date(slotDateTime.getTime() + 30 * 60000).getTime();
                 
-                const isBooked = Array.isArray(appointments) && appointments.some(appointment => {
+                const isBooked = appointments.some(appointment => {
                     const existingStart = new Date(appointment.startAt).getTime();
                     const existingEnd = new Date(appointment.endAt).getTime();
                     return (timeSlotStart < existingEnd && timeSlotEnd > existingStart);

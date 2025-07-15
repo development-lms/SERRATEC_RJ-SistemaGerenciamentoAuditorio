@@ -101,7 +101,7 @@ export default function AppointmentModal({
 
             if (selectedPeriod === 'MORNING' || selectedPeriod === 'FULL_TIME') {
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) < 12);
-            } else { // AFTERNOON
+            } else {
                 relevantSlot = allOpeningHours.find(oh => oh.dayOfWeek === dayOfWeek && parseInt(oh.openingTime.split(':')[0]) >= 12);
             }
             
