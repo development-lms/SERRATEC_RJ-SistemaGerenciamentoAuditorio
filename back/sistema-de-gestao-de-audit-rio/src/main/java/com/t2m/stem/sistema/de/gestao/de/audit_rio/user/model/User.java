@@ -4,6 +4,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.enums.UserRole;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import org.hibernate.validator.constraints.br.CPF;
 
@@ -53,9 +54,17 @@ public class User {
     private String photoUrl;
 
     @Column(name = "phone_number", nullable = true)
+    @Pattern(
+            regexp = "^\\(?(\\d{2})\\)?[\\s-]?(\\d{4,5})[\\s-]?(\\d{4})$",
+            message = "Invalid phone number. Use (XX) XXXX-XXXX ou (XX) 9XXXX-XXXX"
+    )
     private String phoneNumber;
 
     @Column(name = "rg_number", nullable = false)
+    @Pattern(
+            regexp = "^([0-9]{1,2}\\.?[0-9]{3}\\.?[0-9]{3}-?[0-9Xx])|([0-9]{8,10})$",
+            message = "Invalid ID. Use XX.XXX.XXX-X ou XXXXXXXX"
+    )
     private String rgNumber;
 
     public boolean isManager() {return this.role.equals(UserRole.MANAGER);}

@@ -10,7 +10,6 @@ import {
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 
-// Interface para o payload decodificado do token
 interface DecodedToken {
     sub: string;
     roles: string[];
@@ -18,13 +17,11 @@ interface DecodedToken {
     exp: number;
 }
 
-// Interface para os dados do usuário
 interface User {
     email: string;
     roles: string[];
 }
 
-// Interface para o valor do contexto
 interface AuthContextType {
     user: User | null;
     token: string | null;

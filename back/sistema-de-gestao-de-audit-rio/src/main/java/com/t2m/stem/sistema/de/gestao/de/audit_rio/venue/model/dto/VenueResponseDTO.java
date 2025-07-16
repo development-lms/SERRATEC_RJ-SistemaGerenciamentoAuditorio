@@ -1,7 +1,9 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 
+import java.util.List;
 import java.util.UUID;
 
 public record VenueResponseDTO(
@@ -11,7 +13,10 @@ public record VenueResponseDTO(
         String size,
         String image,
         Boolean parking,
-        Integer minimumHoursToCancel
+        Integer minimumHoursToCancel,
+        VenueType venueType,
+        boolean divisible,
+        List<OpeningHoursDTO> openingHours
 ) {
     public static VenueResponseDTO from(Venue venue) {
         return new VenueResponseDTO(
@@ -21,7 +26,12 @@ public record VenueResponseDTO(
                 venue.getSize(),
                 venue.getImage(),
                 venue.getParking(),
-                venue.getMinimumHoursToCancel()
+                venue.getMinimumHoursToCancel(),
+                venue.getVenueType(),
+                venue.isDivisible(),
+                venue.getOpeningHours().stream()
+                        .map(OpeningHoursDTO::from)
+                        .toList()
         );
     }
 }

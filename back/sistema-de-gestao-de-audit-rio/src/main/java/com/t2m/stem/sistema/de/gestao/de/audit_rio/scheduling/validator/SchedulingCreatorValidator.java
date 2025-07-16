@@ -7,6 +7,8 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.OpeningHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
@@ -30,7 +32,17 @@ public class SchedulingCreatorValidator {
     private VenueService venueService;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
-    private     OpeningHoursRepository openingHoursRepository;
+    private OpeningHoursRepository openingHoursRepository;
+    private UserValidator userValidator;
+
+    public void validateCompanyIsActive(){
+        User user = userValidator.getAuthenticatedUser();
+
+        if (user.getCompany().isDeleted()) {
+            throw new IllegalStateException(
+                    "This user's company is disabled; new scheduling cannot be created.");
+        }
+    }
 
     public void validateStartAt(SchedulingRegisterRequestDTO requestDTO, Venue venue){
         int minAdvanceHours = venue.getMinimumHoursToCancel() != null ? venue.getMinimumHoursToCancel() : 96;
