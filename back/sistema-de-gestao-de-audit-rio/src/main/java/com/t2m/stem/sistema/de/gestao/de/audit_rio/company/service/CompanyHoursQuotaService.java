@@ -14,7 +14,7 @@ import java.util.UUID;
 public class CompanyHoursQuotaService {
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
 
-    public void addAdditionalHours(UUID companyId, int hours) {
+    public void addAdditionalHours(UUID companyId, double hours) {
         if (hours <= 0) {
             throw new IllegalArgumentException("Additional hours must be greater than zero");
         }
@@ -28,12 +28,12 @@ public class CompanyHoursQuotaService {
         companyHoursQuotaRepository.save(quota);
     }
 
-    public void releaseHours(Company company, int hours) {
+    public void releaseHours(Company company, double hours) {
         CompanyHoursQuota quota = getQuota(company);
-        int consumedHours = quota.getConsumedHours();
-        int result = consumedHours - hours;
+        double consumedHours = quota.getConsumedHours();
+        double result = consumedHours - hours;
 
-        int updated;
+        double updated;
         if (result < 0) {
             updated = 0;
         } else {

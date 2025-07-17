@@ -7,9 +7,9 @@ import java.util.UUID;
 
 public record CompanyQuotaResponseDTO(
         UUID companyId,
-        int monthlyLimitHours,
-        int consumedHours,
-        int additionalHoursApproved,
+        double monthlyLimitHours,
+        double consumedHours,
+        double additionalHoursApproved,
         LocalDateTime updatedAt
 ) {
     public static CompanyQuotaResponseDTO from(CompanyHoursQuota companyQuota) {

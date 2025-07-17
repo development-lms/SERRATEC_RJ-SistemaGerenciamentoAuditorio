@@ -10,9 +10,9 @@ public record CompanyWithQuotaResponseDTO(
         String name,
         String email,
         String cnpj,
-        Integer monthlyLimitHours,
-        Integer consumedHours,
-        Integer additionalHoursApproved
+        double monthlyLimitHours,
+        double consumedHours,
+        double additionalHoursApproved
 
 ) {
     public static CompanyWithQuotaResponseDTO from(CompanyHoursQuota quota) {

@@ -187,17 +187,17 @@ public class SchedulingUpdateValidator {
         CompanyHoursQuota quota = companyHoursQuotaRepository.findByCompanyId(company.getCompanyId())
                 .orElseThrow(() -> new NotFoundException("Hours quota not found for this company"));
 
-        int oldHours = calculateHours(existingRequest);
-        int newHours = calculateNewScheduleHours(newRequestDTO, venue);
-        int timeDifference = newHours - oldHours;
+        double oldHours = calculateHours(existingRequest);
+        double newHours = calculateNewScheduleHours(newRequestDTO, venue);
+        double timeDifference = newHours - oldHours;
 
         if (timeDifference <= 0) return;
 
-        int availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved() - quota.getConsumedHours();
+        double availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved() - quota.getConsumedHours();
 
         if (timeDifference > availableHours) {
             throw new IllegalArgumentException(
-                    String.format("Company quota exceeded. Available: %dh, Required: %dh", availableHours, timeDifference)
+                    String.format("Company quota exceeded. Available: %.2fh, Required: %.2fh", availableHours, timeDifference)
             );
         }
 
@@ -222,9 +222,9 @@ public class SchedulingUpdateValidator {
         return (int) Duration.between(dto.startAt(), dto.endAt()).toHours();
     }
 
-    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, int newHours, LocalDateTime startAt, UUID companyId) {
-        int used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
-        int limit;
+    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours, LocalDateTime startAt, UUID companyId) {
+        double used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
+        double limit;
 
         switch (venueType) {
             case AUDITORIUM:

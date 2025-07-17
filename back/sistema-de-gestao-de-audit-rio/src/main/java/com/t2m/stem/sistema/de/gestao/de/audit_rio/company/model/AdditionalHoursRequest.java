@@ -15,7 +15,7 @@ public class AdditionalHoursRequest {
     private UUID additionalHoursRequestId;
     private UUID companyId;
     private UUID requesterId;
-    private int requestedHours;
+    private double requestedHours;
     private String justification;
 
     @Enumerated(EnumType.STRING)

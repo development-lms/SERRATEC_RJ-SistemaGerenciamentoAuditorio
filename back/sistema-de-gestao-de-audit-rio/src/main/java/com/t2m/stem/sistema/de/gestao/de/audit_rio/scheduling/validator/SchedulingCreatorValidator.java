@@ -165,11 +165,11 @@ public class SchedulingCreatorValidator {
         CompanyHoursQuota quota = companyHoursQuotaRepository.findByCompanyId(company.getCompanyId())
                 .orElseThrow(() -> new NotFoundException("Hours quota not found for this company"));
 
-        int newHours = calculateNewScheduleHours(requestDTO, venue);
+        double newHours = calculateNewScheduleHours(requestDTO, venue);
 
         if (quota.getConsumedHours() + newHours > quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved()) {
             throw new IllegalArgumentException(
-                    String.format("Global limit exceeded. Available: %dh (Limit: %dh + Extras: %dh)",
+                    String.format("Global limit exceeded. Available: %.2fh (Limit: %.2fh + Extras: %.2fh)",
                             (quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved() - quota.getConsumedHours()),
                             quota.getMonthlyLimitHours(),
                             quota.getAdditionalHoursApproved())
@@ -188,19 +188,21 @@ public class SchedulingCreatorValidator {
         companyHoursQuotaRepository.save(quota);
     }
 
-    private int calculateNewScheduleHours(SchedulingRegisterRequestDTO dto, Venue venue) {
+    private double calculateNewScheduleHours(SchedulingRegisterRequestDTO dto, Venue venue) {
         if (venue.getVenueType() == VenueType.AUDITORIUM) {
             if (dto.BookingPeriod() == null) {
                 throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
             }
             return dto.BookingPeriod().getDurationInHours();
         }
-        return (int) Duration.between(dto.startAt(), dto.endAt()).toHours();
+        Duration duration = Duration.between(dto.startAt(), dto.endAt());
+        return duration.toMinutes() / 60.0;
     }
 
-    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, int newHours, LocalDateTime startAt, UUID companyId) {
-        int used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
-        int limit;
+    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours,
+                                        LocalDateTime startAt, UUID companyId) {
+        double used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
+        double limit;
 
         switch (venueType) {
             case AUDITORIUM:
@@ -217,12 +219,12 @@ public class SchedulingCreatorValidator {
         }
         if (used + newHours > limit) {
             throw new IllegalArgumentException(
-                    String.format("%s limit exceeded. Used: %dh/%dh", venueType.name(), used, limit)
+                    String.format("%s limit exceeded. Used: %.2fh / %.2fh", venueType.name(), used, limit)
             );
         }
     }
 
-    private int getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
+    private double getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
         LocalDateTime startOfMonth = referenceDate.withDayOfMonth(1).withHour(0).withMinute(0);
         LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusSeconds(1);
 
@@ -230,15 +232,16 @@ public class SchedulingCreatorValidator {
                 .findByCompanyIdAndVenueTypeAndDateRange(companyId, venueType, startOfMonth, endOfMonth);
 
         return monthlySchedules.stream()
-                .mapToInt(this::calculateHours)
+                .mapToDouble(this::calculateHours)
                 .sum();
     }
 
-    private int calculateHours(SchedulingRegisterRequest scheduling) {
+    private double calculateHours(SchedulingRegisterRequest scheduling) {
         if (scheduling.getVenue().getVenueType() == VenueType.AUDITORIUM) {
             return scheduling.getBookingPeriod().getDurationInHours(); // Exige que tenha bookPeriod no banco.
         }
-        return (int) Duration.between(scheduling.getStartAt(), scheduling.getEndAt()).toHours();
+        Duration duration = Duration.between(scheduling.getStartAt(), scheduling.getEndAt());
+        return duration.toMinutes() / 60.0;
     }
 
     public void validateSubVenueAvailability(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
