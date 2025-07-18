@@ -2,7 +2,9 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.MonthlyUsageCompanyHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
@@ -35,6 +37,7 @@ public class SchedulingUpdateValidator {
     private UserValidator userValidator;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private OpeningHoursRepository openingHoursRepository;
+    private MonthlyUsageCompanyHoursRepository monthlyUsageRepository;
 
     public void validateBeforeApproval(SchedulingRegisterRequest schedulingRegisterRequest){
         if (schedulingRegisterRequest.getStatus() != SchedulingRequestStatus.PENDING){
@@ -193,7 +196,7 @@ public class SchedulingUpdateValidator {
 
         if (timeDifference <= 0) return;
 
-        double availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved() - quota.getConsumedHours();
+        double availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved();
 
         if (timeDifference > availableHours) {
             throw new IllegalArgumentException(
@@ -222,39 +225,62 @@ public class SchedulingUpdateValidator {
         return (int) Duration.between(dto.startAt(), dto.endAt()).toHours();
     }
 
-    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours, LocalDateTime startAt, UUID companyId) {
-        double used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
-        double limit;
+//    private void validateVenueTypeLimitt(CompanyHoursQuota quota, VenueType venueType, double newHours, LocalDateTime startAt, UUID companyId) {
+//        double used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
+//        double limit;
+//
+//        switch (venueType) {
+//            case AUDITORIUM:
+//                limit = quota.getMaxMonthlyHoursAuditorium();
+//                break;
+//            case MEETING_ROOM:
+//                limit = quota.getMaxMonthlyHoursMeetingRoom();
+//                break;
+//            case COWORKING:
+//                limit = quota.getMaxMonthlyHoursCoworking();
+//                break;
+//            default:
+//                return;
+//        }
+//        if (used + newHours > limit) {
+//            throw new IllegalArgumentException(
+//                    String.format("%s limit exceeded. Used: %dh/%dh", venueType.name(), used, limit)
+//            );
+//        }
+//    }
 
-        switch (venueType) {
-            case AUDITORIUM:
-                limit = quota.getMaxMonthlyHoursAuditorium();
-                break;
-            case MEETING_ROOM:
-                limit = quota.getMaxMonthlyHoursMeetingRoom();
-                break;
-            case COWORKING:
-                limit = quota.getMaxMonthlyHoursCoworking();
-                break;
-            default:
-                return;
-        }
+    private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours,
+                                        LocalDateTime startAt, UUID companyId) {
+        int year = startAt.getYear();
+        int month = startAt.getMonthValue();
+
+        double used = monthlyUsageRepository
+                .findByCompanyIdAndYearAndMonthAndVenueType(companyId, year, month, venueType)
+                .map(MonthlyUsageCompanyHours::getUsedHours)
+                .orElse(0.0);
+
+        double limit = switch (venueType) {
+            case AUDITORIUM -> quota.getMaxMonthlyHoursAuditorium();
+            case MEETING_ROOM -> quota.getMaxMonthlyHoursMeetingRoom();
+            case COWORKING -> quota.getMaxMonthlyHoursCoworking();
+        };
+
         if (used + newHours > limit) {
             throw new IllegalArgumentException(
-                    String.format("%s limit exceeded. Used: %dh/%dh", venueType.name(), used, limit)
+                    String.format("%s limit exceeded. Used: %.2fh / %.2fh", venueType, used + newHours, limit)
             );
         }
     }
 
-    private int getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
-        LocalDateTime startOfMonth = referenceDate.withDayOfMonth(1).withHour(0).withMinute(0);
-        LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusSeconds(1);
-
-        List<SchedulingRegisterRequest> monthlySchedules = schedulingRegisterRequestRepository
-                .findByCompanyIdAndVenueTypeAndDateRange(companyId, venueType, startOfMonth, endOfMonth);
-
-        return monthlySchedules.stream()
-                .mapToInt(this::calculateHours)
-                .sum();
-    }
+//    private int getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
+//        LocalDateTime startOfMonth = referenceDate.withDayOfMonth(1).withHour(0).withMinute(0);
+//        LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusSeconds(1);
+//
+//        List<SchedulingRegisterRequest> monthlySchedules = schedulingRegisterRequestRepository
+//                .findByCompanyIdAndVenueTypeAndDateRange(companyId, venueType, startOfMonth, endOfMonth);
+//
+//        return monthlySchedules.stream()
+//                .mapToInt(this::calculateHours)
+//                .sum();
+//    }
 }
