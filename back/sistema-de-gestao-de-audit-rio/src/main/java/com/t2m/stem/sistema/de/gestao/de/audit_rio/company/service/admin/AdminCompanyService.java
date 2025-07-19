@@ -2,19 +2,24 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.MonthlyUsageCompanyHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +29,7 @@ public class AdminCompanyService {
     private CompanyRepository companyRepository;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private UserValidator userValidator;
+    private MonthlyUsageCompanyHoursRepository monthlyUsageCompanyHoursRepository;
 
     public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
         userValidator.validateAdminAccess();
@@ -55,19 +61,18 @@ public class AdminCompanyService {
         userValidator.validateAdminAccess();
 
         Company company = new Company();
-
         company.setName(requestDTO.name());
         company.setEmail(requestDTO.email());
         company.setCnpj(requestDTO.cnpj());
-
         company = companyRepository.save(company);
 
         CompanyHoursQuota quota = new CompanyHoursQuota();
         quota.setCompany(company);
         quota.setMonthlyLimitHours(requestDTO.monthlyLimitHours());
-        quota.setConsumedHours(requestDTO.consumedHours());
         quota.setAdditionalHoursApproved(requestDTO.additionalHoursApproved());
         companyHoursQuotaRepository.save(quota);
+
+        createMonthlyUsagesHours(company);
 
         return CompanyResponseDTO.from(company);
     }
@@ -104,5 +109,20 @@ public class AdminCompanyService {
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
         companyRepository.deleteById(companyId);
+    }
+
+    private void createMonthlyUsagesHours(Company company) {
+        YearMonth currentMonth = YearMonth.now();
+
+        for (VenueType venueType : VenueType.values()) {
+            MonthlyUsageCompanyHours monthlyUsage = new MonthlyUsageCompanyHours();
+            monthlyUsage.setCompany(company);
+            monthlyUsage.setVenueType(venueType);
+            monthlyUsage.setUsageMonth(currentMonth);
+            monthlyUsage.setUsedHours(0.0);
+            monthlyUsage.setUpdatedAt(LocalDateTime.now());
+
+            monthlyUsageCompanyHoursRepository.save(monthlyUsage);
+        }
     }
 }

@@ -3,16 +3,19 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.UUID;
 
 @Service
 @AllArgsConstructor
 public class CompanyHoursQuotaService {
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
+    private MonthlyUsageCompanyHoursRepository monthlyUsageCompanyHoursRepository;
 
     public void addAdditionalHours(UUID companyId, double hours) {
         if (hours <= 0) {
@@ -28,25 +31,18 @@ public class CompanyHoursQuotaService {
         companyHoursQuotaRepository.save(quota);
     }
 
-    public void releaseHours(Company company, double hours) {
-        CompanyHoursQuota quota = getQuota(company);
-        double consumedHours = quota.getConsumedHours();
-        double result = consumedHours - hours;
+    public void updateConsumedHoursForCurrentMonth(Company company) {
+        YearMonth currentMonth = YearMonth.now();
 
-        double updated;
-        if (result < 0) {
-            updated = 0;
-        } else {
-            updated = result;
-        }
+        double totalUsed = monthlyUsageCompanyHoursRepository
+                .getTotalUsedHoursInMonth(company.getCompanyId(), currentMonth);
 
-        quota.setConsumedHours(updated);
+        CompanyHoursQuota quota = companyHoursQuotaRepository.findByCompanyId(company.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Quota not found"));
+
+        quota.setConsumedHours(totalUsed);
         quota.setUpdatedAt(LocalDateTime.now());
-        companyHoursQuotaRepository.save(quota);
-    }
 
-    private CompanyHoursQuota getQuota(Company company) {
-        return companyHoursQuotaRepository.findByCompany(company)
-                .orElseThrow(() -> new RuntimeException("Company quota not found"));
+        companyHoursQuotaRepository.save(quota);
     }
 }

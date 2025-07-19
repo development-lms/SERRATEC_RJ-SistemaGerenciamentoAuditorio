@@ -16,7 +16,8 @@ public class CompanyHoursQuota {
     private double maxMonthlyHoursAuditorium = 12;
     private double maxMonthlyHoursMeetingRoom = 12.0;
     private double maxMonthlyHoursCoworking = 12;
-//    private double consumedHours;
+    private double consumedHours;
+
     private double additionalHoursApproved;
     private LocalDateTime updatedAt;
 

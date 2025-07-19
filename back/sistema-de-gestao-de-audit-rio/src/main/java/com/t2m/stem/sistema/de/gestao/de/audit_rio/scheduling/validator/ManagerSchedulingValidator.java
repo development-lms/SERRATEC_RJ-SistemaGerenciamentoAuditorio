@@ -5,7 +5,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRe
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import lombok.AllArgsConstructor;
@@ -33,9 +32,6 @@ public class ManagerSchedulingValidator{
         } else {
             schedulingCreatorValidator.validateVenueAvailability(schedulingRegisterRequestDTO, venue);
         }
-
-        User currentUser = userValidator.getAuthenticatedUser();
-        schedulingCreatorValidator.validateCompanyQuota(schedulingRegisterRequestDTO, venue, currentUser.getCompany());
     }
 
     public void managerValidateForUpdate(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO, Venue venue){

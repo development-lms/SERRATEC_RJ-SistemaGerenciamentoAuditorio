@@ -21,8 +21,9 @@ VALUES
         false
     );
 
-INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id,
-                                 max_monthly_hours_auditorium, max_monthly_hours_coworking, max_monthly_hours_meeting_room)
+INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved,
+                                 company_id, max_monthly_hours_auditorium, max_monthly_hours_coworking,
+                                 max_monthly_hours_meeting_room)
 VALUES
     (
              '38a83e3e-3efe-44fe-8615-9aa5ea935f8b',
@@ -35,21 +36,38 @@ VALUES
              12
     );
 
--- INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved, company_id,
---                                  max_monthly_hours_auditorium, max_monthly_hours_coworking, max_monthly_hours_meeting_room)
--- VALUES
---     (
---         'e3b45cf0-9a31-49d6-8b6a-98cf8c6b6a77',
---         20,
---         5,
---         2,
---         'db72b375-bd1b-4257-91ca-040fdd807f55',
---         12,
---         12,
---         12
---     );
-
-
+INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, usage_month, used_hours, venue_type, company_id
+) VALUES
+      ('a1b2c3d4-e5f6-4789-9012-345678901234', '2024-07-01', 0.0, 'AUDITORIUM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
+      ('b2c3d4e5-f6a7-4890-1234-567890123456', '2024-07-01', 0.0, 'MEETING_ROOM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
+      ('c3d4e5f6-a7b8-4901-2345-678901234567', '2024-07-01', 0.0, 'COWORKING', 'db72b375-bd1b-4257-91ca-040fdd807f55');
+--
+-- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, month, used_hours, venue_type, company_id)
+-- VALUES (
+--              'a1b2c3d4-e5f6-4789-9012-345678901234',
+--              '2024-07-01',
+--              5.5,
+--              'AUDITORIUM',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55'
+--          );
+--
+-- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, month, used_hours, venue_type, company_id)
+-- VALUES (
+--              'b2c3d4e5-f6a7-4890-1234-567890123456',
+--              '2024-07-01',
+--              3.25,
+--              'MEETING_ROOM',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55'
+--          );
+--
+-- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, month, used_hours, venue_type, company_id)
+-- VALUES (
+--              'c3d4e5f6-a7b8-4901-2345-678901234567',
+--              '2024-07-01',
+--              8.0,
+--              'COWORKING',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55'
+--          );
 
 INSERT INTO accessibility (accessibility_id, access_ramp, elevator, accessible_bathroom, accessible_parking,
                            directional_tactile_flooring, braille_signage, audio_guidance_system)

@@ -7,7 +7,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHou
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
@@ -21,10 +20,7 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.DayOfWeek;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,7 +29,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class SchedulingUpdateValidator {
     private SchedulingRegisterRequestRepository schedulingRegisterRequestRepository;
-    private VenueService venueService;
     private UserValidator userValidator;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
     private OpeningHoursRepository openingHoursRepository;
@@ -196,7 +191,13 @@ public class SchedulingUpdateValidator {
 
         if (timeDifference <= 0) return;
 
-        double availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved();
+        YearMonth currentMonth = YearMonth.from(newRequestDTO.startAt());
+
+        double consumedHours = monthlyUsageRepository.findByCompany_CompanyIdAndUsageMonth(company.getCompanyId(), currentMonth)
+                .map(MonthlyUsageCompanyHours::getUsedHours)
+                .orElse(0.0);
+
+        double availableHours = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved() - consumedHours;
 
         if (timeDifference > availableHours) {
             throw new IllegalArgumentException(
@@ -204,58 +205,35 @@ public class SchedulingUpdateValidator {
             );
         }
 
-        validateVenueTypeLimit(quota, venue.getVenueType(), timeDifference, newRequestDTO.startAt(), company.getCompanyId());
-
+        validateVenueTypeLimit(quota, venue.getVenueType(), timeDifference,
+                newRequestDTO.startAt(), company.getCompanyId());
     }
 
-    private int calculateHours(SchedulingRegisterRequest scheduling) {
+    private double calculateHours(SchedulingRegisterRequest scheduling) {
         if (scheduling.getVenue().getVenueType() == VenueType.AUDITORIUM) {
-            return scheduling.getBookingPeriod().getDurationInHours(); // Exige que tenha bookPeriod no banco.
+            return scheduling.getBookingPeriod().getDurationInHours();
         }
-        return (int) Duration.between(scheduling.getStartAt(), scheduling.getEndAt()).toHours();
+        Duration duration = Duration.between(scheduling.getStartAt(), scheduling.getEndAt());
+        return duration.toMinutes() / 60.0;
     }
 
-    private int calculateNewScheduleHours(SchedulingUpdateDTO dto, Venue venue) {
+    private double calculateNewScheduleHours(SchedulingUpdateDTO dto, Venue venue) {
         if (venue.getVenueType() == VenueType.AUDITORIUM) {
             if (dto.BookingPeriod() == null) {
                 throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
             }
             return dto.BookingPeriod().getDurationInHours();
         }
-        return (int) Duration.between(dto.startAt(), dto.endAt()).toHours();
+        Duration duration = Duration.between(dto.startAt(), dto.endAt());
+        return duration.toMinutes() / 60.0;
     }
-
-//    private void validateVenueTypeLimitt(CompanyHoursQuota quota, VenueType venueType, double newHours, LocalDateTime startAt, UUID companyId) {
-//        double used = getMonthlyHoursByVenueType(companyId, venueType, startAt);
-//        double limit;
-//
-//        switch (venueType) {
-//            case AUDITORIUM:
-//                limit = quota.getMaxMonthlyHoursAuditorium();
-//                break;
-//            case MEETING_ROOM:
-//                limit = quota.getMaxMonthlyHoursMeetingRoom();
-//                break;
-//            case COWORKING:
-//                limit = quota.getMaxMonthlyHoursCoworking();
-//                break;
-//            default:
-//                return;
-//        }
-//        if (used + newHours > limit) {
-//            throw new IllegalArgumentException(
-//                    String.format("%s limit exceeded. Used: %dh/%dh", venueType.name(), used, limit)
-//            );
-//        }
-//    }
 
     private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours,
                                         LocalDateTime startAt, UUID companyId) {
-        int year = startAt.getYear();
-        int month = startAt.getMonthValue();
+        YearMonth yearMonth = YearMonth.from(startAt);
 
         double used = monthlyUsageRepository
-                .findByCompanyIdAndYearAndMonthAndVenueType(companyId, year, month, venueType)
+                .findByCompany_CompanyIdAndUsageMonthAndVenueType(companyId, yearMonth, venueType)
                 .map(MonthlyUsageCompanyHours::getUsedHours)
                 .orElse(0.0);
 
@@ -271,16 +249,4 @@ public class SchedulingUpdateValidator {
             );
         }
     }
-
-//    private int getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
-//        LocalDateTime startOfMonth = referenceDate.withDayOfMonth(1).withHour(0).withMinute(0);
-//        LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusSeconds(1);
-//
-//        List<SchedulingRegisterRequest> monthlySchedules = schedulingRegisterRequestRepository
-//                .findByCompanyIdAndVenueTypeAndDateRange(companyId, venueType, startOfMonth, endOfMonth);
-//
-//        return monthlySchedules.stream()
-//                .mapToInt(this::calculateHours)
-//                .sum();
-//    }
 }

@@ -2,6 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.collabora
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.MonthlyUsageCompanyHoursService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory.SchedulingFactory;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
@@ -26,7 +27,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,6 +41,7 @@ public class CollaboratorSchedulingService {
     private UserValidator userValidator;
     private CompanyHoursQuotaService companyHoursQuotaService;
     private SchedulingPermissionValidator schedulingPermissionValidator;
+    private MonthlyUsageCompanyHoursService monthlyUsageCompanyHoursService;
 
     public Page<SchedulingResponseDTO> getAllScheduling(Pageable pageable) {
         User currentUser = userValidator.getAuthenticatedUser();
@@ -90,6 +91,7 @@ public class CollaboratorSchedulingService {
 
         SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
         SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
+        companyHoursQuotaService.updateConsumedHoursForCurrentMonth(currentUser.getCompany());
 
         return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
     }
@@ -97,18 +99,34 @@ public class CollaboratorSchedulingService {
     @Transactional
     public SchedulingRegisterResponseDTO schedulingUpdateRequest(UUID schedulingId,
                                                                  SchedulingUpdateDTO schedulingUpdateDTO) {
+
         SchedulingRegisterRequest schedulingRequest = schedulingRegisterRequestRepository.findById(schedulingId)
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
 
         schedulingPermissionValidator.ValidateAccessToSchedulingUpdates(schedulingRequest);
 
-        Venue venue;
-        if (schedulingUpdateDTO.venueId() != null) {
-            venue = venueService.findById(schedulingUpdateDTO.venueId());
-        }else {
-            venue = schedulingRequest.getVenue();
+        if (schedulingRequest.getScheduling() != null) {
+            throw new IllegalArgumentException("Cannot update request after it has been approved by a manager.");
         }
+
+        Venue venue = schedulingUpdateDTO.venueId() != null
+                ? venueService.findById(schedulingUpdateDTO.venueId())
+                : schedulingRequest.getVenue();
+
         schedulingValidator.validateForUpdate(schedulingId, schedulingUpdateDTO, venue);
+
+        double oldHours = monthlyUsageCompanyHoursService.calculateHours(
+                schedulingRequest.getStartAt(),
+                schedulingRequest.getEndAt(),
+                schedulingRequest.getVenue().getVenueType()
+        );
+
+        monthlyUsageCompanyHoursService.releaseUsedHours(
+                schedulingRequest.getCompany(),
+                schedulingRequest.getVenue().getVenueType(),
+                oldHours,
+                schedulingRequest.getStartAt()
+        );
 
         if (schedulingUpdateDTO.name() != null) {
             schedulingRequest.setName(schedulingUpdateDTO.name());
@@ -128,15 +146,27 @@ public class CollaboratorSchedulingService {
 
         schedulingRequest.setUpdateAt(LocalDateTime.now());
 
-        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(schedulingRequest);
+        double newHours = monthlyUsageCompanyHoursService.calculateHours(
+                schedulingRequest.getStartAt(),
+                schedulingRequest.getEndAt(),
+                schedulingRequest.getVenue().getVenueType()
+        );
 
-        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
+        monthlyUsageCompanyHoursService.saveOrUpdateMonthlyUsageRequest(
+                schedulingRequest.getCompany().getCompanyId(),
+                schedulingRequest.getStartAt(),
+                schedulingRequest.getVenue().getVenueType(),
+                newHours
+        );
+
+        SchedulingRegisterRequest updatedRequest = schedulingRegisterRequestRepository.save(schedulingRequest);
+        companyHoursQuotaService.updateConsumedHoursForCurrentMonth(userValidator.getAuthenticatedUser().getCompany());
+        return SchedulingRegisterResponseDTO.from(updatedRequest);
     }
 
     @Transactional
     public void schedulingDeleteRequest (UUID schedulingId){
         Scheduling scheduling = findBySchedulingId(schedulingId);
-
         schedulingPermissionValidator.validateAccessToSchedulingDelete(scheduling);
 
         SchedulingRegisterRequest schedulingRegisterRequest = scheduling.getRegisterRequest();
@@ -145,14 +175,22 @@ public class CollaboratorSchedulingService {
 
         schedulingValidator.validateForDelete(scheduling.getStartAt(), venue);
 
-        int durationHours = (int) ChronoUnit.HOURS.between(scheduling.getStartAt(), scheduling.getEndAt());
-        companyHoursQuotaService.releaseHours(company, durationHours);
+        double durationHours = monthlyUsageCompanyHoursService.calculateHours(scheduling.getStartAt(),
+                scheduling.getEndAt(), venue.getVenueType());
+
+        monthlyUsageCompanyHoursService.releaseUsedHours(
+                company,
+                venue.getVenueType(),
+                durationHours,
+                scheduling.getStartAt()
+        );
 
         schedulingRegisterRequest.setScheduling(null);
         schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
         schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
 
         schedulingRepository.delete(scheduling);
+        companyHoursQuotaService.updateConsumedHoursForCurrentMonth(userValidator.getAuthenticatedUser().getCompany());
     }
 
     private Scheduling findBySchedulingId(UUID schedulingId) {

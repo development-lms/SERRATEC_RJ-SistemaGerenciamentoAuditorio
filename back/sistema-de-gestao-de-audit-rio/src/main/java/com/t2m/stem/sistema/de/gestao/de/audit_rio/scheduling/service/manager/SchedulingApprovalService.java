@@ -1,6 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service.manager;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.MonthlyUsageCompanyHoursService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRejectedResponseDTO;
@@ -20,7 +20,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Service
@@ -30,7 +29,7 @@ public class SchedulingApprovalService {
     private SchedulingRepository schedulingRepository;
     private UserValidator userValidator;
     private SchedulingRejectedRequestRepository schedulingRejectedRequestRepository;
-    private CompanyHoursQuotaService companyHoursQuotaService;
+    private MonthlyUsageCompanyHoursService monthlyUsageCompanyHoursService;
 
     //TODO: Testar.
     @Transactional
@@ -60,7 +59,7 @@ public class SchedulingApprovalService {
         SchedulingRegisterRequest request = validateScheduling(id, schedulingRegisterRequestRepository);
         User user = userValidator.getAuthenticatedUser();
 
-        releaseCompanyHours(request);
+        monthlyUsageCompanyHoursService.releaseCompanyHours(request);
 
         SchedulingRejectedRequest rejectedRequest = buildRejectedRequest(request, dto, user);
         updateRegisterRequestAsRejected(request, dto, user);
@@ -69,11 +68,6 @@ public class SchedulingApprovalService {
         schedulingRegisterRequestRepository.save(request);
 
         return SchedulingRejectedResponseDTO.from(rejectedRequest);
-    }
-
-    private void releaseCompanyHours(SchedulingRegisterRequest request) {
-        int durationHours = (int) ChronoUnit.HOURS.between(request.getStartAt(), request.getEndAt());
-        companyHoursQuotaService.releaseHours(request.getCompany(), durationHours);
     }
 
     private Scheduling buildSchedulingFromRequest(SchedulingRegisterRequest request) {
