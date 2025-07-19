@@ -5,19 +5,17 @@ import java.util.List;
 import java.util.UUID;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+@Getter
 public class UserAuthenticated implements UserDetails {
     private final User user;
 
     public UserAuthenticated(User user) {
         this.user = user;
-    }
-
-    public User getUser() {
-        return user;
     }
 
     public String getCompanyCnpj() {
