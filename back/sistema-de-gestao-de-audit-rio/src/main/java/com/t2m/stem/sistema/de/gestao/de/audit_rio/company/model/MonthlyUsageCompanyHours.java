@@ -11,6 +11,10 @@ import java.util.UUID;
 
 @Data
 @Entity
+@Table(
+        name = "monthly_usage_company_hours",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"company_id", "usage_month", "venue_type"})
+)
 public class MonthlyUsageCompanyHours {
     @Id
     @GeneratedValue(generator = "UUID")

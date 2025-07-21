@@ -16,7 +16,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.repository.OpeningHoursRepository;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -55,47 +54,6 @@ public class SchedulingUpdateValidator {
             throw new IllegalArgumentException("End at date must be greater than start at date");
         }
     }
-//todo:
-//    public void validateOperatingHours(SchedulingUpdateDTO updateDTO, Venue venue) {
-//        if (updateDTO.subVenueId() != null && venue.isDivisible()) {
-//            SubVenue subVenue = venueService.findSubVenueOrThrow(updateDTO.subVenueId(), venue);
-//            validateTimeRange(
-//                    updateDTO,
-//                    updateDTO.startAt().toLocalTime(),
-//                    updateDTO.endAt().toLocalTime(),
-//                    subVenue.getOpeningTime(),
-//                    subVenue.getClosingTime()
-//            );
-//
-//        }else {
-//            validateTimeRange(
-//                    updateDTO,
-//                    updateDTO.startAt().toLocalTime(),
-//                    updateDTO.endAt().toLocalTime(),
-//                    venue.getOpeningTime(),
-//                    venue.getClosingTime()
-//            );
-//        }
-//    }
-
-    private void validateTimeRange(SchedulingUpdateDTO updateDTO,
-                                   LocalTime start,
-                                   LocalTime end,
-                                   LocalTime opening,
-                                   LocalTime closing) {
-
-        if (start.isBefore(opening)) {
-            throw new IllegalArgumentException("Start time must be after %s");
-        }
-        if (end.isAfter(closing)) {
-            throw new IllegalArgumentException("The end time must be before %s");
-        }
-        if (updateDTO.startAt().toLocalDate().equals(updateDTO.endAt().toLocalDate())) {
-            if (start.isAfter(end)) {
-                throw new IllegalArgumentException("End time cannot be before start time");
-            }
-        }
-    }
 
     private void validateTimeWithinOpeningHours(
             LocalTime start,
@@ -107,7 +65,7 @@ public class SchedulingUpdateValidator {
         );
 
         if (!isValid) {
-            throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours.");
+            throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours. sou eu");
         }
     }
 

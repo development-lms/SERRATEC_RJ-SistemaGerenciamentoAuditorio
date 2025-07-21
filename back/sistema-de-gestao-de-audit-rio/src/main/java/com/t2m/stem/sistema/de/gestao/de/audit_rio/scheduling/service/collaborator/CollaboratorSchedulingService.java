@@ -87,9 +87,10 @@ public class CollaboratorSchedulingService {
 
         userValidator.validateCollaborator(currentUser.getUserId());
 
-        schedulingValidator.validateForCreate(requestDTO, venue);
-
         SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
+
+        schedulingValidator.validateForCreate(scheduling, venue);
+
         SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
         companyHoursQuotaService.updateConsumedHoursForCurrentMonth(currentUser.getCompany());
 
