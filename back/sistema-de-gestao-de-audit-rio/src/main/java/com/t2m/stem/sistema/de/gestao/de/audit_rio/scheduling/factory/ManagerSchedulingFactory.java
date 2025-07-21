@@ -37,21 +37,16 @@ public class ManagerSchedulingFactory {
         schedulingRegisterRequest.setVenue(venue);
         schedulingRegisterRequest.setStatus(SchedulingRequestStatus.APPROVED);
 
-        if (requestDTO.subVenueId() != null) {
-            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
-            schedulingRegisterRequest.setSubVenue(subVenue);
-
-            if (venue.getVenueType() == VenueType.AUDITORIUM) {
-                if (requestDTO.BookingPeriod() == null) {
-                    throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
-                }
-                schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
+        if (venue.getVenueType() == VenueType.AUDITORIUM) {
+            if (requestDTO.bookingPeriod() == null) {
+                throw new IllegalArgumentException
+                        ("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
             }
+            schedulingRegisterRequest.setBookingPeriod(requestDTO.bookingPeriod());
 
             LocalDate date = requestDTO.startAt() != null
                     ? requestDTO.startAt().toLocalDate()
                     : LocalDate.now();
-
             DayOfWeek dayOfWeek = date.getDayOfWeek();
 
             List<OpeningHours> hours = venue.getOpeningHours().stream()
@@ -61,37 +56,56 @@ public class ManagerSchedulingFactory {
             if (hours.isEmpty()) {
                 throw new IllegalArgumentException("No opening hours configured for " + dayOfWeek + " at this venue.");
             }
+            LocalTime calculatedStartTime = null;
+            LocalTime calculatedEndTime = null;
 
-            OpeningHours opening = hours.get(0);
-
-            LocalTime openingTime = opening.getOpeningTime();
-            LocalTime closingTime = opening.getClosingTime();
-
-            LocalDateTime startAt;
-            LocalDateTime endAt;
-
-            switch (requestDTO.BookingPeriod()) {
+            switch (requestDTO.bookingPeriod()) {
                 case MORNING -> {
-                    startAt = LocalDateTime.of(date, openingTime);
-                    endAt = LocalDateTime.of(date, openingTime.plusHours(4));
+                    OpeningHours morningBlock = hours.stream()
+                            .filter(oh -> oh.getOpeningTime().isBefore(LocalTime.of(12, 0)))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalArgumentException
+                                    ("Morning opening hours not found for this day."));
+                    calculatedStartTime = morningBlock.getOpeningTime();
+                    calculatedEndTime = morningBlock.getOpeningTime().plusHours(4);
                 }
                 case AFTERNOON -> {
-                    startAt = LocalDateTime.of(date, closingTime.minusHours(4));
-                    endAt = LocalDateTime.of(date, closingTime);
+                    OpeningHours afternoonBlock = hours.stream()
+                            .filter(oh -> oh.getOpeningTime().isAfter(LocalTime.of(12, 0)))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalArgumentException
+                                    ("Afternoon opening hours not found for this day."));
+                    calculatedStartTime = afternoonBlock.getClosingTime().minusHours(4);
+                    calculatedEndTime = afternoonBlock.getClosingTime();
                 }
                 case FULL_TIME -> {
-                    startAt = LocalDateTime.of(date, openingTime);
-                    endAt = LocalDateTime.of(date, closingTime);
+                    LocalTime fullDayOpening =
+                            hours.stream().map(OpeningHours::getOpeningTime).min(LocalTime::compareTo).orElseThrow(
+                                    () -> new IllegalArgumentException("Full day opening hours not found."));
+
+                    LocalTime fullDayClosing = hours
+                            .stream()
+                            .map(OpeningHours::getClosingTime)
+                            .max(LocalTime::compareTo)
+                            .orElseThrow(() -> new IllegalArgumentException("Full day closing hours not found."));
+
+                    calculatedStartTime = fullDayOpening;
+                    calculatedEndTime = fullDayClosing;
                 }
                 default -> throw new IllegalArgumentException("Invalid booking period.");
             }
 
-            schedulingRegisterRequest.setStartAt(startAt);
-            schedulingRegisterRequest.setEndAt(endAt);
-            schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
+            schedulingRegisterRequest.setStartAt(LocalDateTime.of(date, calculatedStartTime));
+            schedulingRegisterRequest.setEndAt(LocalDateTime.of(date, calculatedEndTime));
+
         } else {
             schedulingRegisterRequest.setStartAt(requestDTO.startAt());
             schedulingRegisterRequest.setEndAt(requestDTO.endAt());
+        }
+
+        if (requestDTO.subVenueId() != null) {
+            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
+            schedulingRegisterRequest.setSubVenue(subVenue);
         }
 
         return schedulingRegisterRequest;

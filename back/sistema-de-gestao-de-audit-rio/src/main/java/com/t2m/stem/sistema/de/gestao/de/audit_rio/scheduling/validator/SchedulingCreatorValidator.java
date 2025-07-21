@@ -104,11 +104,6 @@ public class SchedulingCreatorValidator {
             LocalTime venueOpeningTime = oh.getOpeningTime();
             LocalTime venueClosingTime = oh.getClosingTime();
 
-            System.out.println("DEBUG validateTimeWithinOpeningHours: Agendamento: " + schedulingStart + " - " + schedulingEnd);
-            System.out.println("DEBUG validateTimeWithinOpeningHours: Bloco Venue: " + venueOpeningTime + " - " + venueClosingTime);
-            System.out.println("DEBUG validateTimeWithinOpeningHours: Condição 1 (Start >= Opening): " + (!schedulingStart.isBefore(venueOpeningTime)));
-            System.out.println("DEBUG validateTimeWithinOpeningHours: Condição 2 (End <= Closing): " + (!schedulingEnd.isAfter(venueClosingTime)));
-
             boolean startsAtOrAfterOpening = !schedulingStart.isBefore(venueOpeningTime);
             boolean endsAtOrBeforeClosing = !schedulingEnd.isAfter(venueClosingTime);
 
@@ -126,10 +121,6 @@ public class SchedulingCreatorValidator {
         DayOfWeek day = schedulingRequest.getStartAt().getDayOfWeek();
         LocalTime start = schedulingRequest.getStartAt().toLocalTime();
         LocalTime end = schedulingRequest.getEndAt().toLocalTime();
-
-        System.out.println("DEBUG Validator: Validating for Day: " + day);
-        System.out.println("DEBUG Validator: Scheduling Period: " + start + " - " + end);
-
 
         List<OpeningHours> openingHoursForDay = openingHoursRepository.findByVenue_VenueIdAndDayOfWeek(venue.getVenueId(), day);
 
@@ -204,7 +195,6 @@ public class SchedulingCreatorValidator {
         usage.setUsedHours(usage.getUsedHours() + addedHours);
         usage.setUpdatedAt(LocalDateTime.now());
         monthlyUsageRepository.save(usage);
-        System.out.println("After update - UsedHours: " + usage.getUsedHours());
     }
 
     private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours,

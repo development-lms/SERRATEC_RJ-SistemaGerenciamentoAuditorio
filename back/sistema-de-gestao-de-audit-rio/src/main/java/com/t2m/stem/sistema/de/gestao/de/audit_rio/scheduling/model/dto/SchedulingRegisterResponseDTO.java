@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SchedulingRegisterResponseDTO(
+        UUID schedulingId,
         String name,
         String description,
         LocalDateTime startAt,
@@ -21,11 +22,12 @@ public record SchedulingRegisterResponseDTO(
         UUID decidedBy,
         LocalDateTime decidedAt,
         String rejectionReason,
-        BookingPeriod BookingPeriod,
+        BookingPeriod bookingPeriod,
         LocalDateTime updateAt
 ) {
     public static SchedulingRegisterResponseDTO from(SchedulingRegisterRequest schedulingRegisterRequest){
         return new SchedulingRegisterResponseDTO(
+                schedulingRegisterRequest.getSchedulingId(),
                 schedulingRegisterRequest.getName(),
                 schedulingRegisterRequest.getDescription(),
                 schedulingRegisterRequest.getStartAt(),

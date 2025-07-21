@@ -40,7 +40,7 @@ public class SchedulingFactory {
         }
 
         if (venue.getVenueType() == VenueType.AUDITORIUM) {
-            if (requestDTO.BookingPeriod() == null) {
+            if (requestDTO.bookingPeriod() == null) {
                 throw new IllegalArgumentException
                         ("Choose a shift for your auditorium scheduling (morning, afternoon or full time).");
             }
@@ -67,7 +67,7 @@ public class SchedulingFactory {
             LocalDateTime startAt;
             LocalDateTime endAt;
 
-            switch (requestDTO.BookingPeriod()) {
+            switch (requestDTO.bookingPeriod()) {
                 case MORNING -> {
                     startAt = LocalDateTime.of(date, openingTime);
                     endAt = LocalDateTime.of(date, openingTime.plusHours(4));
@@ -85,7 +85,7 @@ public class SchedulingFactory {
 
             schedulingRegisterRequest.setStartAt(startAt);
             schedulingRegisterRequest.setEndAt(endAt);
-            schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
+            schedulingRegisterRequest.setBookingPeriod(requestDTO.bookingPeriod());
         } else {
             schedulingRegisterRequest.setStartAt(requestDTO.startAt());
             schedulingRegisterRequest.setEndAt(requestDTO.endAt());
