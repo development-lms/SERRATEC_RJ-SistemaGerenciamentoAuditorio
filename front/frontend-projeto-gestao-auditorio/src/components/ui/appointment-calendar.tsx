@@ -171,6 +171,7 @@ export default function AppointmentCalendar() {
             try {
                 const response = await axios.get<ApiPageResponse<Appointment>>(endpoint);
                 const fetchedAppointments = response.data?.content || [];
+
                 setAppointments(fetchedAppointments);
 
                 if (isAdmin) {
@@ -413,6 +414,7 @@ export default function AppointmentCalendar() {
                         return (
                             <div key={dayIndex} className="border-r last:border-r-0 relative">
                                 {timeSlots.map(time => <div key={time} className="h-16 border-b last:border-b-0"></div>)}
+                                
                                 {Object.values(appointmentsByVenue).flatMap(venueAppointments => {
                                     return venueAppointments.map((appointment, indexInSlot) => {
                                         const start = new Date(appointment.startAt);
@@ -421,7 +423,7 @@ export default function AppointmentCalendar() {
                                         const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
                                         const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
                                         const height = (durationInMinutes / 60) * 64;
-                                        const totalInSlot = venueAppointments.length > 1 ? venueAppointments.length : 1;
+                                        const totalInSlot = venueAppointments.length;
                                         const width = `${100 / totalInSlot}%`;
                                         const left = `${(100 / totalInSlot) * indexInSlot}%`;
                                         const color = hasRole('ROLE_ADMIN') ? getCompanyColor(appointment.companyId) : 'bg-blue-500';
@@ -528,7 +530,7 @@ export default function AppointmentCalendar() {
                     </div>
                 </div>
                 {hasRole('ROLE_ADMIN') && (
-                    <div className='mt-auto mb-6'>
+                    <div className='mb-6'>
                         <h2 className="text-sm font-medium text-gray-700 mb-2">Filtrar por Empresa</h2>
                         <Select value={companyFilter} onValueChange={setCompanyFilter}>
                             <SelectTrigger>
@@ -543,7 +545,7 @@ export default function AppointmentCalendar() {
                         </Select>
                     </div>
                 )}
-                <div className="mt-4">
+                <div className="mt-auto">
                     <h2 className="text-sm font-medium text-gray-700 mb-2">Próximos Agendamentos</h2>
                     <div className="space-y-2">
                         {filteredAppointments.length > 0 ? (
