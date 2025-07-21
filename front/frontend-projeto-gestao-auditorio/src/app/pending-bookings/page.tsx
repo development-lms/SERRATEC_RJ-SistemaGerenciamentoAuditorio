@@ -142,10 +142,6 @@ const BookingCard = ({
                             {getDuration()}
                         </span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <MapPin size={16} />
-                        <span>Venue ID: {booking.venueId.slice(0, 8)}...</span>
-                    </div>
                     {booking.BookingPeriod && (
                         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                             <FileText size={16} />
