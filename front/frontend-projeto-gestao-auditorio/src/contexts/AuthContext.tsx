@@ -13,6 +13,8 @@ import { jwtDecode } from 'jwt-decode';
 interface DecodedToken {
     sub: string;
     roles: string[];
+    cnpj: string;
+    companyId: string;
     iat: number;
     exp: number;
 }
@@ -20,6 +22,8 @@ interface DecodedToken {
 interface User {
     email: string;
     roles: string[];
+    cnpj: string;
+    companyId: string;
 }
 
 interface AuthContextType {
@@ -48,6 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     setUser({
                         email: decodedToken.sub,
                         roles: decodedToken.roles,
+                        cnpj: decodedToken.cnpj,
+                        companyId: decodedToken.companyId,
                     });
                 } else {
                     localStorage.removeItem('token');
@@ -66,7 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             localStorage.setItem('token', newToken);
             setToken(newToken);
-            setUser({ email: decodedToken.sub, roles: roles });
+            setUser({
+                email: decodedToken.sub,
+                roles: roles,
+                cnpj: decodedToken.cnpj,
+                companyId: decodedToken.companyId,
+            });
 
             if (roles.includes('ROLE_ADMIN')) {
                 router.push('/admin-dashboard');
