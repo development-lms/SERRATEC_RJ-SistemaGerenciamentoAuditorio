@@ -96,7 +96,7 @@ const venueFieldLabels: { [key: string]: string } = {
 export default function AdminDashboard() {
     const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-    const [darkMode, setDarkMode] = useState(false); 
+    const [darkMode, setDarkMode] = useState(false);
 
     const [venues, setVenues] = useState<Venue[]>([]);
     const [loading, setLoading] = useState(true);
@@ -109,62 +109,78 @@ export default function AdminDashboard() {
 
     const [selectedVenue, setSelectedVenue] = useState<Venue | null>(null);
     const [isEditing, setIsEditing] = useState(false);
-    const [editableVenueData, setEditableVenueData] = useState<Venue | null>(null);
+    const [editableVenueData, setEditableVenueData] = useState<Venue | null>(
+        null,
+    );
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchVenues = useCallback(async (page: number, size: number) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const authToken = localStorage.getItem('token');
+    const fetchVenues = useCallback(
+        async (page: number, size: number) => {
+            try {
+                setLoading(true);
+                setError(null);
+                const authToken = localStorage.getItem('token');
 
-            if (!authToken) {
-                console.error("Token de autenticação não encontrado no localStorage.");
-                localStorage.removeItem('token');
-                router.push('/');
-                setError('Token de autenticação não encontrado. Por favor, faça login.');
-                setLoading(false);
-                return;
-            }
-
-            const response = await axios.get<VenueResponse>(
-                `http://localhost:8080/admin/venue?page=${page}&size=${size}`,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                }
-            );
-
-            setVenues(response.data.content);
-            setCurrentPage(response.data.number);
-            setTotalServerPages(response.data.totalPages);
-            setTotalServerElements(response.data.totalElements);
-
-        } catch (err: any) {
-            if (axios.isAxiosError(err) && err.response) {
-                if (err.response.status === 401) {
-                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                if (!authToken) {
+                    console.error(
+                        'Token de autenticação não encontrado no localStorage.',
+                    );
                     localStorage.removeItem('token');
                     router.push('/');
-                    setError('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
-                } else {
-                    setError(`HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`);
+                    setError(
+                        'Token de autenticação não encontrado. Por favor, faça login.',
+                    );
+                    setLoading(false);
+                    return;
                 }
-            } else {
-                setError(err.message || 'Erro desconhecido ao carregar espaços.');
+
+                const response = await axios.get<VenueResponse>(
+                    `http://localhost:8080/admin/venue?page=${page}&size=${size}`,
+                    {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                    },
+                );
+
+                setVenues(response.data.content);
+                setCurrentPage(response.data.number);
+                setTotalServerPages(response.data.totalPages);
+                setTotalServerElements(response.data.totalElements);
+            } catch (err: any) {
+                if (axios.isAxiosError(err) && err.response) {
+                    if (err.response.status === 401) {
+                        console.error(
+                            'Erro 401: Não autorizado. Redirecionando para login.',
+                        );
+                        localStorage.removeItem('token');
+                        router.push('/');
+                        setError(
+                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                        );
+                    } else {
+                        setError(
+                            `HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`,
+                        );
+                    }
+                } else {
+                    setError(
+                        err.message || 'Erro desconhecido ao carregar espaços.',
+                    );
+                }
+                setVenues([]);
+                setTotalServerPages(1);
+                setTotalServerElements(0);
+            } finally {
+                setLoading(false);
             }
-            setVenues([]);
-            setTotalServerPages(1);
-            setTotalServerElements(0);
-        } finally {
-            setLoading(false);
-        }
-    }, [router]);
+        },
+        [router],
+    );
 
     useEffect(() => {
         fetchVenues(currentPage, itemsPerPage);
@@ -194,58 +210,69 @@ export default function AdminDashboard() {
         });
     };
 
-    const deleteVenue = useCallback(async (venueId: string) => {
-        const authToken = localStorage.getItem('token');
-        if (!authToken) {
-            alert('Você não está autenticado.');
-            router.push('/');
-            return;
-        }
-
-        const confirmDelete = window.confirm(`Tem certeza que deseja excluir o espaço ${selectedVenue?.name}?`);
-        if (!confirmDelete) return;
-
-        try {
-            const response = await axios.delete(
-                `http://localhost:8080/admin/venue/${venueId}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                    validateStatus: (status) => status >= 200 && status < 500,
-                }
-            );
-
-            if (response.status === 204) {
-                alert('Espaço excluído com sucesso!');
-                fetchVenues(currentPage, itemsPerPage);
-                closeVenueModal();
-                return;
-            }
-
-            if (response.status === 401) {
-                localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+    const deleteVenue = useCallback(
+        async (venueId: string) => {
+            const authToken = localStorage.getItem('token');
+            if (!authToken) {
+                alert('Você não está autenticado.');
                 router.push('/');
                 return;
             }
 
-            if (response.status >= 400) {
-                const errorData = response.data;
-                throw new Error(`Erro ao excluir espaço: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`);
-            }
+            const confirmDelete = window.confirm(
+                `Tem certeza que deseja excluir o espaço ${selectedVenue?.name}?`,
+            );
+            if (!confirmDelete) return;
 
-        } catch (err: any) {
-            console.error('Erro ao excluir espaço:', err);
-            if (axios.isAxiosError(err) && err.response) {
-                setError(err.response.data?.message || err.message);
-                alert(`Falha ao excluir espaço: ${err.response.data?.message || err.message}`);
-            } else {
-                setError(err.message || 'Erro desconhecido.');
-                alert(`Falha ao excluir espaço: ${err.message}`);
+            try {
+                const response = await axios.delete(
+                    `http://localhost:8080/admin/venue/${venueId}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                        validateStatus: (status) =>
+                            status >= 200 && status < 500,
+                    },
+                );
+
+                if (response.status === 204) {
+                    alert('Espaço excluído com sucesso!');
+                    fetchVenues(currentPage, itemsPerPage);
+                    closeVenueModal();
+                    return;
+                }
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    alert(
+                        'Sessão expirada ou não autorizada. Faça login novamente.',
+                    );
+                    router.push('/');
+                    return;
+                }
+
+                if (response.status >= 400) {
+                    const errorData = response.data;
+                    throw new Error(
+                        `Erro ao excluir espaço: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`,
+                    );
+                }
+            } catch (err: any) {
+                console.error('Erro ao excluir espaço:', err);
+                if (axios.isAxiosError(err) && err.response) {
+                    setError(err.response.data?.message || err.message);
+                    alert(
+                        `Falha ao excluir espaço: ${err.response.data?.message || err.message}`,
+                    );
+                } else {
+                    setError(err.message || 'Erro desconhecido.');
+                    alert(`Falha ao excluir espaço: ${err.message}`);
+                }
             }
-        }
-    }, [router, fetchVenues, currentPage, itemsPerPage, selectedVenue?.name]);
+        },
+        [router, fetchVenues, currentPage, itemsPerPage, selectedVenue?.name],
+    );
 
     const saveVenueChanges = useCallback(async () => {
         if (!editableVenueData) return;
@@ -264,10 +291,10 @@ export default function AdminDashboard() {
                 {
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
+                        Authorization: `Bearer ${authToken}`,
                     },
                     validateStatus: (status) => status >= 200 && status < 500,
-                }
+                },
             );
 
             if (response.status >= 200 && response.status < 300) {
@@ -280,21 +307,26 @@ export default function AdminDashboard() {
 
             if (response.status === 401) {
                 localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                alert(
+                    'Sessão expirada ou não autorizada. Faça login novamente.',
+                );
                 router.push('/');
                 return;
             }
 
             if (response.status >= 400) {
                 const errorData = response.data;
-                throw new Error(`Erro ao salvar alterações: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`);
+                throw new Error(
+                    `Erro ao salvar alterações: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`,
+                );
             }
-
         } catch (err: any) {
             console.error('Erro ao salvar alterações:', err);
             if (axios.isAxiosError(err) && err.response) {
                 setError(err.response.data?.message || err.message);
-                alert(`Falha ao salvar alterações: ${err.response.data?.message || err.message}`);
+                alert(
+                    `Falha ao salvar alterações: ${err.response.data?.message || err.message}`,
+                );
             } else {
                 setError(err.message || 'Erro desconhecido.');
                 alert(`Falha ao salvar alterações: ${err.message}`);
@@ -399,14 +431,17 @@ export default function AdminDashboard() {
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {venue.name.charAt(0).toUpperCase()}
+                                                {venue.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
                                             </div>
                                             <div>
                                                 <h2 className="text-xl font-bold">
                                                     {venue.name}
                                                 </h2>
                                                 <p className="text-sm">
-                                                    {venueFieldLabels.size}: {venue.size}
+                                                    {venueFieldLabels.size}:{' '}
+                                                    {venue.size}
                                                 </p>
                                             </div>
                                         </div>
@@ -422,22 +457,29 @@ export default function AdminDashboard() {
                                                 <span className="font-semibold">
                                                     {venueFieldLabels.parking}:
                                                 </span>{' '}
-                                                {venue.parking ? 'Disponível' : 'Não Disponível'}
+                                                {venue.parking
+                                                    ? 'Disponível'
+                                                    : 'Não Disponível'}
                                             </p>
                                             <p>
                                                 <span className="font-semibold">
-                                                    {venueFieldLabels.minimumHoursToCancel}:
+                                                    {
+                                                        venueFieldLabels.minimumHoursToCancel
+                                                    }
+                                                    :
                                                 </span>{' '}
-                                                {venue.minimumHoursToCancel} horas
+                                                {venue.minimumHoursToCancel}{' '}
+                                                horas
                                             </p>
                                         </div>
-                                        {venue.image && venue.image !== 'string' && (
-                                            <img
-                                                src={venue.image}
-                                                alt={venue.name}
-                                                className="w-full h-40 object-cover rounded-lg mt-2"
-                                            />
-                                        )}
+                                        {venue.image &&
+                                            venue.image !== 'string' && (
+                                                <img
+                                                    src={venue.image}
+                                                    alt={venue.name}
+                                                    className="w-full h-40 object-cover rounded-lg mt-2"
+                                                />
+                                            )}
                                     </div>
                                 ))}
                             </div>
@@ -453,23 +495,29 @@ export default function AdminDashboard() {
                                 >
                                     <ChevronLeft size={20} />
                                 </button>
-                                {Array.from({ length: totalServerPages }, (_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => paginate(i)}
-                                        disabled={loading}
-                                        className={`px-4 py-2 rounded-full ${
-                                            currentPage === i
-                                                ? 'bg-verde-t2m text-white'
-                                                : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
-                                        }`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
+                                {Array.from(
+                                    { length: totalServerPages },
+                                    (_, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => paginate(i)}
+                                            disabled={loading}
+                                            className={`px-4 py-2 rounded-full ${
+                                                currentPage === i
+                                                    ? 'bg-verde-t2m text-white'
+                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </button>
+                                    ),
+                                )}
                                 <button
                                     onClick={() => paginate(currentPage + 1)}
-                                    disabled={currentPage === totalServerPages - 1 || loading}
+                                    disabled={
+                                        currentPage === totalServerPages - 1 ||
+                                        loading
+                                    }
                                     className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
                                 >
                                     <ChevronRight size={20} />
@@ -512,7 +560,9 @@ export default function AdminDashboard() {
                                     </button>
                                 )}
                                 <button
-                                    onClick={() => deleteVenue(selectedVenue.venueId)}
+                                    onClick={() =>
+                                        deleteVenue(selectedVenue.venueId)
+                                    }
                                     className="p-2 rounded-full hover:bg-red-600/20"
                                 >
                                     <Trash2 size={20} />
@@ -523,7 +573,9 @@ export default function AdminDashboard() {
                         <div className="space-y-2 mb-4">
                             {/* venueId - Sempre somente leitura */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.venueId}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.venueId}:
+                                </strong>{' '}
                                 <input
                                     type="text"
                                     value={selectedVenue.venueId}
@@ -534,12 +586,19 @@ export default function AdminDashboard() {
 
                             {/* Nome */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.name}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.name}:
+                                </strong>{' '}
                                 {isEditing ? (
                                     <input
                                         type="text"
                                         value={editableVenueData.name}
-                                        onChange={(e) => updateEditableVenueField('name', e.target.value)}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'name',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
                                     />
                                 ) : (
@@ -551,12 +610,19 @@ export default function AdminDashboard() {
 
                             {/* Capacidade */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.capacity}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.capacity}:
+                                </strong>{' '}
                                 {isEditing ? (
                                     <input
                                         type="text"
                                         value={editableVenueData.capacity}
-                                        onChange={(e) => updateEditableVenueField('capacity', e.target.value)}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'capacity',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
                                     />
                                 ) : (
@@ -568,12 +634,19 @@ export default function AdminDashboard() {
 
                             {/* Tamanho */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.size}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.size}:
+                                </strong>{' '}
                                 {isEditing ? (
                                     <input
                                         type="text"
                                         value={editableVenueData.size}
-                                        onChange={(e) => updateEditableVenueField('size', e.target.value)}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'size',
+                                                e.target.value,
+                                            )
+                                        }
                                         className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
                                     />
                                 ) : (
@@ -585,12 +658,19 @@ export default function AdminDashboard() {
 
                             {/* Estacionamento */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.parking}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.parking}:
+                                </strong>{' '}
                                 {isEditing ? (
                                     <input
                                         type="checkbox"
                                         checked={editableVenueData.parking}
-                                        onChange={(e) => updateEditableVenueField('parking', e.target.checked)}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'parking',
+                                                e.target.checked,
+                                            )
+                                        }
                                         className="ml-2 w-5 h-5"
                                     />
                                 ) : (
@@ -602,7 +682,9 @@ export default function AdminDashboard() {
 
                             {/* Horas Mínimas para Cancelamento - Não editável */}
                             <div>
-                                <strong className="capitalize">{venueFieldLabels.minimumHoursToCancel}:</strong>{' '}
+                                <strong className="capitalize">
+                                    {venueFieldLabels.minimumHoursToCancel}:
+                                </strong>{' '}
                                 <input
                                     type="text"
                                     value={selectedVenue.minimumHoursToCancel}
@@ -613,25 +695,33 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Imagem do espaço */}
-                        {editableVenueData.image && editableVenueData.image !== 'string' && (
-                            <div className="mb-4">
-                                <strong className="capitalize">{venueFieldLabels.image}:</strong>{' '}
-                                {isEditing ? (
-                                    <input
-                                        type="text"
-                                        value={editableVenueData.image}
-                                        onChange={(e) => updateEditableVenueField('image', e.target.value)}
-                                        className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
-                                    />
-                                ) : (
-                                    <img
-                                        src={selectedVenue.image}
-                                        alt={selectedVenue.name}
-                                        className="h-40 rounded-lg object-cover mt-2 w-full"
-                                    />
-                                )}
-                            </div>
-                        )}
+                        {editableVenueData.image &&
+                            editableVenueData.image !== 'string' && (
+                                <div className="mb-4">
+                                    <strong className="capitalize">
+                                        {venueFieldLabels.image}:
+                                    </strong>{' '}
+                                    {isEditing ? (
+                                        <input
+                                            type="text"
+                                            value={editableVenueData.image}
+                                            onChange={(e) =>
+                                                updateEditableVenueField(
+                                                    'image',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
+                                        />
+                                    ) : (
+                                        <img
+                                            src={selectedVenue.image}
+                                            alt={selectedVenue.name}
+                                            className="h-40 rounded-lg object-cover mt-2 w-full"
+                                        />
+                                    )}
+                                </div>
+                            )}
                     </div>
                 </div>
             )}

@@ -72,8 +72,10 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [selectedCompanyQuota, setSelectedCompanyQuota] = useState<CompanyQuota | null>(null);
-    const [editableCompanyData, setEditableCompanyData] = useState<CompanyUpdatePayload | null>(null);
+    const [selectedCompanyQuota, setSelectedCompanyQuota] =
+        useState<CompanyQuota | null>(null);
+    const [editableCompanyData, setEditableCompanyData] =
+        useState<CompanyUpdatePayload | null>(null);
     const [isEditing, setIsEditing] = useState(false);
 
     useEffect(() => {
@@ -88,10 +90,14 @@ export default function AdminDashboard() {
             const authToken = localStorage.getItem('token');
 
             if (!authToken) {
-                console.error("Token de autenticação não encontrado no localStorage.");
+                console.error(
+                    'Token de autenticação não encontrado no localStorage.',
+                );
                 localStorage.removeItem('token');
                 router.push('/');
-                setError('Token de autenticação não encontrado. Por favor, faça login.');
+                setError(
+                    'Token de autenticação não encontrado. Por favor, faça login.',
+                );
                 setLoading(false);
                 return;
             }
@@ -101,25 +107,32 @@ export default function AdminDashboard() {
                 {
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
+                        Authorization: `Bearer ${authToken}`,
                     },
-                }
+                },
             );
 
             setCompanyQuotas(response.data);
-
         } catch (err: any) {
             if (axios.isAxiosError(err) && err.response) {
                 if (err.response.status === 401) {
-                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                    console.error(
+                        'Erro 401: Não autorizado. Redirecionando para login.',
+                    );
                     localStorage.removeItem('token');
                     router.push('/');
-                    setError('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                    setError(
+                        'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                    );
                 } else {
-                    setError(`HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`);
+                    setError(
+                        `HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`,
+                    );
                 }
             } else {
-                setError(err.message || 'Erro desconhecido ao carregar empresas.');
+                setError(
+                    err.message || 'Erro desconhecido ao carregar empresas.',
+                );
             }
             setCompanyQuotas([]);
         } finally {
@@ -150,7 +163,10 @@ export default function AdminDashboard() {
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const updateEditableField = (field: keyof CompanyUpdatePayload, value: string) => {
+    const updateEditableField = (
+        field: keyof CompanyUpdatePayload,
+        value: string,
+    ) => {
         setEditableCompanyData((prev: CompanyUpdatePayload | null) => {
             if (!prev) return null;
             return {
@@ -160,81 +176,112 @@ export default function AdminDashboard() {
         });
     };
 
-    const deleteCompany = useCallback(async (companyId: string) => {
-        const authToken = localStorage.getItem('token');
+    const deleteCompany = useCallback(
+        async (companyId: string) => {
+            const authToken = localStorage.getItem('token');
 
-        console.log('[deleteCompany] companyId:', companyId);
-        console.log('[deleteCompany] token from localStorage:', authToken);
+            console.log('[deleteCompany] companyId:', companyId);
+            console.log('[deleteCompany] token from localStorage:', authToken);
 
-        if (!authToken) {
-            console.warn('[deleteCompany] sem token de autenticação, redirecionando para login');
-            alert('Você não está autenticado.');
-            router.push('/');
-            return;
-        }
-
-        const confirmDelete = window.confirm('Tem certeza que deseja excluir esta empresa?');
-        console.log('[deleteCompany] confirmDelete:', confirmDelete);
-        if (!confirmDelete) {
-            console.log('[deleteCompany] usuário cancelou a exclusão');
-            return;
-        }
-
-        try {
-            console.log('[deleteCompany] enviando requisição DELETE para /admin/company/', companyId);
-            const response = await axios.delete(
-                `http://localhost:8080/admin/company/${companyId}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                    validateStatus: (status) => status >= 200 && status < 500,
-                }
-            );
-
-            console.log('[deleteCompany] resposta recebida:', {
-                status: response.status,
-                statusText: response.statusText,
-                data: response.data,
-            });
-
-            if (response.status === 204) {
-                console.info('[deleteCompany] 204 No Content — empresa excluída com sucesso');
-                alert('Empresa excluída com sucesso!');
-                fetchCompanyQuotas();
-                closeModal();
-                return;
-            }
-
-            if (response.status === 401) {
-                console.warn('[deleteCompany] 401 não autorizado — token inválido/expirado');
-                localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+            if (!authToken) {
+                console.warn(
+                    '[deleteCompany] sem token de autenticação, redirecionando para login',
+                );
+                alert('Você não está autenticado.');
                 router.push('/');
                 return;
             }
 
-            if (response.status >= 400) {
-                console.error('[deleteCompany] erro HTTP:', response.status, response.data);
-                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
+            const confirmDelete = window.confirm(
+                'Tem certeza que deseja excluir esta empresa?',
+            );
+            console.log('[deleteCompany] confirmDelete:', confirmDelete);
+            if (!confirmDelete) {
+                console.log('[deleteCompany] usuário cancelou a exclusão');
+                return;
             }
 
-            console.info('[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)');
-            alert(response.data?.message || 'Empresa excluída com sucesso!');
-            fetchCompanyQuotas();
-            closeModal();
+            try {
+                console.log(
+                    '[deleteCompany] enviando requisição DELETE para /admin/company/',
+                    companyId,
+                );
+                const response = await axios.delete(
+                    `http://localhost:8080/admin/company/${companyId}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                        validateStatus: (status) =>
+                            status >= 200 && status < 500,
+                    },
+                );
 
-        } catch (err: any) {
-            console.error('[deleteCompany] exception capturada no catch:', err);
-            if (axios.isAxiosError(err) && err.response) {
-                 setError(err.response.data?.message || err.message);
-                 alert(`Falha ao excluir empresa: ${err.response.data?.message || err.message}`);
-            } else {
-                 setError(err.message || 'Erro desconhecido');
-                 alert(`Falha ao excluir empresa: ${err.message}`);
+                console.log('[deleteCompany] resposta recebida:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    data: response.data,
+                });
+
+                if (response.status === 204) {
+                    console.info(
+                        '[deleteCompany] 204 No Content — empresa excluída com sucesso',
+                    );
+                    alert('Empresa excluída com sucesso!');
+                    fetchCompanyQuotas();
+                    closeModal();
+                    return;
+                }
+
+                if (response.status === 401) {
+                    console.warn(
+                        '[deleteCompany] 401 não autorizado — token inválido/expirado',
+                    );
+                    localStorage.removeItem('token');
+                    alert(
+                        'Sessão expirada ou não autorizada. Faça login novamente.',
+                    );
+                    router.push('/');
+                    return;
+                }
+
+                if (response.status >= 400) {
+                    console.error(
+                        '[deleteCompany] erro HTTP:',
+                        response.status,
+                        response.data,
+                    );
+                    throw new Error(
+                        `Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`,
+                    );
+                }
+
+                console.info(
+                    '[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)',
+                );
+                alert(
+                    response.data?.message || 'Empresa excluída com sucesso!',
+                );
+                fetchCompanyQuotas();
+                closeModal();
+            } catch (err: any) {
+                console.error(
+                    '[deleteCompany] exception capturada no catch:',
+                    err,
+                );
+                if (axios.isAxiosError(err) && err.response) {
+                    setError(err.response.data?.message || err.message);
+                    alert(
+                        `Falha ao excluir empresa: ${err.response.data?.message || err.message}`,
+                    );
+                } else {
+                    setError(err.message || 'Erro desconhecido');
+                    alert(`Falha ao excluir empresa: ${err.message}`);
+                }
             }
-        }
-    }, [router, fetchCompanyQuotas]);
+        },
+        [router, fetchCompanyQuotas],
+    );
 
     const saveChanges = useCallback(async () => {
         if (!editableCompanyData) return;
@@ -247,7 +294,10 @@ export default function AdminDashboard() {
         }
 
         try {
-            console.log('[saveChanges] enviando requisição PUT para /admin/company/', editableCompanyData.companyId);
+            console.log(
+                '[saveChanges] enviando requisição PUT para /admin/company/',
+                editableCompanyData.companyId,
+            );
             console.log('[saveChanges] payload:', editableCompanyData);
 
             const response = await axios.put(
@@ -256,10 +306,10 @@ export default function AdminDashboard() {
                 {
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
+                        Authorization: `Bearer ${authToken}`,
                     },
                     validateStatus: (status) => status >= 200 && status < 500,
-                }
+                },
             );
 
             console.log('[saveChanges] resposta recebida:', {
@@ -273,28 +323,41 @@ export default function AdminDashboard() {
                 alert('Alterações salvas com sucesso!');
                 fetchCompanyQuotas();
                 setIsEditing(false);
-                setSelectedCompanyQuota(prev => prev ? { ...prev, ...editableCompanyData } : null);
+                setSelectedCompanyQuota((prev) =>
+                    prev ? { ...prev, ...editableCompanyData } : null,
+                );
                 return;
             }
 
             if (response.status === 401) {
-                console.warn('[saveChanges] 401 não autorizado — token inválido/expirado');
+                console.warn(
+                    '[saveChanges] 401 não autorizado — token inválido/expirado',
+                );
                 localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                alert(
+                    'Sessão expirada ou não autorizada. Faça login novamente.',
+                );
                 router.push('/');
                 return;
             }
 
             if (response.status >= 400) {
-                console.error('[saveChanges] erro HTTP:', response.status, response.data);
-                throw new Error(`Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
+                console.error(
+                    '[saveChanges] erro HTTP:',
+                    response.status,
+                    response.data,
+                );
+                throw new Error(
+                    `Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`,
+                );
             }
-
         } catch (err: any) {
             console.error('[saveChanges] exception capturada no catch:', err);
             if (axios.isAxiosError(err) && err.response) {
                 setError(err.response.data?.message || err.message);
-                alert(`Falha ao salvar alterações: ${err.response.data?.message || err.message}`);
+                alert(
+                    `Falha ao salvar alterações: ${err.response.data?.message || err.message}`,
+                );
             } else {
                 setError(err.message || 'Erro desconhecido');
                 alert(`Falha ao salvar alterações: ${err.message}`);
@@ -392,7 +455,9 @@ export default function AdminDashboard() {
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {company.name.charAt(0).toUpperCase()}
+                                                {company.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
                                             </div>
                                             <div>
                                                 <h2 className="text-xl font-bold">
@@ -406,9 +471,13 @@ export default function AdminDashboard() {
                                         <div className="mt-4 space-y-1">
                                             <p>
                                                 <span className="font-semibold">
-                                                    {fieldLabels.monthlyLimitHours}:
+                                                    {
+                                                        fieldLabels.monthlyLimitHours
+                                                    }
+                                                    :
                                                 </span>{' '}
-                                                {company.monthlyLimitHours} horas
+                                                {company.monthlyLimitHours}{' '}
+                                                horas
                                             </p>
                                             <p>
                                                 <span className="font-semibold">
@@ -418,9 +487,15 @@ export default function AdminDashboard() {
                                             </p>
                                             <p>
                                                 <span className="font-semibold">
-                                                    {fieldLabels.additionalHoursApproved}:
+                                                    {
+                                                        fieldLabels.additionalHoursApproved
+                                                    }
+                                                    :
                                                 </span>{' '}
-                                                {company.additionalHoursApproved} horas
+                                                {
+                                                    company.additionalHoursApproved
+                                                }{' '}
+                                                horas
                                             </p>
                                         </div>
                                     </div>
@@ -444,7 +519,9 @@ export default function AdminDashboard() {
 
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
-                                {selectedCompanyQuota.name.charAt(0).toUpperCase()}
+                                {selectedCompanyQuota.name
+                                    .charAt(0)
+                                    .toUpperCase()}
                             </div>
                         </div>
 
@@ -455,7 +532,8 @@ export default function AdminDashboard() {
                         <div className="space-y-3">
                             {/* Campos Editáveis */}
                             {['name', 'email', 'cnpj'].map((key) => {
-                                const fieldKey = key as keyof CompanyUpdatePayload;
+                                const fieldKey =
+                                    key as keyof CompanyUpdatePayload;
                                 return (
                                     <div key={fieldKey}>
                                         <label className="block font-semibold mb-1 capitalize">
@@ -463,8 +541,15 @@ export default function AdminDashboard() {
                                         </label>
                                         <input
                                             type="text"
-                                            value={editableCompanyData[fieldKey]}
-                                            onChange={(e) => updateEditableField(fieldKey, e.target.value)}
+                                            value={
+                                                editableCompanyData[fieldKey]
+                                            }
+                                            onChange={(e) =>
+                                                updateEditableField(
+                                                    fieldKey,
+                                                    e.target.value,
+                                                )
+                                            }
                                             readOnly={!isEditing}
                                             className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
                                         />
@@ -473,7 +558,11 @@ export default function AdminDashboard() {
                             })}
 
                             {/* Campos Somente Leitura (Horas) */}
-                            {['monthlyLimitHours', 'consumedHours', 'additionalHoursApproved'].map((key) => {
+                            {[
+                                'monthlyLimitHours',
+                                'consumedHours',
+                                'additionalHoursApproved',
+                            ].map((key) => {
                                 const fieldKey = key as keyof CompanyQuota;
                                 return (
                                     <div key={fieldKey}>
@@ -482,7 +571,9 @@ export default function AdminDashboard() {
                                         </label>
                                         <input
                                             type="text"
-                                            value={selectedCompanyQuota[fieldKey]}
+                                            value={
+                                                selectedCompanyQuota[fieldKey]
+                                            }
                                             readOnly
                                             className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
                                         />
@@ -493,7 +584,11 @@ export default function AdminDashboard() {
 
                         <div className="flex justify-between mt-6">
                             <button
-                                onClick={() => deleteCompany(selectedCompanyQuota.companyId)}
+                                onClick={() =>
+                                    deleteCompany(
+                                        selectedCompanyQuota.companyId,
+                                    )
+                                }
                                 className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
                             >
                                 Excluir Empresa
