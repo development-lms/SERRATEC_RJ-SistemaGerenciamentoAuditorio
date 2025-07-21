@@ -21,6 +21,16 @@ VALUES
         false
     );
 
+INSERT INTO companies (company_id, cnpj, email, name, deleted)
+VALUES
+    (
+        'c94d1184-3b58-41b0-baa8-9df76de81138',
+        '97671289000102',
+        'Laranja@email.com',
+        'Laranja',
+        false
+    );
+
 INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved,
                                  company_id, max_monthly_hours_auditorium, max_monthly_hours_coworking,
                                  max_monthly_hours_meeting_room)
@@ -34,6 +44,21 @@ VALUES
              12,
              12,
              12
+    );
+
+INSERT INTO company_hours_quota (company_hours_quota_id, monthly_limit_hours, consumed_hours, additional_hours_approved,
+                                 company_id, max_monthly_hours_auditorium, max_monthly_hours_coworking,
+                                 max_monthly_hours_meeting_room)
+VALUES
+    (
+        'e992171c-2ba9-4326-b2f8-ec0228fea71c',
+        20,
+        0,
+        2,
+        'c94d1184-3b58-41b0-baa8-9df76de81138',
+        12,
+        12,
+        12
     );
 
 -- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, usage_month, used_hours, venue_type, company_id
@@ -303,101 +328,132 @@ VALUES
      '556677880'
     );
 
+INSERT INTO users (user_id, username, email, password, cpf, role, company_id, photo_url, phone_number, rg_number)
+VALUES
+    (
+        '4cba56de-af50-46ac-950a-87d916e43a24',
+        'Silva',
+        'manager-laranja@email.com',
+        '$2a$10$GiseHkdvwOFr7A9KRWbeiOmg/PYPhWVjdm42puLfOzR/gIAQrsAGy',
+        '34427225004',
+        'MANAGER',
+        'c94d1184-3b58-41b0-baa8-9df76de81138',
+        'https://picsum.photos/200/500',
+        '24999821441',
+        '190809966'
+    );
 
-INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by,
-                                         id_company, id_venue, status
-) VALUES (
-             '34b0f985-14f2-4f23-af16-82f25db9f505',
-             'reunião',
-             'reunião',
-             '2025-07-30T16:00:23.344',
-             '2025-07-30T17:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             'f5867870-52c3-4e78-885a-6618540a28a9',
-             'APPROVED'
-         );
-
-INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
-                        id_venue, register_request_id
-) VALUES (
-             '58e64c82-d6eb-47af-8cf6-1ee4f96a8374',
-             'reunião',
-             'reunião',
-             '2025-07-30T16:00:23.344',
-             '2025-07-30T17:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             'f5867870-52c3-4e78-885a-6618540a28a9',
-             '34b0f985-14f2-4f23-af16-82f25db9f505'
-         );
-
-
-INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by,
-                                         id_company, id_venue, status
-) VALUES (
-             '116ebccb-229c-4b0a-ac0e-1300caa9b5f2',
-             'reunião',
-             'reunião',
-             '2025-07-30T09:00:23.344',
-             '2025-07-30T10:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             'f5867870-52c3-4e78-885a-6618540a28a9',
-             'APPROVED'
-         );
-
-INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
-                        id_venue, register_request_id
-) VALUES (
-             '7e060e4d-1f25-4e23-bd65-b7f8dad99b98',
-             'reunião',
-             'reunião',
-             '2025-07-30T09:00:23.344',
-             '2025-07-30T10:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             'f5867870-52c3-4e78-885a-6618540a28a9',
-             '116ebccb-229c-4b0a-ac0e-1300caa9b5f2'
-         );
+INSERT INTO users (user_id, username, email, password, cpf, role, company_id, photo_url, phone_number, rg_number)
+VALUES
+    (
+        '374aa3dc-d57c-4c68-ac59-ea7e8cbb1b7b',
+        'Oliveira',
+        'collaborator-laranja@email.com',
+        '$2a$10$GiseHkdvwOFr7A9KRWbeiOmg/PYPhWVjdm42puLfOzR/gIAQrsAGy',
+        '78909876545',
+        'COLLABORATOR',
+        'c94d1184-3b58-41b0-baa8-9df76de81138',
+        'https://picsum.photos/200/600',
+        '79972565569',
+        '249470263'
+    );
 
 
-INSERT INTO scheduling_register_request (
-    scheduling_id, name, description ,start_at , end_at, created_at, created_by, id_company, id_venue, booking_period,
-                                         status
-) VALUES (
-             '61c9306b-e8de-45e4-b7ac-30fa87467948',
-             'reunião',
-             'reunião',
-             '2025-07-22T08:00:23.344',
-             '2025-07-22T11:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'MORNING',
-             'APPROVED'
-         );
 
-INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
-                        id_venue, register_request_id, booking_period
-) VALUES (
-             '784f0fa2-2205-4b22-96cc-077ef32e543c',
-             'reunião',
-             'reunião',
-             '2025-07-22T08:00:23.344',
-             '2025-07-22T11:01:23.344',
-             NOW(),
-             'fa89de52-3410-4378-933a-b0c42349c07f',
-             'db72b375-bd1b-4257-91ca-040fdd807f55',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             '61c9306b-e8de-45e4-b7ac-30fa87467948',
-             'MORNING'
-         );
+-- INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by,
+--                                          id_company, id_venue, status
+-- ) VALUES (
+--              '34b0f985-14f2-4f23-af16-82f25db9f505',
+--              'reunião',
+--              'reunião',
+--              '2025-07-30T16:00:23.344',
+--              '2025-07-30T17:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              'f5867870-52c3-4e78-885a-6618540a28a9',
+--              'APPROVED'
+--          );
+--
+-- INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
+--                         id_venue, register_request_id
+-- ) VALUES (
+--              '58e64c82-d6eb-47af-8cf6-1ee4f96a8374',
+--              'reunião',
+--              'reunião',
+--              '2025-07-30T16:00:23.344',
+--              '2025-07-30T17:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              'f5867870-52c3-4e78-885a-6618540a28a9',
+--              '34b0f985-14f2-4f23-af16-82f25db9f505'
+--          );
+--
+--
+-- INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by,
+--                                          id_company, id_venue, status
+-- ) VALUES (
+--              '116ebccb-229c-4b0a-ac0e-1300caa9b5f2',
+--              'reunião',
+--              'reunião',
+--              '2025-07-30T09:00:23.344',
+--              '2025-07-30T10:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              'f5867870-52c3-4e78-885a-6618540a28a9',
+--              'APPROVED'
+--          );
+--
+-- INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
+--                         id_venue, register_request_id
+-- ) VALUES (
+--              '7e060e4d-1f25-4e23-bd65-b7f8dad99b98',
+--              'reunião',
+--              'reunião',
+--              '2025-07-30T09:00:23.344',
+--              '2025-07-30T10:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              'f5867870-52c3-4e78-885a-6618540a28a9',
+--              '116ebccb-229c-4b0a-ac0e-1300caa9b5f2'
+--          );
+--
+--
+-- INSERT INTO scheduling_register_request (
+--     scheduling_id, name, description ,start_at , end_at, created_at, created_by, id_company, id_venue, booking_period,
+--                                          status
+-- ) VALUES (
+--              '61c9306b-e8de-45e4-b7ac-30fa87467948',
+--              'reunião',
+--              'reunião',
+--              '2025-07-22T08:00:23.344',
+--              '2025-07-22T11:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              '90f84536-4eee-4a69-a37f-b31d425741fa',
+--              'MORNING',
+--              'APPROVED'
+--          );
+--
+-- INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
+--                         id_venue, register_request_id, booking_period
+-- ) VALUES (
+--              '784f0fa2-2205-4b22-96cc-077ef32e543c',
+--              'reunião',
+--              'reunião',
+--              '2025-07-22T08:00:23.344',
+--              '2025-07-22T11:01:23.344',
+--              NOW(),
+--              'fa89de52-3410-4378-933a-b0c42349c07f',
+--              'db72b375-bd1b-4257-91ca-040fdd807f55',
+--              '90f84536-4eee-4a69-a37f-b31d425741fa',
+--              '61c9306b-e8de-45e4-b7ac-30fa87467948',
+--              'MORNING'
+--          );
 
 -- INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
 --                                          id_venue, sub_venue_id, booking_period, status
@@ -432,37 +488,37 @@ INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, crea
 --              '82a4f3ef-5184-4fb8-a7ea-4ca77b92fbb1',
 --              'MORNING'
 --          );
-
-INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
-                                         id_venue, sub_venue_id, booking_period, status
-) VALUES (
-             '420e936b-f84b-4c1b-a253-c9ac0e99eccc',
-             'reunião',
-             'reunião',
-             '2025-07-30T08:00:37.254',
-             '2025-07-30T11:00:37.254',
-             NOW(),
-             'd7422380-82db-4255-95da-a08badfb5291',
-             '58a5bfab-eacd-49e9-b1b3-58f43b954056',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'ee5d931a-83e1-49be-946a-1c3b3c920c79',
-             'MORNING',
-             'APPROVED'
-         );
-
-INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
-                        id_venue, sub_auditorium_id, register_request_id, booking_period
-) VALUES (
-             '0ca82534-c917-4cf6-b806-cfe80cec2d05',
-             'reunião',
-             'reunião',
-             '2025-06-30T08:00:37.254',
-             '2025-06-30T11:00:37.254',
-             NOW(),
-             'd7422380-82db-4255-95da-a08badfb5291',
-             '58a5bfab-eacd-49e9-b1b3-58f43b954056',
-             '90f84536-4eee-4a69-a37f-b31d425741fa',
-             'ee5d931a-83e1-49be-946a-1c3b3c920c79',
-             '420e936b-f84b-4c1b-a253-c9ac0e99eccc',
-             'MORNING'
-         );
+--
+-- INSERT INTO scheduling_register_request (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
+--                                          id_venue, sub_venue_id, booking_period, status
+-- ) VALUES (
+--              '420e936b-f84b-4c1b-a253-c9ac0e99eccc',
+--              'reunião',
+--              'reunião',
+--              '2025-07-30T08:00:37.254',
+--              '2025-07-30T11:00:37.254',
+--              NOW(),
+--              'd7422380-82db-4255-95da-a08badfb5291',
+--              '58a5bfab-eacd-49e9-b1b3-58f43b954056',
+--              '90f84536-4eee-4a69-a37f-b31d425741fa',
+--              'ee5d931a-83e1-49be-946a-1c3b3c920c79',
+--              'MORNING',
+--              'APPROVED'
+--          );
+--
+-- INSERT INTO scheduling (scheduling_id, name, description, start_at, end_at, created_at, created_by, id_company,
+--                         id_venue, sub_auditorium_id, register_request_id, booking_period
+-- ) VALUES (
+--              '0ca82534-c917-4cf6-b806-cfe80cec2d05',
+--              'reunião',
+--              'reunião',
+--              '2025-06-30T08:00:37.254',
+--              '2025-06-30T11:00:37.254',
+--              NOW(),
+--              'd7422380-82db-4255-95da-a08badfb5291',
+--              '58a5bfab-eacd-49e9-b1b3-58f43b954056',
+--              '90f84536-4eee-4a69-a37f-b31d425741fa',
+--              'ee5d931a-83e1-49be-946a-1c3b3c920c79',
+--              '420e936b-f84b-4c1b-a253-c9ac0e99eccc',
+--              'MORNING'
+--          );

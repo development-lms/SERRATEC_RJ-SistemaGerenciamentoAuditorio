@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SchedulingResponseDTO(
+        UUID schedulingId,
         String name,
         String description,
         LocalDateTime startAt,
@@ -16,10 +17,12 @@ public record SchedulingResponseDTO(
         UUID companyId,
         UUID venueId,
         UUID equipmentsId,
-        LocalDateTime updateAt
+        LocalDateTime updateAt,
+        String cnpj
 ) {
     public static SchedulingResponseDTO from(Scheduling scheduling) {
         return new SchedulingResponseDTO(
+                scheduling.getSchedulingId(),
                 scheduling.getName(),
                 scheduling.getDescription(),
                 scheduling.getStartAt(),
@@ -32,7 +35,8 @@ public record SchedulingResponseDTO(
                 scheduling.getEquipments() != null ?
                         scheduling.getEquipments().stream().findFirst().map(Equipment::getEquipmentId).orElse(null)
                         : null,
-                scheduling.getUpdateAt()
+                scheduling.getUpdateAt(),
+                scheduling.getCompany().getCnpj()
         );
     }
 }
