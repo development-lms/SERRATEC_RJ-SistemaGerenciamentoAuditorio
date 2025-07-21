@@ -298,7 +298,7 @@ export default function PendingBookings() {
 
         try {
             const headers = { Authorization: `Bearer ${token}` };
-            const endpoint = `http://localhost:8080/manager/user/approve/${booking.schedulingId}`;
+            const endpoint = `http://localhost:8080/manager/scheduling/approve/${booking.schedulingId}`;
             await axios.post(endpoint, {}, { headers });
 
             setBookings((prev) =>
@@ -340,7 +340,7 @@ export default function PendingBookings() {
 
         try {
             const headers = { Authorization: `Bearer ${token}` };
-            const endpoint = `http://localhost:8080/manager/user/reject/${booking.schedulingId}`;
+            const endpoint = `http://localhost:8080/manager/scheduling/reject/${booking.schedulingId}`;
             const payload = { rejectionReason: rejectionReason };
 
             await axios.post(endpoint, payload, { headers });
