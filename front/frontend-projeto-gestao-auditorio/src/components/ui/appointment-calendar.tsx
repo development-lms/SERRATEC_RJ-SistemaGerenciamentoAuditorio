@@ -17,7 +17,27 @@ import AppointmentModal from './appointment-modal';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { Venue, VenueApiResponse, Appointment } from '@/interfaces';
+import { Venue, VenueApiResponse } from '@/interfaces';
+
+interface Appointment {
+  schedulingId: string;
+  name: string;
+  description: string;
+  startAt: string;
+  endAt: string;
+  createdAt: string;
+  createdBy: string;
+  companyId: string;
+  venueId: string;
+  equipmentsId: string[] | null;
+  updateAt: string | null;
+}
+
+interface ApiPageResponse<T> {
+    content: T[];
+    totalPages: number;
+    totalElements: number;
+}
 
 export default function AppointmentCalendar() {
     const { user, hasRole, token } = useAuth();
@@ -69,47 +89,36 @@ export default function AppointmentCalendar() {
         };
         fetchVenues();
     }, [token]);
-
+    
     useEffect(() => {
         const fetchAppointments = async () => {
-            if (!user || !userRoleNormalized || !token) {
+            if (!user || !token) {
                 setAppointments([]);
                 return;
             }
-            let baseUrl = '';
-            if (userRoleNormalized === 'COLLABORATOR') {
-                baseUrl = 'http://localhost:8080/collaborator/scheduling';
-            } else if (userRoleNormalized === 'MANAGER') {
-                baseUrl = 'http://localhost:8080/manager/scheduling';
-            } else {
-                return;
-            }
+            
+            const endpoint = 'http://localhost:8080/manager/scheduling';
+            
             try {
-                const response = await axios.get(baseUrl);
-
-                console.log('Resposta da API de agendamentos:', response.data);
+                const response = await axios.get<ApiPageResponse<Appointment>>(endpoint);
 
                 if (response.data && Array.isArray(response.data.content)) {
-                    console.log(
-                        "Detectado formato paginado. Extraindo 'content'.",
-                    );
                     setAppointments(response.data.content);
-                } else if (Array.isArray(response.data)) {
-                    console.log('Detectado formato de array simples.');
-                    setAppointments(response.data);
                 } else {
-                    console.warn(
-                        'A API de agendamentos não retornou um formato esperado. Resetando para array vazio.',
-                    );
+                    console.warn('A API de agendamentos não retornou um formato paginado esperado.');
                     setAppointments([]);
                 }
             } catch (error) {
                 console.error('Erro ao buscar agendamentos:', error);
+                toast.error("Não foi possível carregar os agendamentos.");
                 setAppointments([]);
             }
         };
-        fetchAppointments();
-    }, [month, year, view, user, userRoleNormalized, token]);
+
+        if(user) {
+            fetchAppointments();
+        }
+    }, [user, token, month, year]);
 
     const fetchAvailableTimes = useCallback(
         async (venueId: string, subVenueId: string | null, date: Date) => {
@@ -229,10 +238,8 @@ export default function AppointmentCalendar() {
         [venues, appointments],
     );
 
-    const getDaysInMonth = (month: number, year: number) =>
-        new Date(year, month + 1, 0).getDate();
-    const getFirstDayOfMonth = (month: number, year: number) =>
-        new Date(year, month, 1).getDay();
+    const getDaysInMonth = (month: number, year: number) => new Date(year, month + 1, 0).getDate();
+    const getFirstDayOfMonth = (month: number, year: number) => new Date(year, month, 1).getDay();
     const generateCalendarDays = () => {
         const daysInMonth = getDaysInMonth(month, year);
         const firstDay = getFirstDayOfMonth(month, year);
@@ -241,8 +248,7 @@ export default function AppointmentCalendar() {
         for (let i = 1; i <= daysInMonth; i++) days.push(i);
         return days;
     };
-    const getMonthName = (month: number) =>
-        new Date(year, month).toLocaleString('pt-BR', { month: 'long' });
+    const getMonthName = (month: number) => new Date(year, month).toLocaleString('pt-BR', { month: 'long' });
     const previousMonth = () => {
         setSelectedDate((prev) => {
             const newDate = new Date(prev);
@@ -290,31 +296,12 @@ export default function AppointmentCalendar() {
                     apptDate.getMonth() === date.getMonth() &&
                     apptDate.getFullYear() === date.getFullYear()
                 );
-            })
-            .map((appointment) => {
-                const start = new Date(appointment.startAt);
-                const end = new Date(appointment.endAt);
-                return {
-                    id: appointment.id,
-                    title: appointment.title,
-                    start: `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`,
-                    end: `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`,
-                    color: 'bg-blue-500',
-                };
             });
     };
-    const formatDateHeader = (date: Date) =>
-        date.toLocaleDateString('pt-BR', {
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric',
-        });
-    const getDayName = (date: Date) =>
-        date.toLocaleDateString('pt-BR', { weekday: 'short' }).toUpperCase();
-    const isToday = (date: Date) =>
-        new Date().toDateString() === date.toDateString();
-    const isSelected = (date: Date) =>
-        selectedDate.toDateString() === date.toDateString();
+    const formatDateHeader = (date: Date) => date.toLocaleDateString('pt-BR', { month: 'long', day: 'numeric', year: 'numeric' });
+    const getDayName = (date: Date) => date.toLocaleDateString('pt-BR', { weekday: 'short' }).toUpperCase();
+    const isToday = (date: Date) => new Date().toDateString() === date.toDateString();
+    const isSelected = (date: Date) => selectedDate.toDateString() === date.toDateString();
     const handleDateSelect = (date: Date | null) => {
         if (date) setSelectedDate(date);
     };
@@ -368,7 +355,7 @@ export default function AppointmentCalendar() {
             </div>
         );
     };
-
+    
     const renderWeekView = () => {
         const weekDays = getWeekDays();
         return (
@@ -414,33 +401,32 @@ export default function AppointmentCalendar() {
                                 ></div>
                             ))}
                             {getAppointmentsForDate(date).map((appointment) => {
-                                const [startHour, startMinute] =
-                                    appointment.start.split(':').map(Number);
-                                const [endHour, endMinute] = appointment.end
-                                    .split(':')
-                                    .map(Number);
-                                const startTimeInHours =
-                                    startHour + startMinute / 60;
-                                const endTimeInHours = endHour + endMinute / 60;
-                                const top = (startTimeInHours - 8) * 64;
-                                const height =
-                                    (endTimeInHours - startTimeInHours) * 64;
+                                const start = new Date(appointment.startAt);
+                                const end = new Date(appointment.endAt);
+
+                                const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                                const endTimeInMinutes = end.getHours() * 60 + end.getMinutes();
+
+                                const calendarStartHour = 8;
+                                const pixelsPerHour = 64;
+
+                                const top = ((startTimeInMinutes - calendarStartHour * 60) / 60) * pixelsPerHour;
+                                const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+                                const height = (durationInMinutes / 60) * pixelsPerHour;
 
                                 return (
                                     <div
-                                        key={appointment.id}
-                                        className={`absolute rounded-md p-2 left-0 right-0 mx-1 ${appointment.color} text-white`}
-                                        style={{
-                                            top: `${top}px`,
-                                            height: `${height}px`,
-                                        }}
+                                        key={appointment.schedulingId}
+                                        className="absolute rounded-md p-2 left-0 right-0 mx-1 bg-blue-500 text-white cursor-pointer"
+                                        style={{ top: `${top}px`, height: `${height}px`, zIndex: 10 }}
+                                        title={`${appointment.name} - ${appointment.description}`}
                                     >
-                                        <div className="text-xs font-medium truncate">
-                                            {appointment.title}
+                                        <div className="text-xs font-bold truncate">
+                                            {appointment.name}
                                         </div>
                                         <div className="text-xs opacity-80">
-                                            {appointment.start} -{' '}
-                                            {appointment.end}
+                                            {`${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`} - 
+                                            {` ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`}
                                         </div>
                                     </div>
                                 );
@@ -488,33 +474,32 @@ export default function AppointmentCalendar() {
                         ))}
                         {getAppointmentsForDate(selectedDate).map(
                             (appointment) => {
-                                const [startHour, startMinute] =
-                                    appointment.start.split(':').map(Number);
-                                const [endHour, endMinute] = appointment.end
-                                    .split(':')
-                                    .map(Number);
-                                const startTimeInHours =
-                                    startHour + startMinute / 60;
-                                const endTimeInHours = endHour + endMinute / 60;
-                                const top = (startTimeInHours - 8) * 64;
-                                const height =
-                                    (endTimeInHours - startTimeInHours) * 64;
+                                const start = new Date(appointment.startAt);
+                                const end = new Date(appointment.endAt);
+
+                                const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                                const endTimeInMinutes = end.getHours() * 60 + end.getMinutes();
+
+                                const calendarStartHour = 8;
+                                const pixelsPerHour = 64;
+
+                                const top = ((startTimeInMinutes - calendarStartHour * 60) / 60) * pixelsPerHour;
+                                const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+                                const height = (durationInMinutes / 60) * pixelsPerHour;
 
                                 return (
                                     <div
-                                        key={appointment.id}
-                                        className={`absolute rounded-md p-2 left-0 right-0 mx-1 ${appointment.color} text-white`}
-                                        style={{
-                                            top: `${top}px`,
-                                            height: `${height}px`,
-                                        }}
+                                        key={appointment.schedulingId}
+                                        className="absolute rounded-md p-2 left-0 right-0 mx-1 bg-blue-500 text-white cursor-pointer"
+                                        style={{ top: `${top}px`, height: `${height}px`, zIndex: 10 }}
+                                        title={`${appointment.name} - ${appointment.description}`}
                                     >
-                                        <div className="text-xs font-medium">
-                                            {appointment.title}
+                                        <div className="text-xs font-bold">
+                                            {appointment.name}
                                         </div>
                                         <div className="text-xs opacity-80">
-                                            {appointment.start} -{' '}
-                                            {appointment.end}
+                                        {`${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`} - 
+                                        {` ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`}
                                         </div>
                                     </div>
                                 );
@@ -606,12 +591,12 @@ export default function AppointmentCalendar() {
                         {appointments.length > 0 ? (
                             appointments.slice(0, 4).map((appt) => (
                                 <div
-                                    key={appt.id}
+                                    key={appt.schedulingId}
                                     className="flex items-center gap-2"
                                 >
                                     <div className="w-3 h-3 rounded-full bg-blue-500"></div>
                                     <span className="text-sm text-gray-700 truncate">
-                                        {appt.title} (
+                                        {appt.name} (
                                         {new Date(
                                             appt.startAt,
                                         ).toLocaleDateString('pt-BR')}
