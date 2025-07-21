@@ -117,19 +117,21 @@ public class ManagerSchedulingService {
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
 
-    //TODO: Testar.
+    //TODO: Testar e colocar validação para ver ser realmente é um gerente.
     public SchedulingRegisterResponseDTO managerSchedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO){
         User currentUser = userValidator.getAuthenticatedUser();
         Venue venue = venueService.findById(requestDTO.venueId());
 
-        managerSchedulingValidator.managerValidateForCreate(requestDTO, venue);
+        SchedulingRegisterRequest schedulingRegisterRequest = managerSchedulingFactory.create(requestDTO,
+                currentUser, venue);
 
-        SchedulingRegisterRequest schedulingRegisterRequest = managerSchedulingFactory.create(requestDTO, currentUser, venue);
-        Scheduling scheduling = managerSchedulingFactory.createScheduling(requestDTO, currentUser, venue);
+        managerSchedulingValidator.managerValidateForCreate(schedulingRegisterRequest, venue);
+
+        Scheduling scheduling = managerSchedulingFactory.createSchedulingFromRequest(schedulingRegisterRequest);
 
         SchedulingRegisterRequest registerRequest = schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
 
-        scheduling.setRegisterRequest(schedulingRegisterRequest);
+        scheduling.setRegisterRequest(registerRequest);
         registerRequest.setScheduling(scheduling);
 
         schedulingRepository.save(scheduling);

@@ -13,17 +13,15 @@ import java.util.UUID;
 
 @Repository
 public interface MonthlyUsageCompanyHoursRepository extends JpaRepository<MonthlyUsageCompanyHours, UUID> {
-    Optional<MonthlyUsageCompanyHours> findByCompany_CompanyIdAndUsageMonthAndVenueType(
-            UUID companyId, YearMonth month, VenueType venueType);
-
     Optional<MonthlyUsageCompanyHours> findByCompany_CompanyIdAndUsageMonth(UUID companyId, YearMonth month);
+    Optional<MonthlyUsageCompanyHours> findByCompany_CompanyIdAndUsageMonthAndVenueType(UUID companyId,
+                                                                                        YearMonth yearMonth,
+                                                                                        VenueType venueType);
 
-    @Query("""
-    SELECT COALESCE(SUM(m.usedHours), 0)
-    FROM MonthlyUsageCompanyHours m
-    WHERE m.company.companyId = :companyId
-      AND m.usageMonth = :usageMonth
-""")
-    double getTotalUsedHoursInMonth(@Param("companyId") UUID companyId,
-                                    @Param("usageMonth") YearMonth usageMonth);
+    @Query("SELECT SUM(much.usedHours) " +
+            "FROM MonthlyUsageCompanyHours much " +
+            "WHERE much.company.companyId = :companyId " +
+            "AND much.usageMonth = :usageMonth")
+    Double getTotalUsedHoursInMonth(@Param("companyId") UUID companyId, @Param("usageMonth") YearMonth usageMonth);
+
 }

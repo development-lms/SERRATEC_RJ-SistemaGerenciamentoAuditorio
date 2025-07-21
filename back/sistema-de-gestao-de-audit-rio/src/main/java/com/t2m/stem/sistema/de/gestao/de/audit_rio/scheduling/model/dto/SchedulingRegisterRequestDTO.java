@@ -1,5 +1,6 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.BookingPeriod;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import jakarta.validation.constraints.NotNull;
@@ -46,7 +47,8 @@ public record SchedulingRegisterRequestDTO(
         Instant decidedAt,
 
         String rejectionReason,
-        BookingPeriod BookingPeriod,
+        @JsonProperty("BookingPeriod")
+        BookingPeriod bookingPeriod,
         LocalDateTime updateAt,
         UUID subVenueId
 ) {

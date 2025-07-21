@@ -36,11 +36,11 @@ VALUES
              12
     );
 
-INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, usage_month, used_hours, venue_type, company_id
-) VALUES
-      ('a1b2c3d4-e5f6-4789-9012-345678901234', '2024-07-01', 0.0, 'AUDITORIUM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
-      ('b2c3d4e5-f6a7-4890-1234-567890123456', '2024-07-01', 0.0, 'MEETING_ROOM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
-      ('c3d4e5f6-a7b8-4901-2345-678901234567', '2024-07-01', 0.0, 'COWORKING', 'db72b375-bd1b-4257-91ca-040fdd807f55');
+-- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, usage_month, used_hours, venue_type, company_id
+-- ) VALUES
+--       ('a1b2c3d4-e5f6-4789-9012-345678901234', '2024-07-01', 0.0, 'AUDITORIUM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
+--       ('b2c3d4e5-f6a7-4890-1234-567890123456', '2024-07-01', 0.0, 'MEETING_ROOM', 'db72b375-bd1b-4257-91ca-040fdd807f55'),
+--       ('c3d4e5f6-a7b8-4901-2345-678901234567', '2024-07-01', 0.0, 'COWORKING', 'db72b375-bd1b-4257-91ca-040fdd807f55');
 --
 -- INSERT INTO monthly_usage_company_hours (monthly_usage_company_hours_id, month, used_hours, venue_type, company_id)
 -- VALUES (

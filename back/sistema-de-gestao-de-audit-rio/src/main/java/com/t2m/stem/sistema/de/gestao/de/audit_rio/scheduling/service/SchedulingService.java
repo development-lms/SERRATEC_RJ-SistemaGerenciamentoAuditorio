@@ -77,17 +77,17 @@ public class SchedulingService {
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
 
-    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        Venue venue = venueService.findById(requestDTO.venueId());
-
-        schedulingValidator.validateForCreate(requestDTO, venue);
-
-        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
-        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
-
-        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
-    }
+//    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
+//        User currentUser = userValidator.getAuthenticatedUser();
+//        Venue venue = venueService.findById(requestDTO.venueId());
+//
+//        schedulingValidator.validateForCreate(requestDTO, venue);
+//
+//        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
+//        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
+//
+//        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
+//    }
 
     @Transactional
     public SchedulingRegisterResponseDTO schedulingUpdateRequest(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO) {

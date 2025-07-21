@@ -8,7 +8,6 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRep
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
@@ -23,7 +22,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.*;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -46,9 +44,9 @@ public class SchedulingCreatorValidator {
         }
     }
 
-    public void validateStartAt(SchedulingRegisterRequestDTO requestDTO, Venue venue){
+    public void validateStartAt(LocalDateTime date, Venue venue){
         int minAdvanceHours = venue.getMinimumHoursToCancel() != null ? venue.getMinimumHoursToCancel() : 96;
-        if (requestDTO.startAt().isBefore(LocalDateTime.now().plusHours(minAdvanceHours))) {
+        if (date.isBefore(LocalDateTime.now().plusHours(minAdvanceHours))) {
             throw new IllegalArgumentException("Date must be at least " + minAdvanceHours + " hours in the future");
         }
     }
@@ -68,9 +66,9 @@ public class SchedulingCreatorValidator {
         }
     }
 
-    public void validateDate(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-        LocalDateTime startAt = requestDTO.startAt();
-        int maximumMonths = getMaximumMonths(requestDTO, venue);
+    public void validateDate(SchedulingRegisterRequest schedulingRequest, Venue venue) {
+        LocalDateTime startAt = schedulingRequest.getStartAt();
+        int maximumMonths = getMaximumMonths(schedulingRequest, venue);
 
         LocalDateTime deadline = LocalDateTime.now()
                 .plusMonths(maximumMonths)
@@ -83,76 +81,46 @@ public class SchedulingCreatorValidator {
         }
     }
 
-    private int getMaximumMonths(SchedulingRegisterRequestDTO requestDTO, Venue venue){
-        if (requestDTO.subVenueId() != null) {
-            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
+    private int getMaximumMonths(SchedulingRegisterRequest schedulingRequest, Venue venue){
+        if (schedulingRequest.getSubVenue() != null) {
+            SubVenue subVenue = schedulingRequest.getSubVenue();
+            SubVenue foundSubVenue = venueService.findSubVenueOrThrow(subVenue.getSubVenueId(), venue);
 
-            return subVenue.getMaximumMonths() != null ?
-                    subVenue.getMaximumMonths() :
+            return foundSubVenue.getMaximumMonths() != null ?
+                    foundSubVenue.getMaximumMonths() :
                     venue.getMaximumMonths();
         }
         return venue.getMaximumMonths();
     }
-//todo:
-//    public void validateOperatingHours(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-//        if (requestDTO.subVenueId() != null && venue.isDivisible()) {
-//            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
-//            validateTimeRange(
-//                    requestDTO,
-//                    requestDTO.startAt().toLocalTime(),
-//                    requestDTO.endAt().toLocalTime(),
-//                    subVenue.getOpeningTime(),
-//                    subVenue.getClosingTime()
-//            );
-//
-//        }else {
-//            validateTimeRange(
-//                    requestDTO,
-//                    requestDTO.startAt().toLocalTime(),
-//                    requestDTO.endAt().toLocalTime(),
-//                    venue.getOpeningTime(),
-//                    venue.getClosingTime()
-//            );
-//        }
-//    }
-
-    private void validateTimeRange(SchedulingRegisterRequestDTO requestDTO,
-                                   LocalTime start,
-                                   LocalTime end,
-                                   LocalTime opening,
-                                   LocalTime closing) {
-
-        if (start.isBefore(opening)) {
-            throw new IllegalArgumentException("Start time must be after opening time");
-        }
-        if (end.isAfter(closing)) {
-            throw new IllegalArgumentException("The end time must be before closing time");
-        }
-        if (requestDTO.startAt().toLocalDate().equals(requestDTO.endAt().toLocalDate())) {
-            if (start.isAfter(end)) {
-                throw new IllegalArgumentException("End time cannot be before start time");
-            }
-        }
-    }
 
     private void validateTimeWithinOpeningHours(
-            LocalTime start,
-            LocalTime end,
+            LocalTime schedulingStart,
+            LocalTime schedulingEnd,
             List<OpeningHours> openingHoursForDay
     ) {
-        boolean isValid = openingHoursForDay.stream().anyMatch(hours ->
-                !start.isBefore(hours.getOpeningTime()) && !end.isAfter(hours.getClosingTime())
-        );
+        boolean isValid = false;
 
+        for (OpeningHours oh : openingHoursForDay) {
+            LocalTime venueOpeningTime = oh.getOpeningTime();
+            LocalTime venueClosingTime = oh.getClosingTime();
+
+            boolean startsAtOrAfterOpening = !schedulingStart.isBefore(venueOpeningTime);
+            boolean endsAtOrBeforeClosing = !schedulingEnd.isAfter(venueClosingTime);
+
+            if (startsAtOrAfterOpening && endsAtOrBeforeClosing) {
+                isValid = true;
+                break;
+            }
+        }
         if (!isValid) {
-            throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours.");
+            throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours. ou é aqui");
         }
     }
 
-    public void validateOperatingHours(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-        DayOfWeek day = requestDTO.startAt().getDayOfWeek();
-        LocalTime start = requestDTO.startAt().toLocalTime();
-        LocalTime end = requestDTO.endAt().toLocalTime();
+    public void validateOperatingHours(SchedulingRegisterRequest schedulingRequest, Venue venue) {
+        DayOfWeek day = schedulingRequest.getStartAt().getDayOfWeek();
+        LocalTime start = schedulingRequest.getStartAt().toLocalTime();
+        LocalTime end = schedulingRequest.getEndAt().toLocalTime();
 
         List<OpeningHours> openingHoursForDay = openingHoursRepository.findByVenue_VenueIdAndDayOfWeek(venue.getVenueId(), day);
 
@@ -163,21 +131,16 @@ public class SchedulingCreatorValidator {
         validateTimeWithinOpeningHours(start, end, openingHoursForDay);
     }
 
-    public void validateCompanyQuota(SchedulingRegisterRequestDTO requestDTO, Venue venue, Company company) {
+    public void validateCompanyQuota(SchedulingRegisterRequest schedulingRequest, Venue venue, Company company) {
         CompanyHoursQuota quota = companyHoursQuotaRepository.findByCompanyId(company.getCompanyId())
                 .orElseThrow(() -> new NotFoundException("Hours quota not found for this company"));
 
-        System.out.println("Start: " + requestDTO.startAt() + ", End: " + requestDTO.endAt());
+        double newHours = calculateNewScheduleHours(schedulingRequest, venue);
 
-        double newHours = calculateNewScheduleHours(requestDTO, venue);
+        YearMonth yearMonth = YearMonth.from(schedulingRequest.getStartAt());
 
-        System.out.println("Calculated hours: " + newHours);
-        YearMonth yearMonth = YearMonth.from(requestDTO.startAt());
-
-        double monthlyUsed = monthlyUsageRepository
-                .findByCompany_CompanyIdAndUsageMonth(company.getCompanyId(), yearMonth)
-                .map(MonthlyUsageCompanyHours::getUsedHours)
-                .orElse(0.0);
+        Double monthlyUsedTotal = monthlyUsageRepository.getTotalUsedHoursInMonth(company.getCompanyId(), yearMonth);
+        double monthlyUsed = monthlyUsedTotal != null ? monthlyUsedTotal : 0.0;
 
         double totalAllowed = quota.getMonthlyLimitHours() + quota.getAdditionalHoursApproved();
 
@@ -194,24 +157,22 @@ public class SchedulingCreatorValidator {
                 quota,
                 venue.getVenueType(),
                 newHours,
-                requestDTO.startAt(),
+                schedulingRequest.getStartAt(),
                 company.getCompanyId()
         );
 
-        saveOrUpdateMonthlyUsage(company.getCompanyId(), requestDTO.startAt(), newHours, venue.getVenueType());
+        saveOrUpdateMonthlyUsage(company.getCompanyId(), schedulingRequest.getStartAt(), newHours, venue.getVenueType());
     }
 
-    private double calculateNewScheduleHours(SchedulingRegisterRequestDTO dto, Venue venue) {
+    private double calculateNewScheduleHours(SchedulingRegisterRequest schedulingRequest, Venue venue) {
         if (venue.getVenueType() == VenueType.AUDITORIUM) {
-            if (dto.BookingPeriod() == null) {
+            if (schedulingRequest.getBookingPeriod() == null) {
                 throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
             }
-            return dto.BookingPeriod().getDurationInHours();
+            return schedulingRequest.getBookingPeriod().getDurationInHours();
         }
-        Duration duration = Duration.between(dto.startAt(), dto.endAt());
-        double hours = duration.toMinutes() / 60.0;
-        System.out.println("Calculated duration: {} minutes = {} hours" + duration.toMinutes() + hours);
-        return hours;
+        Duration duration = Duration.between(schedulingRequest.getStartAt(), schedulingRequest.getEndAt());
+        return duration.toMinutes() / 60.0;
     }
 
     private void saveOrUpdateMonthlyUsage(UUID companyId, LocalDateTime date, double addedHours, VenueType venueType) {
@@ -231,12 +192,9 @@ public class SchedulingCreatorValidator {
                     return newUsage;
                 });
 
-        System.out.println("Before update - UsedHours: " + usage.getUsedHours() + ", Adding: " + addedHours);
-
         usage.setUsedHours(usage.getUsedHours() + addedHours);
         usage.setUpdatedAt(LocalDateTime.now());
         monthlyUsageRepository.save(usage);
-        System.out.println("After update - UsedHours: " + usage.getUsedHours());
     }
 
     private void validateVenueTypeLimit(CompanyHoursQuota quota, VenueType venueType, double newHours,
@@ -265,72 +223,57 @@ public class SchedulingCreatorValidator {
         }
     }
 
-    private double getMonthlyHoursByVenueType(UUID companyId, VenueType venueType, LocalDateTime referenceDate) {
-        LocalDateTime startOfMonth = referenceDate.withDayOfMonth(1).withHour(0).withMinute(0);
-        LocalDateTime endOfMonth = startOfMonth.plusMonths(1).minusSeconds(1);
+    public void validateSubVenueAvailability(SchedulingRegisterRequest scheduling, Venue venue) {
+        SubVenue subVenue = scheduling.getSubVenue();
 
-        List<SchedulingRegisterRequest> monthlySchedules = schedulingRegisterRequestRepository
-                .findByCompanyIdAndVenueTypeAndDateRange(companyId, venueType, startOfMonth, endOfMonth);
-
-        return monthlySchedules.stream()
-                .mapToDouble(this::calculateHours)
-                .sum();
-    }
-
-    private double calculateHours(SchedulingRegisterRequest scheduling) {
-        if (scheduling.getVenue().getVenueType() == VenueType.AUDITORIUM) {
-            return scheduling.getBookingPeriod().getDurationInHours(); // Exige que tenha bookPeriod no banco.
-        }
-        Duration duration = Duration.between(scheduling.getStartAt(), scheduling.getEndAt());
-        return duration.toMinutes() / 60.0;
-    }
-
-    public void validateSubVenueAvailability(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-        if (!venue.isDivisible()) {
-            throw new IllegalArgumentException("Cannot book sub-venue on non-divisible venue");
+        if (subVenue == null) {
+            throw new IllegalStateException
+                    ("SubVenue cannot be null for sub-venue specific validation. This indicates a logic error upstream.");
         }
 
-        SubVenue subVenue = venue.getSubVenues().stream()
-                .filter(sv -> sv.getSubVenueId().equals(requestDTO.subVenueId()))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException("SubVenue not found"));
+        List<SchedulingRegisterRequest> existing = schedulingRegisterRequestRepository.findAllBySubVenueAndDate(
+                subVenue,
+                scheduling.getStartAt().toLocalDate()
+        );
 
-        List<SchedulingRegisterRequest> conflicts = schedulingRegisterRequestRepository
-                .findConflictingSubVenueSchedules(
-                        subVenue,
-                        requestDTO.startAt(),
-                        requestDTO.endAt());
-
-        if (!conflicts.isEmpty()) {
-            throw new IllegalArgumentException("SubVenue already has scheduling in this period");
-        }
-    }
-
-    public void validateVenueAvailability(SchedulingRegisterRequestDTO requestDTO, Venue venue) {
-        if (venue.isDivisible()) {
-            // Para venues divisíveis, verifica todos sub-venues
-            if (!venue.getSubVenues().isEmpty()) {
-                boolean hasConflicts = venue.getSubVenues().stream()
-                        .anyMatch(subVenue -> !schedulingRegisterRequestRepository
-                                .findConflictingSubVenueSchedules(
-                                        subVenue,
-                                        requestDTO.startAt(),
-                                        requestDTO.endAt())
-                                .isEmpty());
-
-                if (hasConflicts) {
-                    throw new IllegalArgumentException("Venue has sub-venues with conflicts");
+        if (venue.getVenueType() == VenueType.AUDITORIUM) {
+            for (SchedulingRegisterRequest s : existing) {
+                if (s.getBookingPeriod() == scheduling.getBookingPeriod()) {
+                    throw new IllegalArgumentException
+                            ("There is already a schedule for this period in the auditorium (subspace).");
                 }
             }
         } else {
-            Optional<SchedulingRegisterRequest> conflicts = schedulingRegisterRequestRepository
-                    .findExactMatchIfNotRejectedOrCancelled(
-                            requestDTO.startAt(),
-                            requestDTO.endAt(),
-                            venue);
+            for (SchedulingRegisterRequest s : existing) {
+                boolean overlaps = scheduling.getStartAt().isBefore(s.getEndAt())
+                        && scheduling.getEndAt().isAfter(s.getStartAt());
+                if (overlaps) {
+                    throw new IllegalArgumentException("There is already a schedule at that time for that subspace.");
+                }
+            }
+        }
+    }
 
-            if (conflicts.isPresent()) {
-                throw new IllegalArgumentException("Venue already has scheduling in this period");
+    public void validateVenueAvailability(SchedulingRegisterRequest schedulingRequest, Venue venue) {
+        List<SchedulingRegisterRequest> existing = schedulingRegisterRequestRepository.findAllByVenueAndDate(
+                venue,
+                schedulingRequest.getStartAt().toLocalDate()
+        );
+
+        if (venue.getVenueType() == VenueType.AUDITORIUM) {
+            for (SchedulingRegisterRequest s : existing) {
+                if (s.getBookingPeriod() == schedulingRequest.getBookingPeriod()) {
+                    throw new IllegalArgumentException("There is already a schedule for this period in the auditorium.");
+                }
+            }
+        } else {
+            for (SchedulingRegisterRequest s : existing) {
+                boolean overlaps =
+                        schedulingRequest.getStartAt().isBefore(s.getEndAt())
+                                && schedulingRequest.getEndAt().isAfter(s.getStartAt());
+                if (overlaps) {
+                    throw new IllegalArgumentException("There is already an appointment at that time.");
+                }
             }
         }
     }
