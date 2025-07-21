@@ -2,6 +2,7 @@ import './globals.css';
 import React from 'react';
 import AccessibilityWidget from '@/components/ui/acessibilityWidget';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { NotificationProvider } from '@/contexts/NotificationContext';
 
 export const metadata = {
     title: 'SGEC',
@@ -17,8 +18,10 @@ export default function RootLayout({
         <html lang="pt-BR">
             <body>
                 <AuthProvider>
-                    <AccessibilityWidget />
-                    {children}
+                    <NotificationProvider>
+                        <AccessibilityWidget />
+                        {children}
+                    </NotificationProvider>
                 </AuthProvider>
             </body>
         </html>
