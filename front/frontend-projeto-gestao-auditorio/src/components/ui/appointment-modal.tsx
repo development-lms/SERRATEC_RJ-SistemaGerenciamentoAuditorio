@@ -3,27 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { useAuth } from '@/contexts/AuthContext';
 import { Venue } from '@/interfaces';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-    DialogDescription,
-} from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 type AppointmentModalProps = {
     isOpen: boolean;
@@ -46,41 +34,82 @@ export default function AppointmentModal({
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [selectedVenueId, setSelectedVenueId] = useState('');
+    const [currentVenue, setCurrentVenue] = useState<Venue | null>(null);
     const [date, setDate] = useState('');
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
+    const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'FULL_TIME' | ''>('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    
+
     useEffect(() => {
-        if (isOpen) {
+        if (selectedVenueId) {
+            const venue = venues.find((v: Venue) => v.venueId === selectedVenueId);
+            setCurrentVenue(venue || null);
+        } else {
+            setCurrentVenue(null);
+        }
+    }, [selectedVenueId, venues]);
+
+    useEffect(() => {
+        if (!isOpen) {
             setName('');
             setDescription('');
             setSelectedVenueId('');
+            setCurrentVenue(null);
             setDate('');
             setStartTime('');
             setEndTime('');
+            setSelectedPeriod('');
         }
     }, [isOpen]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!date || !startTime || !endTime || !selectedVenueId || !name) {
-            toast.error('Por favor, preencha todos os campos obrigatórios.');
+        setIsSubmitting(true);
+
+        if (!currentVenue || !name || !date) {
+            toast.error('Por favor, preencha os campos obrigatórios.');
+            setIsSubmitting(false);
             return;
         }
 
-        setIsSubmitting(true);
+        let payload;
 
-        const startAtLocal = `${date}T${startTime}:00`;
-        const endAtLocal = `${date}T${endTime}:00`;
-
-        const payload = {
-            name,
-            description,
-            venueId: selectedVenueId,
-            startAt: startAtLocal,
-            endAt: endAtLocal,
-        };
+        if (currentVenue.venueType === 'AUDITORIUM') {
+            if (!selectedPeriod) {
+                toast.error('Por favor, selecione um período para o auditório.');
+                setIsSubmitting(false);
+                return;
+            }
+            const periodHours = {
+                MORNING: { start: '08:00', end: '12:00' },
+                AFTERNOON: { start: '14:00', end: '18:00' },
+                FULL_TIME: { start: '08:00', end: '18:00' },
+            };
+            
+            payload = {
+                name,
+                description,
+                venueId: currentVenue.venueId,
+                startAt: `${date}T${periodHours[selectedPeriod].start}:00`,
+                endAt: `${date}T${periodHours[selectedPeriod].end}:00`,
+                bookingPeriod: selectedPeriod,
+            };
+        } 
+        else {
+            if (!startTime || !endTime) {
+                toast.error('Por favor, selecione os horários de início e fim.');
+                setIsSubmitting(false);
+                return;
+            }
+            payload = {
+                name,
+                description,
+                venueId: currentVenue.venueId,
+                startAt: `${date}T${startTime}:00`,
+                endAt: `${date}T${endTime}:00`,
+            };
+        }
 
         try {
             let endpoint = '';
@@ -94,7 +123,6 @@ export default function AppointmentModal({
 
             await axios.post(endpoint, payload);
             toast.success('Solicitação de agendamento enviada com sucesso!');
-            
             onAppointmentCreated();
             onClose();
         } catch (error: any) {
@@ -112,7 +140,7 @@ export default function AppointmentModal({
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Novo Agendamento</DialogTitle>
-                    <DialogDescription>Preencha os detalhes abaixo para solicitar um novo agendamento.</DialogDescription>
+                    <DialogDescription>Preencha os detalhes para solicitar um novo agendamento.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit}>
                     <div className="grid gap-4 py-4">
@@ -141,14 +169,41 @@ export default function AppointmentModal({
                             <Label htmlFor="date" className="text-right">Data*</Label>
                             <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="col-span-3" required />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="startTime" className="text-right">Início*</Label>
-                            <Input id="startTime" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="col-span-3" required />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="endTime" className="text-right">Fim*</Label>
-                            <Input id="endTime" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="col-span-3" required />
-                        </div>
+
+                        {currentVenue && currentVenue.venueType === 'AUDITORIUM' ? (
+                            <div className="grid grid-cols-4 items-start gap-4">
+                                <Label className="text-right pt-2">Período*</Label>
+                                <RadioGroup
+                                    className="col-span-3 flex flex-col space-y-1"
+                                    value={selectedPeriod}
+                                    onValueChange={(value: any) => setSelectedPeriod(value as any)}
+                                >
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="MORNING" id="morning" />
+                                        <Label htmlFor="morning">Manhã (08:00 - 12:00)</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="AFTERNOON" id="afternoon" />
+                                        <Label htmlFor="afternoon">Tarde (14:00 - 18:00)</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="FULL_TIME" id="full_time" />
+                                        <Label htmlFor="full_time">Período Integral (08:00 - 18:00)</Label>
+                                    </div>
+                                </RadioGroup>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="startTime" className="text-right">Início*</Label>
+                                    <Input id="startTime" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="col-span-3" required />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="endTime" className="text-right">Fim*</Label>
+                                    <Input id="endTime" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="col-span-3" required />
+                                </div>
+                            </>
+                        )}
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
