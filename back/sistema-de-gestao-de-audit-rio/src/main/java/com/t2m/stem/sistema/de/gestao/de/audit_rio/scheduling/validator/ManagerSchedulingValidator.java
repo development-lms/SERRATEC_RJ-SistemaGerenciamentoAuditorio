@@ -26,17 +26,11 @@ public class ManagerSchedulingValidator{
         schedulingCreatorValidator.validateOperatingHours(schedulingRegisterRequest, venue);
         schedulingCreatorValidator.validateCompanyQuota(schedulingRegisterRequest, venue, userValidator.getAuthenticatedUser().getCompany());
 
-        if (schedulingRegisterRequest.getSubVenue().getSubVenueId() != null) {
+        if (schedulingRegisterRequest.getSubVenue() != null) {
             schedulingCreatorValidator.validateSubVenueAvailability(schedulingRegisterRequest, venue);
         } else {
             schedulingCreatorValidator.validateVenueAvailability(schedulingRegisterRequest, venue);
         }
-        //todo
-//        if (schedulingRegisterRequest.getSubVenue() != null) {
-//            schedulingCreatorValidator.validateSubVenueAvailability(schedulingRegisterRequest, venue);
-//        } else {
-//            schedulingCreatorValidator.validateVenueAvailability(schedulingRegisterRequest, venue);
-//        }
     }
 
     public void managerValidateForUpdate(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO, Venue venue){

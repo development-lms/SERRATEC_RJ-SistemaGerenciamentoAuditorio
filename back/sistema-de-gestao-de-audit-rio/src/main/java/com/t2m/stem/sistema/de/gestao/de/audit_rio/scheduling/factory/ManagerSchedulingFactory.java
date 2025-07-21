@@ -1,13 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.OpeningHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
@@ -15,8 +14,11 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.VenueService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.time.LocalTime;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -29,68 +31,86 @@ public class ManagerSchedulingFactory {
 
         schedulingRegisterRequest.setName(requestDTO.name());
         schedulingRegisterRequest.setDescription(requestDTO.description());
-        schedulingRegisterRequest.setStartAt(requestDTO.startAt());
-        schedulingRegisterRequest.setEndAt(requestDTO.endAt());
         schedulingRegisterRequest.setCreatedAt(LocalDateTime.now());
         schedulingRegisterRequest.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
         schedulingRegisterRequest.setCompany(userValidator.getAuthenticatedUser().getCompany());//TODO: Testar
         schedulingRegisterRequest.setVenue(venue);
+        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.APPROVED);
 
         if (requestDTO.subVenueId() != null) {
             SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
             schedulingRegisterRequest.setSubVenue(subVenue);
-        }
 
-        if (venue.getVenueType() == VenueType.AUDITORIUM) {
-            if (requestDTO.BookingPeriod() == null) {
-                throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
+            if (venue.getVenueType() == VenueType.AUDITORIUM) {
+                if (requestDTO.BookingPeriod() == null) {
+                    throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
+                }
+                schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
             }
+
+            LocalDate date = requestDTO.startAt() != null
+                    ? requestDTO.startAt().toLocalDate()
+                    : LocalDate.now();
+
+            DayOfWeek dayOfWeek = date.getDayOfWeek();
+
+            List<OpeningHours> hours = venue.getOpeningHours().stream()
+                    .filter(o -> o.getDayOfWeek() == dayOfWeek)
+                    .toList();
+
+            if (hours.isEmpty()) {
+                throw new IllegalArgumentException("No opening hours configured for " + dayOfWeek + " at this venue.");
+            }
+
+            OpeningHours opening = hours.get(0);
+
+            LocalTime openingTime = opening.getOpeningTime();
+            LocalTime closingTime = opening.getClosingTime();
+
+            LocalDateTime startAt;
+            LocalDateTime endAt;
+
+            switch (requestDTO.BookingPeriod()) {
+                case MORNING -> {
+                    startAt = LocalDateTime.of(date, openingTime);
+                    endAt = LocalDateTime.of(date, openingTime.plusHours(4));
+                }
+                case AFTERNOON -> {
+                    startAt = LocalDateTime.of(date, closingTime.minusHours(4));
+                    endAt = LocalDateTime.of(date, closingTime);
+                }
+                case FULL_TIME -> {
+                    startAt = LocalDateTime.of(date, openingTime);
+                    endAt = LocalDateTime.of(date, closingTime);
+                }
+                default -> throw new IllegalArgumentException("Invalid booking period.");
+            }
+
+            schedulingRegisterRequest.setStartAt(startAt);
+            schedulingRegisterRequest.setEndAt(endAt);
             schedulingRegisterRequest.setBookingPeriod(requestDTO.BookingPeriod());
+        } else {
+            schedulingRegisterRequest.setStartAt(requestDTO.startAt());
+            schedulingRegisterRequest.setEndAt(requestDTO.endAt());
         }
 
-        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.APPROVED);
         return schedulingRegisterRequest;
     }
 
-    //TODO: Trocar o Scheduling, por dto.
-    //TODO: Testar;
-    public Scheduling createScheduling(SchedulingRegisterRequestDTO requestDTO, User user, Venue venue) {
+    public Scheduling createSchedulingFromRequest(SchedulingRegisterRequest schedulingRequest) {
         Scheduling scheduling = new Scheduling();
 
-        scheduling.setName(requestDTO.name());
-        scheduling.setDescription(requestDTO.description());
-        scheduling.setStartAt(requestDTO.startAt());
-        scheduling.setEndAt(requestDTO.endAt());
+        scheduling.setName(schedulingRequest.getName());
+        scheduling.setDescription(schedulingRequest.getDescription());
+        scheduling.setStartAt(schedulingRequest.getStartAt());
+        scheduling.setEndAt(schedulingRequest.getEndAt());
         scheduling.setCreatedAt(LocalDateTime.now());
-        scheduling.setCreatedBy(userValidator.getAuthenticatedUser().getUserId());
-        scheduling.setCompany(userValidator.getAuthenticatedUser().getCompany());
-        scheduling.setVenue(venue);
-
-        if (requestDTO.subVenueId() != null) {
-            SubVenue subVenue = venueService.findSubVenueOrThrow(requestDTO.subVenueId(), venue);
-            scheduling.setSubVenue(subVenue);
-        }
-
-        if (venue.getVenueType() == VenueType.AUDITORIUM) {
-            if (requestDTO.BookingPeriod() == null) {
-                throw new IllegalArgumentException("Choose a shift for your auditorium scheduling(morning, afternoon or full time)");
-            }
-            scheduling.setBookingPeriod(requestDTO.BookingPeriod());
-        }
+        scheduling.setCreatedBy(schedulingRequest.getCreatedBy());
+        scheduling.setCompany(schedulingRequest.getCompany());
+        scheduling.setVenue(schedulingRequest.getVenue());
+        scheduling.setSubVenue(schedulingRequest.getSubVenue());
+        scheduling.setBookingPeriod(schedulingRequest.getBookingPeriod());
 
         return scheduling;
-    }
-
-    private SchedulingRegisterRequest validateScheduling(
-            UUID id,
-            SchedulingRegisterRequestRepository schedulingRequestRepository
-    ){
-        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRequestRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Scheduling registration request not found."));
-
-        if (schedulingRegisterRequest.getStatus() != SchedulingRequestStatus.PENDING) {
-            throw new IllegalArgumentException("Error: Scheduling registration request already processed.");
-        }
-        return schedulingRegisterRequest;
     }
 }

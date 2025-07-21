@@ -94,14 +94,29 @@ public class SchedulingCreatorValidator {
     }
 
     private void validateTimeWithinOpeningHours(
-            LocalTime start,
-            LocalTime end,
+            LocalTime schedulingStart,
+            LocalTime schedulingEnd,
             List<OpeningHours> openingHoursForDay
     ) {
-        boolean isValid = openingHoursForDay.stream().anyMatch(hours ->
-                !start.isBefore(hours.getOpeningTime()) && !end.isAfter(hours.getClosingTime())
-        );
+        boolean isValid = false;
 
+        for (OpeningHours oh : openingHoursForDay) {
+            LocalTime venueOpeningTime = oh.getOpeningTime();
+            LocalTime venueClosingTime = oh.getClosingTime();
+
+            System.out.println("DEBUG validateTimeWithinOpeningHours: Agendamento: " + schedulingStart + " - " + schedulingEnd);
+            System.out.println("DEBUG validateTimeWithinOpeningHours: Bloco Venue: " + venueOpeningTime + " - " + venueClosingTime);
+            System.out.println("DEBUG validateTimeWithinOpeningHours: Condição 1 (Start >= Opening): " + (!schedulingStart.isBefore(venueOpeningTime)));
+            System.out.println("DEBUG validateTimeWithinOpeningHours: Condição 2 (End <= Closing): " + (!schedulingEnd.isAfter(venueClosingTime)));
+
+            boolean startsAtOrAfterOpening = !schedulingStart.isBefore(venueOpeningTime);
+            boolean endsAtOrBeforeClosing = !schedulingEnd.isAfter(venueClosingTime);
+
+            if (startsAtOrAfterOpening && endsAtOrBeforeClosing) {
+                isValid = true;
+                break;
+            }
+        }
         if (!isValid) {
             throw new IllegalArgumentException("The scheduling time is outside the allowed operating hours. ou é aqui");
         }
@@ -111,6 +126,10 @@ public class SchedulingCreatorValidator {
         DayOfWeek day = schedulingRequest.getStartAt().getDayOfWeek();
         LocalTime start = schedulingRequest.getStartAt().toLocalTime();
         LocalTime end = schedulingRequest.getEndAt().toLocalTime();
+
+        System.out.println("DEBUG Validator: Validating for Day: " + day);
+        System.out.println("DEBUG Validator: Scheduling Period: " + start + " - " + end);
+
 
         List<OpeningHours> openingHoursForDay = openingHoursRepository.findByVenue_VenueIdAndDayOfWeek(venue.getVenueId(), day);
 

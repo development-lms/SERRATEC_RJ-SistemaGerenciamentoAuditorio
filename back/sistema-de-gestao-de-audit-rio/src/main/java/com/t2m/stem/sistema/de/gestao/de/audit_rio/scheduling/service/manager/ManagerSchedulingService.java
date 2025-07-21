@@ -122,14 +122,16 @@ public class ManagerSchedulingService {
         User currentUser = userValidator.getAuthenticatedUser();
         Venue venue = venueService.findById(requestDTO.venueId());
 
-        SchedulingRegisterRequest schedulingRegisterRequest = managerSchedulingFactory.create(requestDTO, currentUser, venue);
-        Scheduling scheduling = managerSchedulingFactory.createScheduling(requestDTO, currentUser, venue);
+        SchedulingRegisterRequest schedulingRegisterRequest = managerSchedulingFactory.create(requestDTO,
+                currentUser, venue);
 
         managerSchedulingValidator.managerValidateForCreate(schedulingRegisterRequest, venue);
 
+        Scheduling scheduling = managerSchedulingFactory.createSchedulingFromRequest(schedulingRegisterRequest);
+
         SchedulingRegisterRequest registerRequest = schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
 
-        scheduling.setRegisterRequest(schedulingRegisterRequest);
+        scheduling.setRegisterRequest(registerRequest);
         registerRequest.setScheduling(scheduling);
 
         schedulingRepository.save(scheduling);
