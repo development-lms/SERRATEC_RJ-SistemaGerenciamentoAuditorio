@@ -83,13 +83,13 @@ const DayAppointmentsModal = ({
                 <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
                     {appointments.length > 0 ? (
                         appointments
-                            .sort((a,b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
+                            .sort((a,b) => new Date(a.startAt + 'Z').getTime() - new Date(b.startAt + 'Z').getTime())
                             .map((appt) => (
                                 <div key={appt.schedulingId} className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
                                     <p className="font-bold">{appt.name}</p>
                                     <p className="text-sm text-gray-600 dark:text-gray-300">
-                                        {new Date(appt.startAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - 
-                                        {new Date(appt.endAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                                        {new Date(appt.startAt + 'Z').toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} - 
+                                        {new Date(appt.endAt + 'Z').toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })}
                                     </p>
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
                                         Espaço: {getVenueName(appt.venueId)}
@@ -124,13 +124,7 @@ export default function AppointmentCalendar() {
     const [isDayModalOpen, setIsDayModalOpen] = useState(false);
     const [dayModalDate, setDayModalDate] = useState<Date | null>(null);
 
-    const userRoleNormalized: 'COLLABORATOR' | 'MANAGER' | null = hasRole(
-        'ROLE_COLLABORATOR',
-    )
-        ? 'COLLABORATOR'
-        : hasRole('ROLE_MANAGER')
-          ? 'MANAGER'
-          : null;
+    const userRoleNormalized: 'COLLABORATOR' | 'MANAGER' | null = hasRole('ROLE_COLLABORATOR') ? 'COLLABORATOR' : hasRole('ROLE_MANAGER') ? 'MANAGER' : null;
 
     useEffect(() => {
         if (token) {
@@ -139,6 +133,40 @@ export default function AppointmentCalendar() {
             delete axios.defaults.headers.common['Authorization'];
         }
     }, [token]);
+
+    const fetchAppointments = useCallback(async () => {
+        if (!user || !token) return setAppointments([]);
+        
+        const isAdmin = hasRole('ROLE_ADMIN');
+        const isManager = hasRole('ROLE_MANAGER');
+        const isCollaborator = hasRole('ROLE_COLLABORATOR');
+
+        let endpoint = '';
+        if (isAdmin) endpoint = 'http://localhost:8080/admin/scheduling';
+        else if (isManager) endpoint = 'http://localhost:8080/manager/scheduling';
+        else if (isCollaborator) endpoint = 'http://localhost:8080/collaborator/scheduling';
+        else return;
+        
+        try {
+            const response = await axios.get<ApiPageResponse<Appointment>>(endpoint);
+            const fetchedAppointments = response.data?.content || [];
+            setAppointments(fetchedAppointments);
+
+            if (isAdmin) {
+                const companies = fetchedAppointments.reduce((acc, curr) => {
+                    if (curr.companyId && !acc.some(c => c.id === curr.companyId)) {
+                        acc.push({ id: curr.companyId, cnpj: curr.cnpj || 'CNPJ não informado' });
+                    }
+                    return acc;
+                }, [] as { id: string, cnpj: string }[]);
+                setAllCompanies(companies);
+            }
+        } catch (error) {
+            console.error(`Erro ao buscar agendamentos para ${endpoint}:`, error);
+            toast.error("Não foi possível carregar os agendamentos.");
+            setAppointments([]);
+        }
+    }, [user, token, hasRole]);
 
     useEffect(() => {
         const fetchVenues = async () => {
@@ -155,43 +183,10 @@ export default function AppointmentCalendar() {
     }, [token]);
     
     useEffect(() => {
-        const fetchAppointments = async () => {
-            if (!user || !token) return setAppointments([]);
-            
-            const isAdmin = hasRole('ROLE_ADMIN');
-            const isManager = hasRole('ROLE_MANAGER');
-            const isCollaborator = hasRole('ROLE_COLLABORATOR');
-
-            let endpoint = '';
-            if (isAdmin) endpoint = 'http://localhost:8080/admin/scheduling';
-            else if (isManager) endpoint = 'http://localhost:8080/manager/scheduling';
-            else if (isCollaborator) endpoint = 'http://localhost:8080/collaborator/scheduling';
-            else return;
-            
-            try {
-                const response = await axios.get<ApiPageResponse<Appointment>>(endpoint);
-                const fetchedAppointments = response.data?.content || [];
-
-                setAppointments(fetchedAppointments);
-
-                if (isAdmin) {
-                    const companies = fetchedAppointments.reduce((acc, curr) => {
-                        if (curr.companyId && !acc.some(c => c.id === curr.companyId)) {
-                            acc.push({ id: curr.companyId, cnpj: curr.cnpj || 'CNPJ não informado' });
-                        }
-                        return acc;
-                    }, [] as { id: string, cnpj: string }[]);
-                    setAllCompanies(companies);
-                }
-            } catch (error) {
-                console.error(`Erro ao buscar agendamentos para ${endpoint}:`, error);
-                toast.error("Não foi possível carregar os agendamentos.");
-                setAppointments([]);
-            }
-        };
-
-        if(user) fetchAppointments();
-    }, [user, token, hasRole]);
+        if(user) {
+            fetchAppointments();
+        }
+    }, [user, fetchAppointments]);
 
     const fetchAvailableTimes = useCallback(
         async (venueId: string, subVenueId: string | null, date: Date) => {
@@ -282,8 +277,10 @@ export default function AppointmentCalendar() {
 
     const getAppointmentsForDate = (date: Date): Appointment[] => {
         return filteredAppointments.filter((appointment) => {
-            const apptDate = new Date(appointment.startAt);
-            return apptDate.toDateString() === date.toDateString();
+            const apptDate = new Date(appointment.startAt + 'Z');
+            return apptDate.getUTCDate() === date.getDate() &&
+                   apptDate.getUTCMonth() === date.getMonth() &&
+                   apptDate.getUTCFullYear() === date.getFullYear();
         });
     };
     
@@ -414,12 +411,11 @@ export default function AppointmentCalendar() {
                         return (
                             <div key={dayIndex} className="border-r last:border-r-0 relative">
                                 {timeSlots.map(time => <div key={time} className="h-16 border-b last:border-b-0"></div>)}
-                                
                                 {Object.values(appointmentsByVenue).flatMap(venueAppointments => {
                                     return venueAppointments.map((appointment, indexInSlot) => {
-                                        const start = new Date(appointment.startAt);
-                                        const end = new Date(appointment.endAt);
-                                        const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                                        const start = new Date(appointment.startAt + 'Z');
+                                        const end = new Date(appointment.endAt + 'Z');
+                                        const startTimeInMinutes = start.getUTCHours() * 60 + start.getUTCMinutes();
                                         const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
                                         const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
                                         const height = (durationInMinutes / 60) * 64;
@@ -469,9 +465,9 @@ export default function AppointmentCalendar() {
                     <div className="relative">
                         {timeSlots.map(time => <div key={time} className="h-16 border-b last:border-b-0"></div>)}
                         {dayAppointments.map(appointment => {
-                            const start = new Date(appointment.startAt);
-                            const end = new Date(appointment.endAt);
-                            const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                            const start = new Date(appointment.startAt + 'Z');
+                            const end = new Date(appointment.endAt + 'Z');
+                            const startTimeInMinutes = start.getUTCHours() * 60 + start.getUTCMinutes();
                             const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
                             const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
                             const height = (durationInMinutes / 60) * 64;
@@ -486,8 +482,8 @@ export default function AppointmentCalendar() {
                                 >
                                     <div className="text-xs font-bold">{appointment.name}</div>
                                     <div className="text-xs opacity-80">
-                                        {`${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`} - 
-                                        {` ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`}
+                                        {`${String(start.getUTCHours()).padStart(2, '0')}:${String(start.getUTCMinutes()).padStart(2, '0')}`} - 
+                                        {` ${String(end.getUTCHours()).padStart(2, '0')}:${String(end.getUTCMinutes()).padStart(2, '0')}`}
                                     </div>
                                 </div>
                             );
@@ -601,6 +597,7 @@ export default function AppointmentCalendar() {
                     availableTimes={availableTimes}
                     loadingTimes={loadingAvailableTimes}
                     userRole={userRoleNormalized}
+                    onAppointmentCreated={fetchAppointments}
                 />
             )}
             <DayAppointmentsModal
