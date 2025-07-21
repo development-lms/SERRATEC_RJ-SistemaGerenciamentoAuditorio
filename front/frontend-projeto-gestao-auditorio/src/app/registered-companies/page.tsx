@@ -3,34 +3,60 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+    Moon,
     Menu,
     LayoutGrid,
     User,
     Settings,
+    Building,
+    ScreenShare,
     Box,
     LogOut,
     Pencil,
     X,
+    Plus,
+    Minus,
     Trash2,
     Check,
+    ChevronLeft,
+    ChevronRight,
 } from 'lucide-react';
-import axios from 'axios';
 
-interface CompanyQuota {
+interface Company {
     companyId: string;
     name: string;
-    email: string;
     cnpj: string;
-    monthlyLimitHours: number;
-    consumedHours: number;
-    additionalHoursApproved: number;
 }
 
-interface CompanyUpdatePayload {
-    companyId: string;
-    name: string;
-    cnpj: string;
-    email: string;
+interface Pageable {
+    pageNumber: number;
+    pageSize: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    offset: number;
+    paged: boolean;
+    unpaged: boolean;
+}
+
+interface CompanyResponse {
+    content: Company[];
+    pageable: Pageable;
+    last: boolean;
+    totalElements: number;
+    totalPages: number;
+    size: number;
+    number: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    first: boolean;
+    numberOfElements: number;
+    empty: boolean;
 }
 
 const NavItem = ({
@@ -55,34 +81,27 @@ const NavItem = ({
     </div>
 );
 
-const fieldLabels: { [key: string]: string } = {
-    name: 'Nome',
-    email: 'E-mail',
-    cnpj: 'CNPJ',
-    monthlyLimitHours: 'Limite Mensal de Horas',
-    consumedHours: 'Horas Consumidas',
-    additionalHoursApproved: 'Horas Adicionais Aprovadas',
-};
-
 export default function AdminDashboard() {
-    const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
-    const [companyQuotas, setCompanyQuotas] = useState<CompanyQuota[]>([]);
+    const [companies, setCompanies] = useState<Company[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalServerPages, setTotalServerPages] = useState(1);
+    const [totalServerElements, setTotalServerElements] = useState(0);
+    const itemsPerPage = 5;
 
-    const [selectedCompanyQuota, setSelectedCompanyQuota] =
-        useState<CompanyQuota | null>(null);
-    const [editableCompanyData, setEditableCompanyData] =
-        useState<CompanyUpdatePayload | null>(null);
-    const [isEditing, setIsEditing] = useState(false);
+    const [companySelecionada, setCompanySelecionada] = useState<Company | null>(null); // Renomeado
+    const [modoEdicao, setModoEdicao] = useState(false);
+
+    const router = useRouter();
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchCompanyQuotas = useCallback(async () => {
+    const fetchCompanies = useCallback(async (page: number, size: number) => {
         try {
             setLoading(true);
             setError(null);
@@ -90,280 +109,90 @@ export default function AdminDashboard() {
             const authToken = localStorage.getItem('token');
 
             if (!authToken) {
-                console.error(
-                    'Token de autenticação não encontrado no localStorage.',
-                );
+                console.error("Token de autenticação não encontrado no localStorage.");
                 localStorage.removeItem('token');
                 router.push('/');
-                setError(
-                    'Token de autenticação não encontrado. Por favor, faça login.',
-                );
+                setError('Token de autenticação não encontrado. Por favor, faça login.');
                 setLoading(false);
                 return;
             }
 
-            const response = await axios.get<CompanyQuota[]>(
-                `http://localhost:8080/admin/company-hours-quota/with-quota`,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${authToken}`,
-                    },
+            const response = await fetch(`http://localhost:8080/admin/company?page=${page}&size=${size}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`,
                 },
-            );
+            });
 
-            setCompanyQuotas(response.data);
-        } catch (err: any) {
-            if (axios.isAxiosError(err) && err.response) {
-                if (err.response.status === 401) {
-                    console.error(
-                        'Erro 401: Não autorizado. Redirecionando para login.',
-                    );
+            if (!response.ok) {
+                if (response.status === 401) {
+                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
                     localStorage.removeItem('token');
                     router.push('/');
-                    setError(
-                        'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
-                    );
-                } else {
-                    setError(
-                        `HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`,
-                    );
+                    throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
                 }
-            } else {
-                setError(
-                    err.message || 'Erro desconhecido ao carregar empresas.',
-                );
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
-            setCompanyQuotas([]);
+
+            const data: CompanyResponse = await response.json();
+            setCompanies(data.content);
+            setCurrentPage(data.number);
+            setTotalServerPages(data.totalPages);
+            setTotalServerElements(data.totalElements);
+        } catch (err: any) {
+            setError(err.message);
+            setCompanies([]);
+            setTotalServerPages(1);
+            setTotalServerElements(0);
         } finally {
             setLoading(false);
         }
     }, [router]);
 
     useEffect(() => {
-        fetchCompanyQuotas();
-    }, [fetchCompanyQuotas]);
+        fetchCompanies(currentPage, itemsPerPage);
+    }, [fetchCompanies, currentPage, itemsPerPage]);
 
-    const openModal = (company: CompanyQuota) => {
-        setSelectedCompanyQuota({ ...company });
-        setEditableCompanyData({
-            companyId: company.companyId,
-            name: company.name,
-            cnpj: company.cnpj,
-            email: company.email,
-        });
-        setIsEditing(false);
+    const abrirModal = (company: Company) => {
+        setCompanySelecionada({ ...company });
+        setModoEdicao(false);
     };
 
-    const closeModal = () => {
-        setSelectedCompanyQuota(null);
-        setEditableCompanyData(null);
-        setIsEditing(false);
+    const fecharModal = () => {
+        setCompanySelecionada(null);
     };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const updateEditableField = (
-        field: keyof CompanyUpdatePayload,
-        value: string,
-    ) => {
-        setEditableCompanyData((prev: CompanyUpdatePayload | null) => {
+    const atualizarCampo = (campo: keyof Company, valor: string) => {
+        setCompanySelecionada((prev: Company | null) => {
             if (!prev) return null;
             return {
                 ...prev,
-                [field]: value,
+                [campo]: valor,
             };
         });
     };
 
-    const deleteCompany = useCallback(
-        async (companyId: string) => {
-            const authToken = localStorage.getItem('token');
+    const excluirEmpresa = () => {
+        setCompanies(companies.filter((e) => e.companyId !== companySelecionada?.companyId));
+        fecharModal();
+    };
 
-            console.log('[deleteCompany] companyId:', companyId);
-            console.log('[deleteCompany] token from localStorage:', authToken);
+    const salvarAlteracoes = () => {
 
-            if (!authToken) {
-                console.warn(
-                    '[deleteCompany] sem token de autenticação, redirecionando para login',
-                );
-                alert('Você não está autenticado.');
-                router.push('/');
-                return;
-            }
+        setCompanies((prev) =>
+            prev.map((e) =>
+                e.companyId === companySelecionada?.companyId ? companySelecionada : e,
+            ),
+        );
+        setModoEdicao(false);
+    };
 
-            const confirmDelete = window.confirm(
-                'Tem certeza que deseja excluir esta empresa?',
-            );
-            console.log('[deleteCompany] confirmDelete:', confirmDelete);
-            if (!confirmDelete) {
-                console.log('[deleteCompany] usuário cancelou a exclusão');
-                return;
-            }
-
-            try {
-                console.log(
-                    '[deleteCompany] enviando requisição DELETE para /admin/company/',
-                    companyId,
-                );
-                const response = await axios.delete(
-                    `http://localhost:8080/admin/company/${companyId}`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${authToken}`,
-                        },
-                        validateStatus: (status) =>
-                            status >= 200 && status < 500,
-                    },
-                );
-
-                console.log('[deleteCompany] resposta recebida:', {
-                    status: response.status,
-                    statusText: response.statusText,
-                    data: response.data,
-                });
-
-                if (response.status === 204) {
-                    console.info(
-                        '[deleteCompany] 204 No Content — empresa excluída com sucesso',
-                    );
-                    alert('Empresa excluída com sucesso!');
-                    fetchCompanyQuotas();
-                    closeModal();
-                    return;
-                }
-
-                if (response.status === 401) {
-                    console.warn(
-                        '[deleteCompany] 401 não autorizado — token inválido/expirado',
-                    );
-                    localStorage.removeItem('token');
-                    alert(
-                        'Sessão expirada ou não autorizada. Faça login novamente.',
-                    );
-                    router.push('/');
-                    return;
-                }
-
-                if (response.status >= 400) {
-                    console.error(
-                        '[deleteCompany] erro HTTP:',
-                        response.status,
-                        response.data,
-                    );
-                    throw new Error(
-                        `Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`,
-                    );
-                }
-
-                console.info(
-                    '[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)',
-                );
-                alert(
-                    response.data?.message || 'Empresa excluída com sucesso!',
-                );
-                fetchCompanyQuotas();
-                closeModal();
-            } catch (err: any) {
-                console.error(
-                    '[deleteCompany] exception capturada no catch:',
-                    err,
-                );
-                if (axios.isAxiosError(err) && err.response) {
-                    setError(err.response.data?.message || err.message);
-                    alert(
-                        `Falha ao excluir empresa: ${err.response.data?.message || err.message}`,
-                    );
-                } else {
-                    setError(err.message || 'Erro desconhecido');
-                    alert(`Falha ao excluir empresa: ${err.message}`);
-                }
-            }
-        },
-        [router, fetchCompanyQuotas],
-    );
-
-    const saveChanges = useCallback(async () => {
-        if (!editableCompanyData) return;
-
-        const authToken = localStorage.getItem('token');
-        if (!authToken) {
-            alert('Você não está autenticado.');
-            router.push('/');
-            return;
-        }
-
-        try {
-            console.log(
-                '[saveChanges] enviando requisição PUT para /admin/company/',
-                editableCompanyData.companyId,
-            );
-            console.log('[saveChanges] payload:', editableCompanyData);
-
-            const response = await axios.put(
-                `http://localhost:8080/admin/company/${editableCompanyData.companyId}`,
-                editableCompanyData,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${authToken}`,
-                    },
-                    validateStatus: (status) => status >= 200 && status < 500,
-                },
-            );
-
-            console.log('[saveChanges] resposta recebida:', {
-                status: response.status,
-                statusText: response.statusText,
-                data: response.data,
-            });
-
-            if (response.status >= 200 && response.status < 300) {
-                console.info('[saveChanges] alterações salvas com sucesso');
-                alert('Alterações salvas com sucesso!');
-                fetchCompanyQuotas();
-                setIsEditing(false);
-                setSelectedCompanyQuota((prev) =>
-                    prev ? { ...prev, ...editableCompanyData } : null,
-                );
-                return;
-            }
-
-            if (response.status === 401) {
-                console.warn(
-                    '[saveChanges] 401 não autorizado — token inválido/expirado',
-                );
-                localStorage.removeItem('token');
-                alert(
-                    'Sessão expirada ou não autorizada. Faça login novamente.',
-                );
-                router.push('/');
-                return;
-            }
-
-            if (response.status >= 400) {
-                console.error(
-                    '[saveChanges] erro HTTP:',
-                    response.status,
-                    response.data,
-                );
-                throw new Error(
-                    `Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`,
-                );
-            }
-        } catch (err: any) {
-            console.error('[saveChanges] exception capturada no catch:', err);
-            if (axios.isAxiosError(err) && err.response) {
-                setError(err.response.data?.message || err.message);
-                alert(
-                    `Falha ao salvar alterações: ${err.response.data?.message || err.message}`,
-                );
-            } else {
-                setError(err.message || 'Erro desconhecido');
-                alert(`Falha ao salvar alterações: ${err.message}`);
-            }
-        }
-    }, [editableCompanyData, router, fetchCompanyQuotas]);
+    const paginate = (pageNumber: number) => {
+        fetchCompanies(pageNumber, itemsPerPage);
+    };
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -430,180 +259,148 @@ export default function AdminDashboard() {
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
                         <h1 className="text-2xl font-bold mb-6 text-center">
-                            Empresas e Cotas de Horas
+                            Empresas Cadastradas
                         </h1>
 
                         {loading ? (
-                            <div className="text-center py-10">
-                                Carregando empresas...
-                            </div>
+                            <div className="text-center py-10">Carregando empresas...</div>
                         ) : error ? (
                             <div className="text-center py-10 text-red-500">
                                 Erro ao carregar empresas: {error}
                             </div>
-                        ) : companyQuotas.length === 0 ? (
+                        ) : companies.length === 0 ? (
                             <div className="text-center py-10 text-gray-500 dark:text-gray-400">
                                 Nenhuma empresa encontrada.
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {companyQuotas.map((company) => (
+                                {companies.map((empresa, index) => (
                                     <div
-                                        key={company.companyId}
-                                        onClick={() => openModal(company)}
-                                        className={`rounded-2xl p-6 shadow-md bg-indigo-600 text-white cursor-pointer hover:scale-105 transition`}
+                                        key={empresa.companyId || index}
+                                        onClick={() => abrirModal(empresa)}
+                                        className={`rounded-2xl p-6 shadow-md bg-gray-600 text-white cursor-pointer hover:scale-105 transition`}
                                     >
-                                        <div className="flex items-center gap-4">
-                                            <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {company.name
-                                                    .charAt(0)
-                                                    .toUpperCase()}
-                                            </div>
-                                            <div>
-                                                <h2 className="text-xl font-bold">
-                                                    {company.name}
-                                                </h2>
-                                                <p className="text-sm">
-                                                    CNPJ: {company.cnpj}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="mt-4 space-y-1">
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {
-                                                        fieldLabels.monthlyLimitHours
-                                                    }
-                                                    :
-                                                </span>{' '}
-                                                {company.monthlyLimitHours}{' '}
-                                                horas
-                                            </p>
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {fieldLabels.consumedHours}:
-                                                </span>{' '}
-                                                {company.consumedHours} horas
-                                            </p>
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {
-                                                        fieldLabels.additionalHoursApproved
-                                                    }
-                                                    :
-                                                </span>{' '}
-                                                {
-                                                    company.additionalHoursApproved
-                                                }{' '}
-                                                horas
+                                <div className="flex items-center gap-4">
+                                    <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
+                                        {empresa.name.charAt(0)}
+                                    </div>
+                                        <div>
+                                            <h2 className="text-xl font-bold">
+                                                {empresa.name}
+                                            </h2>
+                                            <p className="text-sm">
+                                                {empresa.cnpj}
                                             </p>
                                         </div>
                                     </div>
+                                </div>
                                 ))}
+                            </div>
+                        )}
+
+                        {/* Controles de Paginação */}
+                        {totalServerPages > 1 && (
+                            <div className="flex justify-center mt-8 gap-4">
+                                <button
+                                    onClick={() => paginate(currentPage - 1)}
+                                    disabled={currentPage === 0 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronLeft size={20} />
+                                </button>
+                                {Array.from({ length: totalServerPages }, (_, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => paginate(i)}
+                                        disabled={loading}
+                                        className={`px-4 py-2 rounded-full ${
+                                            currentPage === i
+                                                ? 'bg-verde-t2m text-white'
+                                                : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                        }`}
+                                    >
+                                        {i + 1}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => paginate(currentPage + 1)}
+                                    disabled={currentPage === totalServerPages - 1 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronRight size={20} />
+                                </button>
                             </div>
                         )}
                     </div>
                 </main>
             </div>
 
-            {/* Modal da Empresa e Cota de Horas */}
-            {selectedCompanyQuota && editableCompanyData && (
+            {/* Modal da Empresa */}
+            {companySelecionada && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-2xl relative overflow-y-auto max-h-[90vh]">
                         <button
                             className="absolute top-4 right-4"
-                            onClick={closeModal}
+                            onClick={fecharModal}
                         >
                             <X />
                         </button>
 
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
-                                {selectedCompanyQuota.name
-                                    .charAt(0)
-                                    .toUpperCase()}
+                                {companySelecionada.name.charAt(0)}
                             </div>
                         </div>
 
                         <h2 className="text-2xl font-bold mb-4 text-center">
-                            {selectedCompanyQuota.name}
+                            {companySelecionada.name}
                         </h2>
 
                         <div className="space-y-3">
-                            {/* Campos Editáveis */}
-                            {['name', 'email', 'cnpj'].map((key) => {
-                                const fieldKey =
-                                    key as keyof CompanyUpdatePayload;
-                                return (
-                                    <div key={fieldKey}>
-                                        <label className="block font-semibold mb-1 capitalize">
-                                            {fieldLabels[fieldKey]}:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={
-                                                editableCompanyData[fieldKey]
-                                            }
-                                            onChange={(e) =>
-                                                updateEditableField(
-                                                    fieldKey,
-                                                    e.target.value,
-                                                )
-                                            }
-                                            readOnly={!isEditing}
-                                            className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
-                                        />
-                                    </div>
-                                );
-                            })}
-
-                            {/* Campos Somente Leitura (Horas) */}
-                            {[
-                                'monthlyLimitHours',
-                                'consumedHours',
-                                'additionalHoursApproved',
-                            ].map((key) => {
-                                const fieldKey = key as keyof CompanyQuota;
-                                return (
-                                    <div key={fieldKey}>
-                                        <label className="block font-semibold mb-1 capitalize">
-                                            {fieldLabels[fieldKey]}:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={
-                                                selectedCompanyQuota[fieldKey]
-                                            }
-                                            readOnly
-                                            className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
-                                        />
-                                    </div>
-                                );
-                            })}
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    Nome:
+                                </label>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.name}
+                                    onChange={(e) => atualizarCampo('name', e.target.value)}
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
+                            </div>
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    CNPJ:
+                                </label>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.cnpj}
+                                    onChange={(e) => atualizarCampo('cnpj', e.target.value)}
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
+                            </div>
                         </div>
 
                         <div className="flex justify-between mt-6">
                             <button
-                                onClick={() =>
-                                    deleteCompany(
-                                        selectedCompanyQuota.companyId,
-                                    )
-                                }
+                                onClick={excluirEmpresa}
                                 className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
                             >
                                 Excluir Empresa
                             </button>
 
-                            {isEditing ? (
+                            {modoEdicao ? (
                                 <button
-                                    onClick={saveChanges}
+                                    onClick={salvarAlteracoes}
                                     className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
                                 >
                                     Salvar Alterações
                                 </button>
                             ) : (
                                 <button
-                                    onClick={() => setIsEditing(true)}
+                                    onClick={() => setModoEdicao(true)}
                                     className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
                                 >
                                     <Pencil size={16} /> Editar
