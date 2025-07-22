@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    ReactNode,
+} from 'react';
 import axios from 'axios';
 import { useAuth } from './AuthContext';
 
@@ -10,7 +16,9 @@ interface NotificationContextType {
     isLoading: boolean;
 }
 
-const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
+const NotificationContext = createContext<NotificationContextType | undefined>(
+    undefined,
+);
 
 interface NotificationProviderProps {
     children: ReactNode;
@@ -27,13 +35,18 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
             return;
         }
 
+        if (!user?.roles?.includes('ROLE_MANAGER')) {
+            setPendingBookingsCount(0);
+            return;
+        }
+
         setIsLoading(true);
-        
+
         try {
             const headers = { Authorization: `Bearer ${token}` };
             const response = await axios.get(
                 'http://localhost:8080/manager/scheduling/status/PENDING',
-                { headers }
+                { headers },
             );
 
             const userCompanyId = user?.companyId;
@@ -41,7 +54,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
             if (userCompanyId) {
                 const filteredData = response.data.filter(
-                    (booking: any) => booking.companyId === userCompanyId
+                    (booking: any) => booking.companyId === userCompanyId,
                 );
                 count = filteredData.length;
             } else {
@@ -49,6 +62,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
             }
 
             setPendingBookingsCount(count);
+
         } catch (error) {
             console.error('Erro ao buscar agendamentos pendentes:', error);
             setPendingBookingsCount(0);
@@ -57,14 +71,10 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
         }
     };
 
-    // Buscar contagem inicial e configurar polling
     useEffect(() => {
         if (isAuthenticated) {
             fetchPendingBookingsCount();
-            
-            // Atualizar a cada 30 segundos
             const interval = setInterval(fetchPendingBookingsCount, 30000);
-            
             return () => clearInterval(interval);
         } else {
             setPendingBookingsCount(0);
@@ -72,11 +82,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     }, [isAuthenticated, user, token]);
 
     return (
-        <NotificationContext.Provider 
-            value={{ 
-                pendingBookingsCount, 
-                fetchPendingBookingsCount, 
-                isLoading 
+        <NotificationContext.Provider
+            value={{
+                pendingBookingsCount,
+                fetchPendingBookingsCount,
+                isLoading,
             }}
         >
             {children}
@@ -87,7 +97,9 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 export function useNotifications() {
     const context = useContext(NotificationContext);
     if (context === undefined) {
-        throw new Error('useNotifications deve ser usado dentro de um NotificationProvider');
+        throw new Error(
+            'useNotifications deve ser usado dentro de um NotificationProvider',
+        );
     }
     return context;
 }
