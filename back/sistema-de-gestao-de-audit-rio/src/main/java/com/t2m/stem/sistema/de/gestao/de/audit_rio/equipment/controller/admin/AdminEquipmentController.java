@@ -2,7 +2,8 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service.EquipmentService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.model.dto.EquipmentUpdateDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.equipment.service.admin.AdminEquipmentService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,12 +20,12 @@ import java.util.UUID;
 @RequestMapping("/admin")
 @AllArgsConstructor
 public class AdminEquipmentController {
-    private EquipmentService equipmentService;
+    private AdminEquipmentService adminEquipmentService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({"/equipment"})
     public ResponseEntity<EquipmentResponseDTO> registerEquipment(@Valid @RequestBody EquipmentRequestDTO equipmentDTO) {
-        var equipment = equipmentService.createEquipment(equipmentDTO);
+        var equipment = adminEquipmentService.createEquipment(equipmentDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(equipment);
     }
 
@@ -34,36 +35,36 @@ public class AdminEquipmentController {
             @PageableDefault(
                     size = 20,
                     sort = "serialNumber") Pageable pageable){
-        var equipment = equipmentService.getAllEquipment(pageable);
+        var equipment = adminEquipmentService.getAllEquipment(pageable);
         return ResponseEntity.ok(equipment);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/equipment/{equipmentId}"})
     public ResponseEntity<EquipmentResponseDTO> getEquipmentById(@PathVariable UUID equipmentId) {
-        var equipment = equipmentService.getEquipmentById(equipmentId);
+        var equipment = adminEquipmentService.getEquipmentById(equipmentId);
         return ResponseEntity.ok(equipment);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/equipment/serialNumber/{serialNumber}"})
     public ResponseEntity<EquipmentResponseDTO> getEquipmentBySerialNumber(@PathVariable String serialNumber) {
-        var equipment = equipmentService.getEquipmentBySerialNumber(serialNumber);
+        var equipment = adminEquipmentService.getEquipmentBySerialNumber(serialNumber);
         return ResponseEntity.ok(equipment);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping({"/equipment/{equipmentId}"})
     public ResponseEntity<EquipmentResponseDTO> updateEquipment(@Valid @PathVariable UUID equipmentId,
-                                                               @RequestBody EquipmentRequestDTO equipmentDTO) {
-        var equipment = equipmentService.updateEquipment(equipmentId, equipmentDTO);
+                                                               @RequestBody EquipmentUpdateDTO equipmentDTO) {
+        var equipment = adminEquipmentService.updateEquipment(equipmentId, equipmentDTO);
         return ResponseEntity.ok(equipment);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping({"/equipment/{equipmentId}"})
     public ResponseEntity<Void> deleteEquipment(@PathVariable UUID equipmentId) {
-        equipmentService.deleteEquipment(equipmentId);
+        adminEquipmentService.deleteEquipment(equipmentId);
         return ResponseEntity.noContent().build();
     }
 }

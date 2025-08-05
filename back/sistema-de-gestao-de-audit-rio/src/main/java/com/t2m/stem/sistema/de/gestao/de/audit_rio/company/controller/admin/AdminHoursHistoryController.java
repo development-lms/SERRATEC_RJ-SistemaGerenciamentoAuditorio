@@ -1,7 +1,7 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.HoursApprovalResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.HoursApprovalHistoryService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin.AdminHoursHistoryService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,23 +15,23 @@ import java.util.UUID;
 @RestController
 @RequestMapping({"/admin/hours-approval-history"})
 @AllArgsConstructor
-public class AdminHoursApprovalController {
-    private HoursApprovalHistoryService hoursApprovalHistoryService;
+public class AdminHoursHistoryController {
+    private AdminHoursHistoryService adminHoursHistoryService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
-    public ResponseEntity<Page<HoursApprovalResponseDTO>> getAllHoursApproval(
+    @GetMapping
+    public ResponseEntity<Page<HoursApprovalResponseDTO>> getAllHoursHistory(
             @PageableDefault(
                     size = 20,
-                    sort = "name") Pageable pageable){
-        var hoursApproval = hoursApprovalHistoryService.getAllHoursApproval(pageable);
+                    sort = "actionDate") Pageable pageable){
+        var hoursApproval = adminHoursHistoryService.getAllHoursHistory(pageable);
         return ResponseEntity.ok(hoursApproval);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/{hoursApprovalId}"})
-    public ResponseEntity<HoursApprovalResponseDTO> getHoursApprovalByCompanyId(@PathVariable UUID hoursApprovalId){
-        var hoursApproval = hoursApprovalHistoryService.getHoursApprovalById(hoursApprovalId);
+    public ResponseEntity<HoursApprovalResponseDTO> getHoursHistoryById(@PathVariable UUID hoursApprovalId){
+        var hoursApproval = adminHoursHistoryService.getHoursHistoryById(hoursApprovalId);
         return ResponseEntity.ok(hoursApproval);
     }
 }

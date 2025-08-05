@@ -16,19 +16,17 @@ public class CollaboratorCompanyService {
     private CompanyRepository companyRepository;
 
     @Transactional
-    public void exitCompany(UUID userId, UUID companyId) {
+    public void exitCompany(UUID userId) {
         var user = userRepository.findById(userId).orElseThrow(() ->
                 new NotFoundException("User not found"));
 
-        var company = companyRepository.findById(companyId).orElseThrow(() ->
+        var company = companyRepository.findById(user.getCompany().getCompanyId()).orElseThrow(() ->
                 new NotFoundException("Company not found"));
 
         if (!user.getCompany().getCompanyId().equals(company.getCompanyId())) {
             throw new IllegalArgumentException("User does not belong to this company");
         }
 
-//        user.setCompany(null);
-//        userRepository.save(user);
-        userRepository.deleteById(userId); //TODO: Testar dessa forma.
+        userRepository.deleteById(userId);
     }
 }

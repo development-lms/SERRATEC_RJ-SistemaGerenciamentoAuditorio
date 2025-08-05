@@ -1,15 +1,19 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.enums.SchedulingRequestStatus;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.Venue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.SubVenue;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +22,8 @@ import java.util.UUID;
 @Repository
 public interface SchedulingRegisterRequestRepository extends JpaRepository<SchedulingRegisterRequest, UUID> {
     List<SchedulingRegisterRequest> findByStatus(SchedulingRequestStatus status);
+    List<SchedulingRegisterRequest> findByStatusAndCompanyAndCreatedBy(SchedulingRequestStatus status, Company company,
+                                                                       UUID userId);
 
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
             "WHERE s.venue = :venue " +
@@ -43,39 +49,6 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
             @Param("startAt") LocalDateTime startAt,
             @Param("endAt") LocalDateTime endAt);
 
-    @Query("""
-        SELECT CASE WHEN COUNT(s) > 0 THEN TRUE ELSE FALSE END
-        FROM SchedulingRegisterRequest s
-        WHERE s.subVenue = :subVenue
-        AND s.status IN :statuses
-        AND (
-            (s.startAt < :endAt AND s.endAt > :startAt) OR
-            (s.startAt = :startAt AND s.endAt = :endAt)
-        )
-    """)
-        boolean existsBySubVenueAndOverlappingPeriod(
-                @Param("subVenue") SubVenue subVenue,
-                @Param("startAt") LocalDateTime startAt,
-                @Param("endAt") LocalDateTime endAt,
-                @Param("statuses") List<SchedulingRequestStatus> statuses);
-
-    @Query("""
-        SELECT CASE WHEN COUNT(s) > 0 THEN TRUE ELSE FALSE END
-        FROM SchedulingRegisterRequest s
-        WHERE s.venue = :venue
-        AND s.subVenue IS NULL
-        AND s.status IN :statuses
-        AND (
-            (s.startAt < :endAt AND s.endAt > :startAt) OR
-            (s.startAt = :startAt AND s.endAt = :endAt)
-        )
-    """)
-    boolean existsByVenueAndOverlappingPeriod(
-            @Param("venue") Venue venue,
-            @Param("startAt") LocalDateTime startAt,
-            @Param("endAt") LocalDateTime endAt,
-            @Param("statuses") List<SchedulingRequestStatus> statuses);
-
     @Query("SELECT s FROM SchedulingRegisterRequest s " +
             "WHERE s.company.companyId = :companyId " +
             "AND s.venue.venueType = :venueType " +
@@ -86,4 +59,14 @@ public interface SchedulingRegisterRequestRepository extends JpaRepository<Sched
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    @Query("SELECT s FROM SchedulingRegisterRequest s WHERE s.venue = :venue AND DATE(s.startAt) = :date")
+    List<SchedulingRegisterRequest> findAllByVenueAndDate(@Param("venue") Venue venue, @Param("date") LocalDate date);
+
+    @Query("SELECT s FROM SchedulingRegisterRequest s WHERE s.subVenue = :subVenue AND DATE(s.startAt) = :date")
+    List<SchedulingRegisterRequest> findAllBySubVenueAndDate(@Param("subVenue") SubVenue subVenue, @Param("date") LocalDate date);
+
+    List<SchedulingRegisterRequest> findByStatusAndCompanyCompanyId(SchedulingRequestStatus status, UUID companyId);
+    Optional<SchedulingRegisterRequest> findBySchedulingIdAndCompanyCompanyId(UUID schedulingId, UUID companyId);
+    Page<SchedulingRegisterRequest> findAllByCompanyCompanyId(UUID companyId, Pageable pageable);
 }

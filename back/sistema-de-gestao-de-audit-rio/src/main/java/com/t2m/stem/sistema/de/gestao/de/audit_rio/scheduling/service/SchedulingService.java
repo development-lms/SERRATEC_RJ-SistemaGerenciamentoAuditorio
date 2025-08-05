@@ -1,9 +1,12 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.service;
 
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.factory.SchedulingFactory;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator.SchedulingValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.Scheduling;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRepository;
@@ -22,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,9 +38,8 @@ public class SchedulingService {
     private SchedulingValidator schedulingValidator;
     private SchedulingFactory schedulingFactory;
     private UserValidator userValidator;
+    private CompanyHoursQuotaService companyHoursQuotaService;
 
-
-    //TODO: Criar filtro.
     public Page<SchedulingResponseDTO> getAllScheduling(Pageable pageable) {
         return schedulingRepository.findAll(pageable)
                 .map(SchedulingResponseDTO::from);
@@ -54,7 +57,15 @@ public class SchedulingService {
                 .toList();
     }
 
-    //TODO: Testar.
+    public List<SchedulingRegisterResponseDTO> getSchedulingByStatusPending(){
+        List<SchedulingRegisterRequest> schedulingRegisterRequests = schedulingRegisterRequestRepository
+                .findByStatus(SchedulingRequestStatus.PENDING);
+
+        return schedulingRegisterRequests.stream()
+                .map(SchedulingRegisterResponseDTO::from)
+                .toList();
+    }
+
     public SchedulingResponseDTO getSchedulingById(UUID schedulingId) {
         return schedulingRepository.findById(schedulingId)
                 .map(SchedulingResponseDTO::from)
@@ -66,41 +77,44 @@ public class SchedulingService {
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
 
-    //TODO: Testar.
-    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        Venue venue = venueService.findById(requestDTO.venueId());
+//    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
+//        User currentUser = userValidator.getAuthenticatedUser();
+//        Venue venue = venueService.findById(requestDTO.venueId());
+//
+//        schedulingValidator.validateForCreate(requestDTO, venue);
+//
+//        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
+//        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
+//
+//        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
+//    }
 
-        schedulingValidator.validateForCreate(requestDTO, venue);
-
-        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
-        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
-
-        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
-    }
-
-    //TODO: Testar, lógica modificada.
     @Transactional
-    public SchedulingRegisterResponseDTO schedulingUpdateRequest(UUID schedulingId, SchedulingRegisterRequestDTO schedulingRegisterRequestDTO) {
+    public SchedulingRegisterResponseDTO schedulingUpdateRequest(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO) {
         SchedulingRegisterRequest schedulingRequest = schedulingRegisterRequestRepository.findById(schedulingId)
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
 
-        Venue venue = venueService.findById(schedulingRegisterRequestDTO.venueId());
-        schedulingValidator.validateForUpdate(schedulingRegisterRequestDTO, venue);
+        Venue venue;
+        if (schedulingUpdateDTO.venueId() != null) {
+            venue = venueService.findById(schedulingUpdateDTO.venueId());
+        }else {
+            venue = schedulingRequest.getVenue();
+        }
+        schedulingValidator.validateForUpdate(schedulingId, schedulingUpdateDTO, venue);
 
-        if (schedulingRegisterRequestDTO.name() != null) {
-            schedulingRequest.setName(schedulingRegisterRequestDTO.name());
+        if (schedulingUpdateDTO.name() != null) {
+            schedulingRequest.setName(schedulingUpdateDTO.name());
         }
-        if (schedulingRegisterRequestDTO.description() != null) {
-            schedulingRequest.setDescription(schedulingRegisterRequestDTO.description());
+        if (schedulingUpdateDTO.description() != null) {
+            schedulingRequest.setDescription(schedulingUpdateDTO.description());
         }
-        if (schedulingRegisterRequestDTO.startAt() != null) {
-            schedulingRequest.setStartAt(schedulingRegisterRequestDTO.startAt());
+        if (schedulingUpdateDTO.startAt() != null) {
+            schedulingRequest.setStartAt(schedulingUpdateDTO.startAt());
         }
-        if (schedulingRegisterRequestDTO.endAt() != null) {
-            schedulingRequest.setEndAt(schedulingRegisterRequestDTO.endAt());
+        if (schedulingUpdateDTO.endAt() != null) {
+            schedulingRequest.setEndAt(schedulingUpdateDTO.endAt());
         }
-        if (schedulingRegisterRequestDTO.venueId() != null) {
+        if (schedulingUpdateDTO.venueId() != null) {
             schedulingRequest.setVenue(venue);
         }
 
@@ -111,18 +125,24 @@ public class SchedulingService {
         return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
     }
 
-    //TODO: Devolver as horas da empresa.
-    //TODO: Ver se dessa maneira está correto.
-    @Transactional
-    public void schedulingDeleteRequest (UUID schedulingId){
-        SchedulingRegisterRequest schedulingRegisterRequest = findBySchedulingRequestId(schedulingId);
-        Scheduling scheduling = findBySchedulingId(schedulingId);
-
-        schedulingValidator.validateForDelete(scheduling.getStartAt());
-        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
-
-        schedulingRepository.delete(scheduling);
-    }
+//    @Transactional
+//    public void schedulingDeleteRequest (UUID schedulingId){
+//        Scheduling scheduling = findBySchedulingId(schedulingId);
+//        SchedulingRegisterRequest schedulingRegisterRequest = scheduling.getRegisterRequest();
+//        Venue venue = scheduling.getVenue();
+//        Company company = scheduling.getCompany();
+//
+//        schedulingValidator.validateForDelete(scheduling.getStartAt(), venue);
+//
+//        int durationHours = (int) ChronoUnit.HOURS.between(scheduling.getStartAt(), scheduling.getEndAt());
+//        companyHoursQuotaService.releaseHours(company, durationHours);
+//
+//        schedulingRegisterRequest.setScheduling(null);
+//        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
+//        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+//
+//        schedulingRepository.delete(scheduling);
+//    }
 
     private Scheduling findBySchedulingId(UUID schedulingId) {
         return schedulingRepository.findById(schedulingId)

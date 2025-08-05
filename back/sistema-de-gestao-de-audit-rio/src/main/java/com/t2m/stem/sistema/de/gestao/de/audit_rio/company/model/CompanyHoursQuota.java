@@ -12,9 +12,13 @@ public class CompanyHoursQuota {
     @Id
     @GeneratedValue(generator = "UUID")
     private UUID companyHoursQuotaId;
-    private int monthlyLimitHours = 20;
-    private int consumedHours;
-    private int additionalHoursApproved;
+    private double monthlyLimitHours = 20;
+    private double maxMonthlyHoursAuditorium = 12;
+    private double maxMonthlyHoursMeetingRoom = 12.0;
+    private double maxMonthlyHoursCoworking = 12;
+    private double consumedHours;
+
+    private double additionalHoursApproved;
     private LocalDateTime updatedAt;
 
     @ManyToOne

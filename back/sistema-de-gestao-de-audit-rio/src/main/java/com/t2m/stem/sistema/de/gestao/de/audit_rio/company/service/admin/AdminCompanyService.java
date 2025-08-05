@@ -1,46 +1,56 @@
-package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service;
+package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.Company;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.CompanyHoursQuota;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.MonthlyUsageCompanyHours;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyRequestDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyQuotaRequestDTO;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyResponseDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model.dto.CompanyWithQuotaRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyHoursQuotaRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.CompanyRepository;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.MonthlyUsageCompanyHoursRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class CompanyService {
+public class AdminCompanyService {
     private CompanyRepository companyRepository;
     private CompanyHoursQuotaRepository companyHoursQuotaRepository;
+    private UserValidator userValidator;
+    private MonthlyUsageCompanyHoursRepository monthlyUsageCompanyHoursRepository;
 
     public Page<CompanyResponseDTO> getAllCompanies(Pageable pageable) {
-        return companyRepository.findAll(pageable)
+        userValidator.validateAdminAccess();
+      
+        return companyRepository.findAllActive(pageable)
                 .map(CompanyResponseDTO::from);
     }
 
     public CompanyResponseDTO getCompanyById(UUID companyId){
-        return companyRepository.findById(companyId)
+        userValidator.validateAdminAccess();
+
+        return companyRepository.findActiveById(companyId)
                 .map(CompanyResponseDTO::from)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
     }
 
-    // TODO Bianca, testar para ver se o resultado é o esperado.
     public List<CompanyResponseDTO> getCompanyByName(String name){
-        List<Company> companies = companyRepository.findByName(name);
-        if (companies.isEmpty()) {
-            throw new NotFoundException("Company not found");
-        }
+        userValidator.validateAdminAccess();
+
+        List<Company> companies = companyRepository.findActiveByName(name);
+
         return companies.stream()
                 .map(CompanyResponseDTO::from)
                 .toList();
@@ -48,29 +58,29 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponseDTO createCompany(CompanyWithQuotaRequestDTO requestDTO) {
-        Company company = new Company();
+        userValidator.validateAdminAccess();
 
+        Company company = new Company();
         company.setName(requestDTO.name());
         company.setEmail(requestDTO.email());
         company.setCnpj(requestDTO.cnpj());
-//        company.setTotalHours(companyDTO.totalHours());
-//        company.setVenueTypeHours(companyDTO.venueTypeHours());
-
         company = companyRepository.save(company);
 
         CompanyHoursQuota quota = new CompanyHoursQuota();
         quota.setCompany(company);
         quota.setMonthlyLimitHours(requestDTO.monthlyLimitHours());
-        quota.setConsumedHours(requestDTO.consumedHours());
         quota.setAdditionalHoursApproved(requestDTO.additionalHoursApproved());
         companyHoursQuotaRepository.save(quota);
+
+        createMonthlyUsagesHours(company);
 
         return CompanyResponseDTO.from(company);
     }
 
-    //TODO: Testar.
     @Transactional
     public CompanyResponseDTO updateCompany(UUID companyId, CompanyRequestDTO companyDTO) {
+        userValidator.validateAdminAccess();
+
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
@@ -93,9 +103,26 @@ public class CompanyService {
 
     @Transactional
     public void deleteCompany(UUID companyId){
+        userValidator.validateAdminAccess();
+
         companyRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company not found"));
 
         companyRepository.deleteById(companyId);
+    }
+
+    private void createMonthlyUsagesHours(Company company) {
+        YearMonth currentMonth = YearMonth.now();
+
+        for (VenueType venueType : VenueType.values()) {
+            MonthlyUsageCompanyHours monthlyUsage = new MonthlyUsageCompanyHours();
+            monthlyUsage.setCompany(company);
+            monthlyUsage.setVenueType(venueType);
+            monthlyUsage.setUsageMonth(currentMonth);
+            monthlyUsage.setUsedHours(0.0);
+            monthlyUsage.setUpdatedAt(LocalDateTime.now());
+
+            monthlyUsageCompanyHoursRepository.save(monthlyUsage);
+        }
     }
 }

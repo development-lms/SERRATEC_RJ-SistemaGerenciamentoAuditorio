@@ -3,60 +3,34 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    Moon,
     Menu,
     LayoutGrid,
     User,
     Settings,
-    Building,
-    ScreenShare,
     Box,
     LogOut,
     Pencil,
     X,
-    Plus,
-    Minus,
     Trash2,
     Check,
-    ChevronLeft,
-    ChevronRight,
 } from 'lucide-react';
+import axios from 'axios';
 
-interface Company {
+interface CompanyQuota {
+    companyId: string;
+    name: string;
+    email: string;
+    cnpj: string;
+    monthlyLimitHours: number;
+    consumedHours: number;
+    additionalHoursApproved: number;
+}
+
+interface CompanyUpdatePayload {
     companyId: string;
     name: string;
     cnpj: string;
-}
-
-interface Pageable {
-    pageNumber: number;
-    pageSize: number;
-    sort: {
-        empty: boolean;
-        sorted: boolean;
-        unsorted: boolean;
-    };
-    offset: number;
-    paged: boolean;
-    unpaged: boolean;
-}
-
-interface CompanyResponse {
-    content: Company[];
-    pageable: Pageable;
-    last: boolean;
-    totalElements: number;
-    totalPages: number;
-    size: number;
-    number: number;
-    sort: {
-        empty: boolean;
-        sorted: boolean;
-        unsorted: boolean;
-    };
-    first: boolean;
-    numberOfElements: number;
-    empty: boolean;
+    email: string;
 }
 
 const NavItem = ({
@@ -81,16 +55,22 @@ const NavItem = ({
     </div>
 );
 
+const fieldLabels: { [key: string]: string } = {
+    name: 'Nome',
+    email: 'E-mail',
+    cnpj: 'CNPJ',
+    monthlyLimitHours: 'Limite Mensal de Horas',
+    consumedHours: 'Horas Consumidas',
+    additionalHoursApproved: 'Horas Adicionais Aprovadas',
+};
+
 export default function AdminDashboard() {
+    const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
-    const [companies, setCompanies] = useState<Company[]>([]);
+    const [companyQuotas, setCompanyQuotas] = useState<CompanyQuota[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [currentPage, setCurrentPage] = useState(0);
-    const [totalServerPages, setTotalServerPages] = useState(1);
-    const [totalServerElements, setTotalServerElements] = useState(0);
-    const itemsPerPage = 5;
 
     const [companySelecionada, setCompanySelecionada] =
         useState<Company | null>(null); // Renomeado
@@ -109,7 +89,7 @@ export default function AdminDashboard() {
                 setError(null);
 
                 const authToken = localStorage.getItem('token');
-
+              
                 if (!authToken) {
                     console.error(
                         'Token de autenticação não encontrado no localStorage.',
@@ -166,26 +146,34 @@ export default function AdminDashboard() {
     );
 
     useEffect(() => {
-        fetchCompanies(currentPage, itemsPerPage);
-    }, [fetchCompanies, currentPage, itemsPerPage]);
+        fetchCompanyQuotas();
+    }, [fetchCompanyQuotas]);
 
-    const abrirModal = (company: Company) => {
-        setCompanySelecionada({ ...company });
-        setModoEdicao(false);
+    const openModal = (company: CompanyQuota) => {
+        setSelectedCompanyQuota({ ...company });
+        setEditableCompanyData({
+            companyId: company.companyId,
+            name: company.name,
+            cnpj: company.cnpj,
+            email: company.email,
+        });
+        setIsEditing(false);
     };
 
-    const fecharModal = () => {
-        setCompanySelecionada(null);
+    const closeModal = () => {
+        setSelectedCompanyQuota(null);
+        setEditableCompanyData(null);
+        setIsEditing(false);
     };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const atualizarCampo = (campo: keyof Company, valor: string) => {
-        setCompanySelecionada((prev: Company | null) => {
+    const updateEditableField = (field: keyof CompanyUpdatePayload, value: string) => {
+        setEditableCompanyData((prev: CompanyUpdatePayload | null) => {
             if (!prev) return null;
             return {
                 ...prev,
-                [campo]: valor,
+                [field]: value,
             };
         });
     };
@@ -210,9 +198,135 @@ export default function AdminDashboard() {
         setModoEdicao(false);
     };
 
-    const paginate = (pageNumber: number) => {
-        fetchCompanies(pageNumber, itemsPerPage);
-    };
+
+        const confirmDelete = window.confirm('Tem certeza que deseja excluir esta empresa?');
+        console.log('[deleteCompany] confirmDelete:', confirmDelete);
+        if (!confirmDelete) {
+            console.log('[deleteCompany] usuário cancelou a exclusão');
+            return;
+        }
+
+        try {
+            console.log('[deleteCompany] enviando requisição DELETE para /admin/company/', companyId);
+            const response = await axios.delete(
+                `http://localhost:8080/admin/company/${companyId}`,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    validateStatus: (status) => status >= 200 && status < 500,
+                }
+            );
+
+            console.log('[deleteCompany] resposta recebida:', {
+                status: response.status,
+                statusText: response.statusText,
+                data: response.data,
+            });
+
+            if (response.status === 204) {
+                console.info('[deleteCompany] 204 No Content — empresa excluída com sucesso');
+                alert('Empresa excluída com sucesso!');
+                fetchCompanyQuotas();
+                closeModal();
+                return;
+            }
+
+            if (response.status === 401) {
+                console.warn('[deleteCompany] 401 não autorizado — token inválido/expirado');
+                localStorage.removeItem('token');
+                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                router.push('/');
+                return;
+            }
+
+            if (response.status >= 400) {
+                console.error('[deleteCompany] erro HTTP:', response.status, response.data);
+                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
+            }
+
+            console.info('[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)');
+            alert(response.data?.message || 'Empresa excluída com sucesso!');
+            fetchCompanyQuotas();
+            closeModal();
+
+        } catch (err: any) {
+            console.error('[deleteCompany] exception capturada no catch:', err);
+            if (axios.isAxiosError(err) && err.response) {
+                 setError(err.response.data?.message || err.message);
+                 alert(`Falha ao excluir empresa: ${err.response.data?.message || err.message}`);
+            } else {
+                 setError(err.message || 'Erro desconhecido');
+                 alert(`Falha ao excluir empresa: ${err.message}`);
+            }
+        }
+    }, [router, fetchCompanyQuotas]);
+
+    const saveChanges = useCallback(async () => {
+        if (!editableCompanyData) return;
+
+        const authToken = localStorage.getItem('token');
+        if (!authToken) {
+            alert('Você não está autenticado.');
+            router.push('/');
+            return;
+        }
+
+        try {
+            console.log('[saveChanges] enviando requisição PUT para /admin/company/', editableCompanyData.companyId);
+            console.log('[saveChanges] payload:', editableCompanyData);
+
+            const response = await axios.put(
+                `http://localhost:8080/admin/company/${editableCompanyData.companyId}`,
+                editableCompanyData,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    validateStatus: (status) => status >= 200 && status < 500,
+                }
+            );
+
+            console.log('[saveChanges] resposta recebida:', {
+                status: response.status,
+                statusText: response.statusText,
+                data: response.data,
+            });
+
+            if (response.status >= 200 && response.status < 300) {
+                console.info('[saveChanges] alterações salvas com sucesso');
+                alert('Alterações salvas com sucesso!');
+                fetchCompanyQuotas();
+                setIsEditing(false);
+                setSelectedCompanyQuota(prev => prev ? { ...prev, ...editableCompanyData } : null);
+                return;
+            }
+
+            if (response.status === 401) {
+                console.warn('[saveChanges] 401 não autorizado — token inválido/expirado');
+                localStorage.removeItem('token');
+                alert('Sessão expirada ou não autorizada. Faça login novamente.');
+                router.push('/');
+                return;
+            }
+
+            if (response.status >= 400) {
+                console.error('[saveChanges] erro HTTP:', response.status, response.data);
+                throw new Error(`Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
+            }
+
+        } catch (err: any) {
+            console.error('[saveChanges] exception capturada no catch:', err);
+            if (axios.isAxiosError(err) && err.response) {
+                setError(err.response.data?.message || err.message);
+                alert(`Falha ao salvar alterações: ${err.response.data?.message || err.message}`);
+            } else {
+                setError(err.message || 'Erro desconhecido');
+                alert(`Falha ao salvar alterações: ${err.message}`);
+            }
+        }
+    }, [editableCompanyData, router, fetchCompanyQuotas]);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -279,7 +393,7 @@ export default function AdminDashboard() {
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
                         <h1 className="text-2xl font-bold mb-6 text-center">
-                            Empresas Cadastradas
+                            Empresas e Cotas de Horas
                         </h1>
 
                         {loading ? (
@@ -290,17 +404,17 @@ export default function AdminDashboard() {
                             <div className="text-center py-10 text-red-500">
                                 Erro ao carregar empresas: {error}
                             </div>
-                        ) : companies.length === 0 ? (
+                        ) : companyQuotas.length === 0 ? (
                             <div className="text-center py-10 text-gray-500 dark:text-gray-400">
                                 Nenhuma empresa encontrada.
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {companies.map((empresa, index) => (
+                                {companyQuotas.map((company) => (
                                     <div
-                                        key={empresa.companyId || index}
-                                        onClick={() => abrirModal(empresa)}
-                                        className={`rounded-2xl p-6 shadow-md bg-gray-600 text-white cursor-pointer hover:scale-105 transition`}
+                                        key={company.companyId}
+                                        onClick={() => openModal(company)}
+                                        className={`rounded-2xl p-6 shadow-md bg-indigo-600 text-white cursor-pointer hover:scale-105 transition`}
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
@@ -314,6 +428,7 @@ export default function AdminDashboard() {
                                                     {empresa.cnpj}
                                                 </p>
                                             </div>
+
                                         </div>
                                     </div>
                                 ))}
@@ -359,29 +474,30 @@ export default function AdminDashboard() {
                                 </button>
                             </div>
                         )}
+
                     </div>
                 </main>
             </div>
 
-            {/* Modal da Empresa */}
-            {companySelecionada && (
+            {/* Modal da Empresa e Cota de Horas */}
+            {selectedCompanyQuota && editableCompanyData && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-2xl relative overflow-y-auto max-h-[90vh]">
                         <button
                             className="absolute top-4 right-4"
-                            onClick={fecharModal}
+                            onClick={closeModal}
                         >
                             <X />
                         </button>
 
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
-                                {companySelecionada.name.charAt(0)}
+                                {selectedCompanyQuota.name.charAt(0).toUpperCase()}
                             </div>
                         </div>
 
                         <h2 className="text-2xl font-bold mb-4 text-center">
-                            {companySelecionada.name}
+                            {selectedCompanyQuota.name}
                         </h2>
 
                         <div className="space-y-3">
@@ -417,22 +533,22 @@ export default function AdminDashboard() {
 
                         <div className="flex justify-between mt-6">
                             <button
-                                onClick={excluirEmpresa}
+                                onClick={() => deleteCompany(selectedCompanyQuota.companyId)}
                                 className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
                             >
                                 Excluir Empresa
                             </button>
 
-                            {modoEdicao ? (
+                            {isEditing ? (
                                 <button
-                                    onClick={salvarAlteracoes}
+                                    onClick={saveChanges}
                                     className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
                                 >
                                     Salvar Alterações
                                 </button>
                             ) : (
                                 <button
-                                    onClick={() => setModoEdicao(true)}
+                                    onClick={() => setIsEditing(true)}
                                     className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
                                 >
                                     <Pencil size={16} /> Editar

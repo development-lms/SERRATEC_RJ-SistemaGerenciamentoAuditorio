@@ -8,6 +8,7 @@ import java.util.UUID;
 public record HoursApprovalRequestDTO(
         UUID requestId,
         UUID approvedBy,
+        UUID companyId,
         ApprovalAction action,
         String comments,
         LocalDateTime actionDate

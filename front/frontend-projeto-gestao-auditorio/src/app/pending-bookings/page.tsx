@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react'; // Adicionado useRef aqui
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import {
@@ -17,8 +17,10 @@ import {
     CheckCircle,
     XCircle,
     Loader2,
+    Bell, // Importado o ícone Bell
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotifications } from '@/contexts/NotificationContext';
 
 interface BookingData {
     schedulingId: string;
@@ -224,9 +226,16 @@ export default function PendingBookings() {
     );
     const router = useRouter();
     const { user, token } = useAuth();
+    // Desestruturado pendingBookingsCount
+    const { pendingBookingsCount, fetchPendingBookingsCount } = useNotifications(); 
 
     const [rejectingId, setRejectingId] = useState<string | null>(null);
     const [rejectionReason, setRejectionReason] = useState('');
+
+    // Estado para o sino de notificação
+    const [showNotifications, setShowNotifications] = useState(false); 
+    // Ref para o container de notificações
+    const notificationsRef = useRef<HTMLDivElement>(null); 
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
@@ -235,8 +244,24 @@ export default function PendingBookings() {
     useEffect(() => {
         if (user) {
             fetchBookings();
+            // Busca o contador de notificações ao carregar
+            fetchPendingBookingsCount(); 
         }
     }, [user]);
+
+    // Fechar o menu de notificações ao clicar fora
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+                setShowNotifications(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [notificationsRef]);
+
 
     const fetchBookings = async () => {
         setLoading(true);
@@ -304,6 +329,9 @@ export default function PendingBookings() {
             setBookings((prev) =>
                 prev.filter((b) => b.schedulingId !== booking.schedulingId),
             );
+            
+            // Atualizar o contador de notificações
+            fetchPendingBookingsCount();
         } catch (err) {
             console.error('Falha ao aceitar o agendamento:', err);
             alert('Não foi possível aprovar o agendamento. Tente novamente.');
@@ -350,6 +378,9 @@ export default function PendingBookings() {
             );
             setRejectingId(null);
             setRejectionReason('');
+            
+            // Atualizar o contador de notificações
+            fetchPendingBookingsCount();
         } catch (err) {
             console.error('Falha ao recusar o agendamento:', err);
             alert('Não foi possível recusar o agendamento. Tente novamente.');
@@ -363,6 +394,8 @@ export default function PendingBookings() {
     };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+    // Função para alternar a visibilidade das notificações
+    const toggleNotifications = () => setShowNotifications((prev) => !prev);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
@@ -426,6 +459,46 @@ export default function PendingBookings() {
                             icon={<Settings size={24} />}
                             label="Configurações"
                         />
+                        {/* Sino de Notificação */}
+                        <div className="relative" ref={notificationsRef}>
+                            <NavItem
+                                icon={
+                                    <div className="relative">
+                                        <Bell size={24} />
+                                        {/* Condição para exibir o contador */}
+                                        {pendingBookingsCount > 0 && (
+                                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                                                {pendingBookingsCount}
+                                            </span>
+                                        )}
+                                    </div>
+                                }
+                                label="Notificações"
+                                onClick={toggleNotifications}
+                            />
+                            {/* Pop-up de Notificações Condicional */}
+                            {showNotifications && (
+                                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-700 rounded-lg shadow-lg z-10 p-4">
+                                    <h4 className="font-bold text-lg mb-2 text-black dark:text-white">Notificações</h4>
+                                    {pendingBookingsCount > 0 ? (
+                                        <p className="text-gray-700 dark:text-gray-300">Você tem {pendingBookingsCount} agendamento(s) pendente(s).</p>
+                                    ) : (
+                                        <p className="text-gray-700 dark:text-gray-300">Nenhuma notificação nova.</p>
+                                    )}
+                                    {/* Aqui você pode listar as notificações reais, se quiser. */}
+                                    <button
+                                        onClick={() => {
+                                            router.push('/admin-dashboard/pending-bookings'); // Redireciona para esta própria página, ou outra de notificações
+                                            setShowNotifications(false); // Fecha o pop-up
+                                        }}
+                                        className="mt-4 w-full bg-verde-t2m hover:bg-green-700 text-white py-2 rounded-lg text-sm"
+                                    >
+                                        Ver todos os agendamentos pendentes
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        {/* Fim Sino de Notificação */}
                         <NavItem
                             icon={<LogOut size={24} />}
                             label="Sair"

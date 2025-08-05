@@ -36,10 +36,9 @@ public record VenueRequestDTO(
 
         List<SubVenueRequestDTO> subVenues,
 
-        @NotNull(message = "Opening time cannot be null.")
-        LocalTime openingTime,
+        @NotNull(message = "Minimum hours to cancel time cannot be null.")
+        Integer minimumHoursToCancel,
 
-        @NotNull(message = "Closing time cannot be null.")
-        LocalTime closingTime
+        List<OpeningHoursDTO> openingHours
 ) {
 }
