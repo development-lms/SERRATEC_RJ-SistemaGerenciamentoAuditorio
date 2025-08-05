@@ -93,6 +93,11 @@ export default function AppointmentModal({
             setIsSubmitting(false);
             return;
         }
+        
+        const createUtcDateTime = (localDate: string, localTime: string): string => {
+            const localDateTime = new Date(`${localDate}T${localTime}`);
+            return localDateTime.toISOString();
+        };
 
         let payload;
 
@@ -114,8 +119,8 @@ export default function AppointmentModal({
                 name,
                 description,
                 venueId: currentVenue.venueId,
-                startAt: `${date}T${periodHours[selectedPeriod].start}:00`,
-                endAt: `${date}T${periodHours[selectedPeriod].end}:00`,
+                startAt: createUtcDateTime(date, `${periodHours[selectedPeriod].start}:00`),
+                endAt: createUtcDateTime(date, `${periodHours[selectedPeriod].end}:00`),
                 bookingPeriod: selectedPeriod,
             };
         } else {
@@ -130,8 +135,8 @@ export default function AppointmentModal({
                 name,
                 description,
                 venueId: currentVenue.venueId,
-                startAt: `${date}T${startTime}:00`,
-                endAt: `${date}T${endTime}:00`,
+                startAt: createUtcDateTime(date, `${startTime}:00`),
+                endAt: createUtcDateTime(date, `${endTime}:00`),
             };
         }
 

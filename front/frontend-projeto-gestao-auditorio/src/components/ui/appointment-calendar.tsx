@@ -32,7 +32,6 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Venue, VenueApiResponse } from '@/interfaces';
 
-
 function parseApiDate(dateString: string | null | undefined): Date {
     if (!dateString) {
         return new Date(NaN);
@@ -607,55 +606,41 @@ export default function AppointmentCalendar() {
                                             (appointment, indexInSlot) => {
                                                 const start = parseApiDate(appointment.startAt);
                                                 const end = parseApiDate(appointment.endAt);
-                                                
+
+                                                const pixelsPerMinute = 64 / 30;
+                                                const gridStartInMinutes = 8 * 60;
+
                                                 const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                                                const minutesFromGridStart = startTimeInMinutes - gridStartInMinutes;
+                                                
                                                 const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
-                                                
-                                                const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
-                                                const height = (durationInMinutes / 60) * 64;
-                                                
+
+                                                const top = minutesFromGridStart * pixelsPerMinute;
+                                                const height = durationInMinutes * pixelsPerMinute;
+
                                                 const totalInSlot = venueAppointments.length;
                                                 const width = `${100 / totalInSlot}%`;
                                                 const left = `${(100 / totalInSlot) * indexInSlot}%`;
-                                                
                                                 const color = hasRole('ROLE_ADMIN')
                                                     ? getCompanyColor(appointment.companyId)
                                                     : 'bg-blue-500';
 
                                                 return (
                                                     <div
-                                                        key={
-                                                            appointment.schedulingId
-                                                        }
+                                                        key={appointment.schedulingId}
                                                         className={`absolute rounded-md p-1 text-white cursor-pointer overflow-hidden ${color}`}
                                                         style={{
                                                             top: `${top}px`,
                                                             height: `${height}px`,
                                                             width,
                                                             left,
-                                                            zIndex:
-                                                                10 +
-                                                                indexInSlot,
+                                                            zIndex: 10 + indexInSlot,
                                                         }}
-                                                        title={`${
-                                                            appointment.name
-                                                        } (${
-                                                            appointment.cnpj ||
-                                                            'N/A'
-                                                        })`}
+                                                        title={`${appointment.name} (${appointment.cnpj || 'N/A'})`}
                                                     >
                                                         <p className="text-xs font-bold truncate">
                                                             {appointment.name}
                                                         </p>
-                                                        {hasRole(
-                                                            'ROLE_ADMIN',
-                                                        ) && (
-                                                            <p className="text-[10px] opacity-80 truncate">
-                                                                {
-                                                                    appointment.cnpj
-                                                                }
-                                                            </p>
-                                                        )}
                                                     </div>
                                                 );
                                             },
@@ -712,12 +697,17 @@ export default function AppointmentCalendar() {
                         {dayAppointments.map((appointment) => {
                             const start = parseApiDate(appointment.startAt);
                             const end = parseApiDate(appointment.endAt);
-                            
+
+                            const pixelsPerMinute = 64 / 30;
+                            const gridStartInMinutes = 8 * 60;
+
                             const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
-                            const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+                            const minutesFromGridStart = startTimeInMinutes - gridStartInMinutes;
                             
-                            const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
-                            const height = (durationInMinutes / 60) * 64;
+                            const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+
+                            const top = minutesFromGridStart * pixelsPerMinute;
+                            const height = durationInMinutes * pixelsPerMinute;
                             
                             const color = hasRole('ROLE_ADMIN')
                                 ? getCompanyColor(appointment.companyId)
@@ -738,18 +728,9 @@ export default function AppointmentCalendar() {
                                         {appointment.name}
                                     </div>
                                     <div className="text-xs opacity-80">
-                                        {`${String(
-                                            start.getHours(),
-                                        ).padStart(2, '0')}:${String(
-                                            start.getMinutes(),
-                                        ).padStart(2, '0')}`}{' '}
+                                        {`${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`}{' '}
                                         -
-                                        {` ${String(end.getHours()).padStart(
-                                            2,
-                                            '0',
-                                        )}:${String(
-                                            end.getMinutes(),
-                                        ).padStart(2, '0')}`}
+                                        {` ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`}
                                     </div>
                                 </div>
                             );
