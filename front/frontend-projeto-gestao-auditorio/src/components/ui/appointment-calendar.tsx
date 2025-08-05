@@ -32,6 +32,17 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Venue, VenueApiResponse } from '@/interfaces';
 
+
+function parseApiDate(dateString: string | null | undefined): Date {
+    if (!dateString) {
+        return new Date(NaN);
+    }
+    if (!dateString.endsWith('Z')) {
+        return new Date(dateString + 'Z');
+    }
+    return new Date(dateString);
+}
+
 interface Appointment {
     schedulingId: string;
     name: string;
@@ -88,8 +99,8 @@ const DayAppointmentsModal = ({
                         appointments
                             .sort(
                                 (a, b) =>
-                                    new Date(a.startAt + 'Z').getTime() -
-                                    new Date(b.startAt + 'Z').getTime(),
+                                    parseApiDate(a.startAt).getTime() -
+                                    parseApiDate(b.startAt).getTime(),
                             )
                             .map((appt) => (
                                 <div
@@ -98,21 +109,22 @@ const DayAppointmentsModal = ({
                                 >
                                     <p className="font-bold">{appt.name}</p>
                                     <p className="text-sm text-gray-600 dark:text-gray-300">
-                                        {new Date(
-                                            appt.startAt + 'Z',
+                                        {parseApiDate(
+                                            appt.startAt,
                                         ).toLocaleTimeString('pt-BR', {
                                             hour: '2-digit',
                                             minute: '2-digit',
                                             timeZone: 'UTC',
                                         })}{' '}
                                         -
-                                        {new Date(
-                                            appt.endAt + 'Z',
-                                        ).toLocaleTimeString('pt-BR', {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                            timeZone: 'UTC',
-                                        })}
+                                        {parseApiDate(appt.endAt).toLocaleTimeString(
+                                            'pt-BR',
+                                            {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                timeZone: 'UTC',
+                                            },
+                                        )}
                                     </p>
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
                                         Espaço: {getVenueName(appt.venueId)}
@@ -307,21 +319,21 @@ export default function AppointmentCalendar() {
                     const timeSlotEnd = new Date(
                         slotDateTime.getTime() + 30 * 60000,
                     ).getTime();
+                    
                     const isBooked = appointments.some((appointment) => {
-                        const existingStart = new Date(
-                            appointment.startAt,
-                        ).getTime();
-                        const existingEnd = new Date(
-                            appointment.endAt,
-                        ).getTime();
+                        const existingStart = parseApiDate(appointment.startAt).getTime();
+                        const existingEnd = parseApiDate(appointment.endAt).getTime();
                         return (
                             timeSlotStart < existingEnd &&
                             timeSlotEnd > existingStart
                         );
                     });
+
                     if (!isBooked) {
                         times.push(
-                            `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`,
+                            `${String(currentHour).padStart(2, '0')}:${String(
+                                currentMinute,
+                            ).padStart(2, '0')}`,
                         );
                     }
                     currentMinute += 30;
@@ -365,11 +377,11 @@ export default function AppointmentCalendar() {
 
     const getAppointmentsForDate = (date: Date): Appointment[] => {
         return filteredAppointments.filter((appointment) => {
-            const apptDate = new Date(appointment.startAt + 'Z');
+            const apptDate = parseApiDate(appointment.startAt);
             return (
-                apptDate.getUTCDate() === date.getDate() &&
-                apptDate.getUTCMonth() === date.getMonth() &&
-                apptDate.getUTCFullYear() === date.getFullYear()
+                apptDate.getDate() === date.getDate() &&
+                apptDate.getMonth() === date.getMonth() &&
+                apptDate.getFullYear() === date.getFullYear()
             );
         });
     };
@@ -415,7 +427,10 @@ export default function AppointmentCalendar() {
         const totalMinutes = 8 * 60 + i * 30;
         const hour = Math.floor(totalMinutes / 60);
         const minute = totalMinutes % 60;
-        return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+        return `${String(hour).padStart(2, '0')}:${String(minute).padStart(
+            2,
+            '0',
+        )}`;
     });
     const formatDateHeader = (date: Date) =>
         date.toLocaleDateString('pt-BR', {
@@ -485,7 +500,13 @@ export default function AppointmentCalendar() {
                             onClick={() => handleDateSelect(date)}
                         >
                             <button
-                                className={`h-6 w-6 rounded-full text-xs flex items-center justify-center ${isToday(date) ? 'bg-teal-600 text-white' : isSelected(date) ? 'bg-teal-100 text-teal-800' : 'hover:bg-gray-200'}`}
+                                className={`h-6 w-6 rounded-full text-xs flex items-center justify-center ${
+                                    isToday(date)
+                                        ? 'bg-teal-600 text-white'
+                                        : isSelected(date)
+                                          ? 'bg-teal-100 text-teal-800'
+                                          : 'hover:bg-gray-200'
+                                }`}
                             >
                                 {day}
                             </button>
@@ -495,7 +516,9 @@ export default function AppointmentCalendar() {
                                     .map((appt) => (
                                         <div
                                             key={appt.schedulingId}
-                                            className={`rounded px-1 truncate ${getCompanyColor(appt.companyId)} text-white`}
+                                            className={`rounded px-1 truncate ${getCompanyColor(
+                                                appt.companyId,
+                                            )} text-white`}
                                             title={appt.name}
                                         >
                                             {appt.name}
@@ -536,7 +559,9 @@ export default function AppointmentCalendar() {
                             </div>
                             <div
                                 onClick={() => handleDayHeaderClick(date)}
-                                className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 cursor-pointer ${isToday(date) ? 'bg-teal-600 text-white' : ''}`}
+                                className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 cursor-pointer ${
+                                    isToday(date) ? 'bg-teal-600 text-white' : ''
+                                }`}
                             >
                                 {date.getDate()}
                             </div>
@@ -580,37 +605,21 @@ export default function AppointmentCalendar() {
                                     (venueAppointments) => {
                                         return venueAppointments.map(
                                             (appointment, indexInSlot) => {
-                                                const start = new Date(
-                                                    appointment.startAt + 'Z',
-                                                );
-                                                const end = new Date(
-                                                    appointment.endAt + 'Z',
-                                                );
-                                                const startTimeInMinutes =
-                                                    start.getUTCHours() * 60 +
-                                                    start.getUTCMinutes();
-                                                const durationInMinutes =
-                                                    (end.getTime() -
-                                                        start.getTime()) /
-                                                    (1000 * 60);
-                                                const top =
-                                                    ((startTimeInMinutes -
-                                                        8 * 60) /
-                                                        60) *
-                                                    64;
-                                                const height =
-                                                    (durationInMinutes / 60) *
-                                                    64;
-                                                const totalInSlot =
-                                                    venueAppointments.length;
+                                                const start = parseApiDate(appointment.startAt);
+                                                const end = parseApiDate(appointment.endAt);
+                                                
+                                                const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                                                const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+                                                
+                                                const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
+                                                const height = (durationInMinutes / 60) * 64;
+                                                
+                                                const totalInSlot = venueAppointments.length;
                                                 const width = `${100 / totalInSlot}%`;
                                                 const left = `${(100 / totalInSlot) * indexInSlot}%`;
-                                                const color = hasRole(
-                                                    'ROLE_ADMIN',
-                                                )
-                                                    ? getCompanyColor(
-                                                          appointment.companyId,
-                                                      )
+                                                
+                                                const color = hasRole('ROLE_ADMIN')
+                                                    ? getCompanyColor(appointment.companyId)
                                                     : 'bg-blue-500';
 
                                                 return (
@@ -628,7 +637,12 @@ export default function AppointmentCalendar() {
                                                                 10 +
                                                                 indexInSlot,
                                                         }}
-                                                        title={`${appointment.name} (${appointment.cnpj || 'N/A'})`}
+                                                        title={`${
+                                                            appointment.name
+                                                        } (${
+                                                            appointment.cnpj ||
+                                                            'N/A'
+                                                        })`}
                                                     >
                                                         <p className="text-xs font-bold truncate">
                                                             {appointment.name}
@@ -667,7 +681,11 @@ export default function AppointmentCalendar() {
                             {getDayName(selectedDate)}
                         </div>
                         <div
-                            className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 ${isToday(selectedDate) ? 'bg-teal-600 text-white' : ''}`}
+                            className={`text-sm font-medium rounded-full w-7 h-7 flex items-center justify-center mx-auto mt-1 ${
+                                isToday(selectedDate)
+                                    ? 'bg-teal-600 text-white'
+                                    : ''
+                            }`}
                         >
                             {selectedDate.getDate()}
                         </div>
@@ -692,16 +710,15 @@ export default function AppointmentCalendar() {
                             ></div>
                         ))}
                         {dayAppointments.map((appointment) => {
-                            const start = new Date(appointment.startAt + 'Z');
-                            const end = new Date(appointment.endAt + 'Z');
-                            const startTimeInMinutes =
-                                start.getUTCHours() * 60 +
-                                start.getUTCMinutes();
-                            const durationInMinutes =
-                                (end.getTime() - start.getTime()) / (1000 * 60);
-                            const top =
-                                ((startTimeInMinutes - 8 * 60) / 60) * 64;
+                            const start = parseApiDate(appointment.startAt);
+                            const end = parseApiDate(appointment.endAt);
+                            
+                            const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
+                            const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+                            
+                            const top = ((startTimeInMinutes - 8 * 60) / 60) * 64;
                             const height = (durationInMinutes / 60) * 64;
+                            
                             const color = hasRole('ROLE_ADMIN')
                                 ? getCompanyColor(appointment.companyId)
                                 : 'bg-blue-500';
@@ -721,9 +738,18 @@ export default function AppointmentCalendar() {
                                         {appointment.name}
                                     </div>
                                     <div className="text-xs opacity-80">
-                                        {`${String(start.getUTCHours()).padStart(2, '0')}:${String(start.getUTCMinutes()).padStart(2, '0')}`}{' '}
+                                        {`${String(
+                                            start.getHours(),
+                                        ).padStart(2, '0')}:${String(
+                                            start.getMinutes(),
+                                        ).padStart(2, '0')}`}{' '}
                                         -
-                                        {` ${String(end.getUTCHours()).padStart(2, '0')}:${String(end.getUTCMinutes()).padStart(2, '0')}`}
+                                        {` ${String(end.getHours()).padStart(
+                                            2,
+                                            '0',
+                                        )}:${String(
+                                            end.getMinutes(),
+                                        ).padStart(2, '0')}`}
                                     </div>
                                 </div>
                             );
@@ -796,7 +822,13 @@ export default function AppointmentCalendar() {
                             return (
                                 <button
                                     key={`day-${day}`}
-                                    className={`h-6 w-6 rounded-full text-xs flex items-center justify-center mx-auto ${isToday(date) ? 'bg-teal-600 text-white' : isSelected(date) ? 'bg-teal-100 text-teal-800' : 'hover:bg-gray-200'}`}
+                                    className={`h-6 w-6 rounded-full text-xs flex items-center justify-center mx-auto ${
+                                        isToday(date)
+                                            ? 'bg-teal-600 text-white'
+                                            : isSelected(date)
+                                              ? 'bg-teal-100 text-teal-800'
+                                              : 'hover:bg-gray-200'
+                                    }`}
                                     onClick={() => handleDateSelect(date)}
                                 >
                                     {day}
@@ -840,7 +872,7 @@ export default function AppointmentCalendar() {
                     <div className="space-y-2">
                         {filteredAppointments.length > 0 ? (
                             filteredAppointments
-                                .filter((a) => new Date(a.startAt) > new Date())
+                                .filter((a) => parseApiDate(a.startAt) > new Date())
                                 .slice(0, 4)
                                 .map((appt) => (
                                     <div
@@ -848,11 +880,13 @@ export default function AppointmentCalendar() {
                                         className="flex items-center gap-2"
                                     >
                                         <div
-                                            className={`w-3 h-3 rounded-full ${getCompanyColor(appt.companyId)}`}
+                                            className={`w-3 h-3 rounded-full ${getCompanyColor(
+                                                appt.companyId,
+                                            )}`}
                                         ></div>
                                         <span className="text-sm text-gray-700 truncate">
                                             {appt.name} (
-                                            {new Date(
+                                            {parseApiDate(
                                                 appt.startAt,
                                             ).toLocaleDateString('pt-BR')}
                                             )

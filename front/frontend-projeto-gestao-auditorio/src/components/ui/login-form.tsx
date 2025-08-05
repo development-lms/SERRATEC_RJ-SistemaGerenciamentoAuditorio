@@ -120,12 +120,6 @@ export function LoginForm({
                     Crie uma conta
                 </a>
             </div>
-
-            <div className="text-center text-xs text-muted-foreground">
-                Ao selecionar 'Entrar', o usuário concorda com os{' '}
-                <a href="#">Termos de Uso</a> e{' '}
-                <a href="#">Política de Privacidade</a>.
-            </div>
         </div>
     );
 }

@@ -121,12 +121,17 @@ export default function SpaceRegistration() {
     const handleSpaceChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) => {
-        const { name, value, type } = e.target;
-        if (type === 'checkbox' && e.target instanceof HTMLInputElement) {
-            setSpaceData((prev) => ({ ...prev, [name]: e.target.checked }));
+        const target = e.target;
+        const name = target.name;
+
+        if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+            setSpaceData((prev) => ({ ...prev, [name]: target.checked }));
         } else {
+            const value = target.value;
+            const type = 'type' in target ? target.type : '';
             const finalValue =
                 type === 'number' && value !== '' ? Number(value) : value;
+
             setSpaceData((prev) => ({ ...prev, [name]: finalValue }));
         }
     };
