@@ -174,16 +174,21 @@ export default function AppointmentCalendar() {
         if ((view === 'week' || view === 'day') && scrollContainerRef.current) {
             const timeoutId = setTimeout(() => {
                 if (scrollContainerRef.current) {
-                    const startHourElement = scrollContainerRef.current.querySelector('#scroll-to-hour-07');
-                    if (startHourElement) {
-                        scrollContainerRef.current.scrollTop = (startHourElement as HTMLElement).offsetTop;
+                    const currentHour = new Date().getHours();
+                    const targetHour = Math.max(0, currentHour - 1);
+                    const targetId = `scroll-to-hour-${String(targetHour).padStart(2, '0')}`;
+                    
+                    const targetElement = scrollContainerRef.current.querySelector(`#${targetId}`);
+                    
+                    if (targetElement) {
+                        scrollContainerRef.current.scrollTop = (targetElement as HTMLElement).offsetTop;
                     }
                 }
-            }, 0); 
+            }, 50);
     
             return () => clearTimeout(timeoutId);
         }
-    }, [view]);
+    }, [view, selectedDate]);
 
 
     useEffect(() => {
@@ -589,15 +594,19 @@ export default function AppointmentCalendar() {
                 </div>
                 <div className="grid grid-cols-8">
                     <div className="border-r">
-                        {timeSlots.map((time) => (
-                            <div
-                                key={time}
-                                id={time === '07:00' ? 'scroll-to-hour-07' : undefined}
-                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
-                            >
-                                <span>{time}</span>
-                            </div>
-                        ))}
+                        {timeSlots.map((time) => {
+                            const [hour, minute] = time.split(':');
+                            const isFullHour = minute === '00';
+                            return (
+                                <div
+                                    key={time}
+                                    id={isFullHour ? `scroll-to-hour-${hour}` : undefined}
+                                    className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
+                                >
+                                    <span>{time}</span>
+                                </div>
+                            );
+                        })}
                     </div>
                     {weekDays.map((date, dayIndex) => {
                         const dayAppointments = getAppointmentsForDate(date);
@@ -695,15 +704,19 @@ export default function AppointmentCalendar() {
                 </div>
                 <div className="grid grid-cols-2">
                     <div className="border-r">
-                        {timeSlots.map((time) => (
-                            <div
-                                key={time}
-                                id={time === '07:00' ? 'scroll-to-hour-07' : undefined}
-                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
-                            >
-                                <span>{time}</span>
-                            </div>
-                        ))}
+                        {timeSlots.map((time) => {
+                             const [hour, minute] = time.split(':');
+                             const isFullHour = minute === '00';
+                            return (
+                                <div
+                                    key={time}
+                                    id={isFullHour ? `scroll-to-hour-${hour}` : undefined}
+                                    className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
+                                >
+                                    <span>{time}</span>
+                                </div>
+                            );
+                        })}
                     </div>
                     <div className="relative">
                         {timeSlots.map((time) => (
