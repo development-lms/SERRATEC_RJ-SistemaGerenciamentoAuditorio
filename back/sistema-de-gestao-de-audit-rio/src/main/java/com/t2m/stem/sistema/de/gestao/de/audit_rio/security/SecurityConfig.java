@@ -70,7 +70,8 @@ public class SecurityConfig {
                                         "/swagger-ui/**",
                                         "/v3/api-docs/**",
                                         "/users",
-                                        "/h2-console/**"
+                                        "/h2-console/**",
+                                        "/companies"
                                 ).permitAll()
                                 .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2

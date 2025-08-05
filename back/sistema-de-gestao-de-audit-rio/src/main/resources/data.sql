@@ -284,7 +284,7 @@ VALUES ('550e8400-e29b-41d4-a716-446655440000',
         '  '
        );
 
-INSERT INTO users (user_id, username, email, password, cpf, role, company_id, photo_url, phone_number, rg_number)
+INSERT INTO users (user_id, username, email, password, cpf, role, company_id, phone_number, rg_number)
 VALUES (
         'fa89de52-3410-4378-933a-b0c42349c07f',
         'username2',
@@ -293,7 +293,6 @@ VALUES (
         '09876543212',
         'MANAGER',
         'db72b375-bd1b-4257-91ca-040fdd807f55',
-        'https://picsum.photos/200/400',
         '21999991111',
         '556677889'
        );
