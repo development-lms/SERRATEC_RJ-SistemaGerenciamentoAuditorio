@@ -72,60 +72,78 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [selectedCompanyQuota, setSelectedCompanyQuota] = useState<CompanyQuota | null>(null);
-    const [editableCompanyData, setEditableCompanyData] = useState<CompanyUpdatePayload | null>(null);
-    const [isEditing, setIsEditing] = useState(false);
+    const [companySelecionada, setCompanySelecionada] =
+        useState<Company | null>(null); // Renomeado
+    const [modoEdicao, setModoEdicao] = useState(false);
+
+    const router = useRouter();
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchCompanyQuotas = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
+    const fetchCompanies = useCallback(
+        async (page: number, size: number) => {
+            try {
+                setLoading(true);
+                setError(null);
 
-            const authToken = localStorage.getItem('token');
-
-            if (!authToken) {
-                console.error("Token de autenticação não encontrado no localStorage.");
-                localStorage.removeItem('token');
-                router.push('/');
-                setError('Token de autenticação não encontrado. Por favor, faça login.');
-                setLoading(false);
-                return;
-            }
-
-            const response = await axios.get<CompanyQuota[]>(
-                `http://localhost:8080/admin/company-hours-quota/with-quota`,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                }
-            );
-
-            setCompanyQuotas(response.data);
-
-        } catch (err: any) {
-            if (axios.isAxiosError(err) && err.response) {
-                if (err.response.status === 401) {
-                    console.error("Erro 401: Não autorizado. Redirecionando para login.");
+                const authToken = localStorage.getItem('token');
+              
+                if (!authToken) {
+                    console.error(
+                        'Token de autenticação não encontrado no localStorage.',
+                    );
                     localStorage.removeItem('token');
                     router.push('/');
-                    setError('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
-                } else {
-                    setError(`HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`);
+                    setError(
+                        'Token de autenticação não encontrado. Por favor, faça login.',
+                    );
+                    setLoading(false);
+                    return;
                 }
-            } else {
-                setError(err.message || 'Erro desconhecido ao carregar empresas.');
+
+                const response = await fetch(
+                    `http://localhost:8080/admin/company?page=${page}&size=${size}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                    },
+                );
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.error(
+                            'Erro 401: Não autorizado. Redirecionando para login.',
+                        );
+                        localStorage.removeItem('token');
+                        router.push('/');
+                        throw new Error(
+                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                        );
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data: CompanyResponse = await response.json();
+                setCompanies(data.content);
+                setCurrentPage(data.number);
+                setTotalServerPages(data.totalPages);
+                setTotalServerElements(data.totalElements);
+            } catch (err: any) {
+                setError(err.message);
+                setCompanies([]);
+                setTotalServerPages(1);
+                setTotalServerElements(0);
+            } finally {
+                setLoading(false);
             }
-            setCompanyQuotas([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [router]);
+        },
+        [router],
+    );
 
     useEffect(() => {
         fetchCompanyQuotas();
@@ -160,18 +178,26 @@ export default function AdminDashboard() {
         });
     };
 
-    const deleteCompany = useCallback(async (companyId: string) => {
-        const authToken = localStorage.getItem('token');
+    const excluirEmpresa = () => {
+        setCompanies(
+            companies.filter(
+                (e) => e.companyId !== companySelecionada?.companyId,
+            ),
+        );
+        fecharModal();
+    };
 
-        console.log('[deleteCompany] companyId:', companyId);
-        console.log('[deleteCompany] token from localStorage:', authToken);
+    const salvarAlteracoes = () => {
+        setCompanies((prev) =>
+            prev.map((e) =>
+                e.companyId === companySelecionada?.companyId
+                    ? companySelecionada
+                    : e,
+            ),
+        );
+        setModoEdicao(false);
+    };
 
-        if (!authToken) {
-            console.warn('[deleteCompany] sem token de autenticação, redirecionando para login');
-            alert('Você não está autenticado.');
-            router.push('/');
-            return;
-        }
 
         const confirmDelete = window.confirm('Tem certeza que deseja excluir esta empresa?');
         console.log('[deleteCompany] confirmDelete:', confirmDelete);
@@ -392,41 +418,63 @@ export default function AdminDashboard() {
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {company.name.charAt(0).toUpperCase()}
+                                                {empresa.name.charAt(0)}
                                             </div>
                                             <div>
                                                 <h2 className="text-xl font-bold">
-                                                    {company.name}
+                                                    {empresa.name}
                                                 </h2>
                                                 <p className="text-sm">
-                                                    CNPJ: {company.cnpj}
+                                                    {empresa.cnpj}
                                                 </p>
                                             </div>
-                                        </div>
-                                        <div className="mt-4 space-y-1">
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {fieldLabels.monthlyLimitHours}:
-                                                </span>{' '}
-                                                {company.monthlyLimitHours} horas
-                                            </p>
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {fieldLabels.consumedHours}:
-                                                </span>{' '}
-                                                {company.consumedHours} horas
-                                            </p>
-                                            <p>
-                                                <span className="font-semibold">
-                                                    {fieldLabels.additionalHoursApproved}:
-                                                </span>{' '}
-                                                {company.additionalHoursApproved} horas
-                                            </p>
+
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         )}
+
+                        {/* Controles de Paginação */}
+                        {totalServerPages > 1 && (
+                            <div className="flex justify-center mt-8 gap-4">
+                                <button
+                                    onClick={() => paginate(currentPage - 1)}
+                                    disabled={currentPage === 0 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronLeft size={20} />
+                                </button>
+                                {Array.from(
+                                    { length: totalServerPages },
+                                    (_, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => paginate(i)}
+                                            disabled={loading}
+                                            className={`px-4 py-2 rounded-full ${
+                                                currentPage === i
+                                                    ? 'bg-verde-t2m text-white'
+                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </button>
+                                    ),
+                                )}
+                                <button
+                                    onClick={() => paginate(currentPage + 1)}
+                                    disabled={
+                                        currentPage === totalServerPages - 1 ||
+                                        loading
+                                    }
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronRight size={20} />
+                                </button>
+                            </div>
+                        )}
+
                     </div>
                 </main>
             </div>
@@ -453,42 +501,34 @@ export default function AdminDashboard() {
                         </h2>
 
                         <div className="space-y-3">
-                            {/* Campos Editáveis */}
-                            {['name', 'email', 'cnpj'].map((key) => {
-                                const fieldKey = key as keyof CompanyUpdatePayload;
-                                return (
-                                    <div key={fieldKey}>
-                                        <label className="block font-semibold mb-1 capitalize">
-                                            {fieldLabels[fieldKey]}:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={editableCompanyData[fieldKey]}
-                                            onChange={(e) => updateEditableField(fieldKey, e.target.value)}
-                                            readOnly={!isEditing}
-                                            className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
-                                        />
-                                    </div>
-                                );
-                            })}
-
-                            {/* Campos Somente Leitura (Horas) */}
-                            {['monthlyLimitHours', 'consumedHours', 'additionalHoursApproved'].map((key) => {
-                                const fieldKey = key as keyof CompanyQuota;
-                                return (
-                                    <div key={fieldKey}>
-                                        <label className="block font-semibold mb-1 capitalize">
-                                            {fieldLabels[fieldKey]}:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={selectedCompanyQuota[fieldKey]}
-                                            readOnly
-                                            className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
-                                        />
-                                    </div>
-                                );
-                            })}
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    Nome:
+                                </label>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.name}
+                                    onChange={(e) =>
+                                        atualizarCampo('name', e.target.value)
+                                    }
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
+                            </div>
+                            <div>
+                                <label className="block font-semibold mb-1 capitalize">
+                                    CNPJ:
+                                </label>
+                                <input
+                                    type="text"
+                                    value={companySelecionada.cnpj}
+                                    onChange={(e) =>
+                                        atualizarCampo('cnpj', e.target.value)
+                                    }
+                                    readOnly={!modoEdicao}
+                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
+                                />
+                            </div>
                         </div>
 
                         <div className="flex justify-between mt-6">
