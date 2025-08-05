@@ -1,8 +1,8 @@
 'use client';
 
 import type React from 'react';
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -20,14 +20,18 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Eye, EyeOff, Upload } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+
+interface Company {
+    companyId: string;
+    name: string;
+}
 
 interface RegistrationFormData {
     username: string;
     email: string;
-    password: string;
+    password:string;
     cpf: string;
-    photoUrl: string;
     phoneNumber: string;
     rgNumber: string;
     companyId: string;
@@ -35,16 +39,33 @@ interface RegistrationFormData {
 
 export function RegistrationForm() {
     const [showPassword, setShowPassword] = useState(false);
+    const [companies, setCompanies] = useState<Company[]>([]);
     const [formData, setFormData] = useState<RegistrationFormData>({
         username: '',
         email: '',
         password: '',
         cpf: '',
-        photoUrl: '',
         phoneNumber: '',
         rgNumber: '',
         companyId: '',
     });
+
+    useEffect(() => {
+        const fetchCompanies = async () => {
+            try {
+                const response = await axios.get('http://localhost:8080/companies');
+                const data = response.data;
+                
+                if (data && Array.isArray(data.content)) {
+                    setCompanies(data.content);
+                }
+            } catch (error) {
+                console.error('Erro ao buscar empresas:', error);
+            }
+        };
+
+        fetchCompanies();
+    }, []);
 
     const handleInputChange = (
         field: keyof RegistrationFormData,
@@ -54,30 +75,53 @@ export function RegistrationForm() {
     };
 
     const formatCPF = (value: string) => {
-        const numbers = value.replace(/\D/g, '');
-        return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        return value
+            .replace(/\D/g, '')
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     };
 
     const formatPhone = (value: string) => {
-        const numbers = value.replace(/\D/g, '');
-        if (numbers.length <= 10) {
-            return numbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
-        }
-        return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        return value
+            .replace(/\D/g, '')
+            .replace(/(\d{2})(\d)/, '($1) $2')
+            .replace(/(\d{5})(\d)/, '$1-$2')
+            .replace(/(\d{4})(\d)/, '$1-$2');
     };
 
     const formatRG = (value: string) => {
-        const numbers = value.replace(/\D/g, '');
-        return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{1})/, '$1.$2.$3-$4');
+        return value
+            .replace(/\D/g, '')
+            .replace(/(\d{2})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d{1})$/, '$1-$2');
     };
+    
+    const unformatValue = (value: string) => {
+        return value.replace(/\D/g, '');
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('Enviado:', formData);
+        const payload = {
+            ...formData,
+            cpf: unformatValue(formData.cpf),
+            rgNumber: unformatValue(formData.rgNumber),
+            phoneNumber: unformatValue(formData.phoneNumber),
+            photoUrl: "https://samsungbrshop.vtexassets.com/arquivos/ids/236506/_0000s_0018_SM-Q509_001_Front_Titanium-Black.jpg?v=638614865557470000",
+        };
+
+        try {
+            const response = await axios.post('http://localhost:8080/users', payload);
+            console.log('Usuário registrado com sucesso:', response.data);            
+        } catch (error) {
+            console.error('Erro no envio:', error);
+        }
     };
 
     return (
-        <Card className="w-full">
+        <Card className="w-full max-w-lg mx-auto">
             <CardHeader className="text-center">
                 <CardTitle className="text-2xl font-bold">
                     Cadastro de Funcionário
@@ -128,10 +172,7 @@ export function RegistrationForm() {
                                 placeholder="Digite sua senha"
                                 value={formData.password}
                                 onChange={(e) =>
-                                    handleInputChange(
-                                        'password',
-                                        e.target.value,
-                                    )
+                                    handleInputChange('password', e.target.value)
                                 }
                                 required
                             />
@@ -161,9 +202,7 @@ export function RegistrationForm() {
                             value={formData.cpf}
                             onChange={(e) => {
                                 const formatted = formatCPF(e.target.value);
-                                if (formatted.length <= 14) {
-                                    handleInputChange('cpf', formatted);
-                                }
+                                handleInputChange('cpf', formatted);
                             }}
                             maxLength={14}
                             required
@@ -180,9 +219,7 @@ export function RegistrationForm() {
                             value={formData.rgNumber}
                             onChange={(e) => {
                                 const formatted = formatRG(e.target.value);
-                                if (formatted.length <= 12) {
-                                    handleInputChange('rgNumber', formatted);
-                                }
+                                handleInputChange('rgNumber', formatted);
                             }}
                             maxLength={12}
                             required
@@ -199,9 +236,7 @@ export function RegistrationForm() {
                             value={formData.phoneNumber}
                             onChange={(e) => {
                                 const formatted = formatPhone(e.target.value);
-                                if (formatted.length <= 15) {
-                                    handleInputChange('phoneNumber', formatted);
-                                }
+                                handleInputChange('phoneNumber', formatted);
                             }}
                             maxLength={15}
                             required
@@ -215,50 +250,31 @@ export function RegistrationForm() {
                             onValueChange={(value) =>
                                 handleInputChange('companyId', value)
                             }
+                            value={formData.companyId}
+                            required
                         >
                             <SelectTrigger>
                                 <SelectValue placeholder="Selecione sua empresa" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="company-1">
-                                    Empresa A
-                                </SelectItem>
-                                <SelectItem value="company-2">
-                                    Empresa B
-                                </SelectItem>
-                                <SelectItem value="company-3">
-                                    Empresa C
-                                </SelectItem>
+                                {companies.length > 0 ? (
+                                    companies.map((company) => (
+                                        <SelectItem
+                                            key={company.companyId}
+                                            value={company.companyId}
+                                        >
+                                            {company.name}
+                                        </SelectItem>
+                                    ))
+                                ) : (
+                                    <SelectItem value="loading" disabled>
+                                        Carregando empresas...
+                                    </SelectItem>
+                                )}
                             </SelectContent>
                         </Select>
                     </div>
-
-                    {/* Photo URL */}
-                    <div className="space-y-2">
-                        <Label htmlFor="photoUrl">URL da Foto (opcional)</Label>
-                        <div className="flex gap-2">
-                            <Input
-                                id="photoUrl"
-                                type="url"
-                                placeholder="https://exemplo.com/foto.jpg"
-                                value={formData.photoUrl}
-                                onChange={(e) =>
-                                    handleInputChange(
-                                        'photoUrl',
-                                        e.target.value,
-                                    )
-                                }
-                            />
-                            <Button type="button" variant="outline" size="icon">
-                                <Upload className="h-4 w-4" />
-                            </Button>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Insira a URL de uma foto ou clique no ícone para
-                            fazer upload
-                        </p>
-                    </div>
-
+                    
                     {/* Submit Button */}
                     <Button
                         type="submit"
@@ -284,3 +300,4 @@ export function RegistrationForm() {
         </Card>
     );
 }
+

@@ -9,6 +9,7 @@ import {
     ChevronRight,
     LogOut,
     UserCircle,
+    ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/contexts/NotificationContext';
@@ -21,10 +22,11 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+
 function UserAuthButton() {
     const { isAuthenticated, user, logout } = useAuth();
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
         return (
             <Link
                 href="/login"
@@ -36,7 +38,11 @@ function UserAuthButton() {
         );
     }
 
-    const userRole = user?.roles[0] || 'Usuário';
+    const userRole = user.roles[0] || 'Usuário';
+    const isAdmin = user.roles.includes('ROLE_ADMIN');
+    const isManager = user.roles.includes('ROLE_MANAGER');
+
+    const managementDashboardLink = isAdmin ? '/admin-dashboard' : '/manager-dashboard';
 
     return (
         <DropdownMenu>
@@ -46,18 +52,18 @@ function UserAuthButton() {
                     className="flex items-center gap-2 rounded-md bg-teal-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-600 transition-colors"
                 >
                     <UserCircle size={16} />
-                    {userRole.charAt(0).toUpperCase() +
-                        userRole.slice(1).toLowerCase()}
+                    {userRole.replace('ROLE_', '').charAt(0).toUpperCase() +
+                     userRole.replace('ROLE_', '').slice(1).toLowerCase()}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                         <p className="text-sm font-medium leading-none">
-                            {user?.email}
+                            {user.email}
                         </p>
                         <p className="text-xs leading-none text-muted-foreground">
-                            Conectado como {userRole.toLowerCase()}
+                            Conectado como {userRole.replace('ROLE_', '').toLowerCase()}
                         </p>
                     </div>
                 </DropdownMenuLabel>
@@ -74,6 +80,16 @@ function UserAuthButton() {
                         <span>Configurações</span>
                     </Link>
                 </DropdownMenuItem>
+
+                {(isAdmin || isManager) && (
+                    <DropdownMenuItem>
+                        <Link href={managementDashboardLink} className="flex items-center w-full">
+                            <ShieldCheck className="mr-2 h-4 w-4" />
+                            <span>Área Gestão</span>
+                        </Link>
+                    </DropdownMenuItem>
+                )}
+                
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="cursor-pointer">
                     <LogOut className="mr-2 h-4 w-4" />
@@ -86,7 +102,10 @@ function UserAuthButton() {
 
 export default function Header() {
     const { hasRole } = useAuth();
-    const { pendingBookingsCount } = useNotifications();
+    const { pendingRequestsCount } = useNotifications();
+    const notificationLink = hasRole('ROLE_ADMIN') || hasRole('ROLE_MANAGER') 
+        ? "/manager-dashboard/requests" 
+        : "/pending-bookings";
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md">
@@ -108,8 +127,8 @@ export default function Header() {
                         >
                             Atendimento ao Cliente
                         </Link>
-
-                        {(hasRole('ADMIN') || hasRole('GESTOR')) && (
+                        
+                        {(hasRole('ROLE_ADMIN') || hasRole('ROLE_MANAGER')) && (
                             <Link
                                 href="/register"
                                 className="text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors"
@@ -129,13 +148,13 @@ export default function Header() {
                 <div className="flex items-center gap-4">
                     <div className="hidden md:flex items-center gap-2">
                         <Link
-                            href="/pending-bookings"
+                            href={notificationLink}
                             className="relative rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
                         >
                             <Bell size={20} />
-                            {pendingBookingsCount > 0 && (
+                            {pendingRequestsCount > 0 && (
                                 <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
-                                    {pendingBookingsCount > 99 ? '99+' : pendingBookingsCount}
+                                    {pendingRequestsCount > 99 ? '99+' : pendingRequestsCount}
                                 </span>
                             )}
                         </Link>

@@ -14,6 +14,7 @@ import {
     Download,
     Box,
     UsersRoundIcon,
+    CalendarDays
 } from 'lucide-react';
 import Head from 'next/head';
 import Header from '@/components/ui/header';
@@ -37,10 +38,10 @@ export default function Home() {
                                 },
                                 {
                                     icon: (
-                                        <UsersRoundIcon className="h-6 w-6" />
+                                        <CalendarDays className="h-6 w-6" />
                                     ),
-                                    label: 'Associados',
-                                    href: '/error-404',
+                                    label: 'Agendamento',
+                                    href: '/calendar',
                                 },
                                 {
                                     icon: <MapPin className="h-6 w-6" />,
@@ -88,7 +89,7 @@ export default function Home() {
                 <section className="relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-black/20 z-10"></div>
                     <Image
-                        src="/office-imagem.svg"
+                        src="/coworking.png"
                         alt="Ambiente de trabalho moderno"
                         width={1920}
                         height={600}

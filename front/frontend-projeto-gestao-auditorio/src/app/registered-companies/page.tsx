@@ -13,6 +13,8 @@ import {
     X,
     Trash2,
     Check,
+    ChevronLeft,
+    ChevronRight
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -31,6 +33,13 @@ interface CompanyUpdatePayload {
     name: string;
     cnpj: string;
     email: string;
+}
+
+interface CompanyResponse {
+    content: CompanyQuota[];
+    number: number;
+    totalPages: number;
+    totalElements: number;
 }
 
 const NavItem = ({
@@ -55,99 +64,134 @@ const NavItem = ({
     </div>
 );
 
-const fieldLabels: { [key: string]: string } = {
-    name: 'Nome',
-    email: 'E-mail',
-    cnpj: 'CNPJ',
-    monthlyLimitHours: 'Limite Mensal de Horas',
-    consumedHours: 'Horas Consumidas',
-    additionalHoursApproved: 'Horas Adicionais Aprovadas',
-};
-
-export default function AdminDashboard() {
+export default function RegisteredCompaniesPage() {
     const router = useRouter();
+
+    // --- Estados do Componente ---
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
+    
     const [companyQuotas, setCompanyQuotas] = useState<CompanyQuota[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [companySelecionada, setCompanySelecionada] =
-        useState<Company | null>(null); // Renomeado
-    const [modoEdicao, setModoEdicao] = useState(false);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalServerPages, setTotalServerPages] = useState(1);
 
-    const router = useRouter();
+    const [selectedCompanyQuota, setSelectedCompanyQuota] = useState<CompanyQuota | null>(null);
+    const [editableCompanyData, setEditableCompanyData] = useState<CompanyUpdatePayload | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+
+    // --- Funções de API ---
+
+    const fetchCompanyQuotas = useCallback(async (page = 0, size = 10) => {
+        setLoading(true);
+        setError(null);
+        try {
+            const authToken = localStorage.getItem('token');
+            if (!authToken) {
+                throw new Error('Token de autenticação não encontrado. Por favor, faça login.');
+            }
+
+            const response = await axios.get<CompanyResponse>(
+                `http://localhost:8080/admin/company?page=${page}&size=${size}`, {
+                    headers: {
+                        Authorization: `Bearer ${authToken}`,
+                    },
+                }
+            );
+
+            setCompanyQuotas(response.data.content);
+            setCurrentPage(response.data.number);
+            setTotalServerPages(response.data.totalPages);
+
+        } catch (err: any) {
+            if (axios.isAxiosError(err) && err.response?.status === 401) {
+                setError('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
+                localStorage.removeItem('token');
+                router.push('/');
+            } else {
+                setError(err.message || 'Ocorreu um erro ao buscar as empresas.');
+            }
+            setCompanyQuotas([]);
+        } finally {
+            setLoading(false);
+        }
+    }, [router]);
+
+    useEffect(() => {
+        fetchCompanyQuotas(currentPage);
+    }, [fetchCompanyQuotas, currentPage]);
 
     useEffect(() => {
         document.documentElement.classList.toggle('dark', darkMode);
     }, [darkMode]);
 
-    const fetchCompanies = useCallback(
-        async (page: number, size: number) => {
-            try {
-                setLoading(true);
-                setError(null);
+    const deleteCompany = useCallback(async (companyId: string) => {
+        if (!window.confirm('Tem certeza que deseja excluir esta empresa? A ação não pode ser desfeita.')) {
+            return;
+        }
 
-                const authToken = localStorage.getItem('token');
-              
-                if (!authToken) {
-                    console.error(
-                        'Token de autenticação não encontrado no localStorage.',
-                    );
-                    localStorage.removeItem('token');
-                    router.push('/');
-                    setError(
-                        'Token de autenticação não encontrado. Por favor, faça login.',
-                    );
-                    setLoading(false);
-                    return;
-                }
-
-                const response = await fetch(
-                    `http://localhost:8080/admin/company?page=${page}&size=${size}`,
-                    {
-                        method: 'GET',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            Authorization: `Bearer ${authToken}`,
-                        },
-                    },
-                );
-
-                if (!response.ok) {
-                    if (response.status === 401) {
-                        console.error(
-                            'Erro 401: Não autorizado. Redirecionando para login.',
-                        );
-                        localStorage.removeItem('token');
-                        router.push('/');
-                        throw new Error(
-                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
-                        );
-                    }
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                const data: CompanyResponse = await response.json();
-                setCompanies(data.content);
-                setCurrentPage(data.number);
-                setTotalServerPages(data.totalPages);
-                setTotalServerElements(data.totalElements);
-            } catch (err: any) {
-                setError(err.message);
-                setCompanies([]);
-                setTotalServerPages(1);
-                setTotalServerElements(0);
-            } finally {
-                setLoading(false);
+        try {
+            const authToken = localStorage.getItem('token');
+            if (!authToken) {
+                alert('Sessão expirada. Faça login novamente.');
+                router.push('/');
+                return;
             }
-        },
-        [router],
-    );
 
-    useEffect(() => {
-        fetchCompanyQuotas();
-    }, [fetchCompanyQuotas]);
+            await axios.delete(`http://localhost:8080/admin/company/${companyId}`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                },
+            });
+
+            alert('Empresa excluída com sucesso!');
+            closeModal();
+            fetchCompanyQuotas(currentPage);
+
+        } catch (err: any) {
+            console.error('[deleteCompany] Erro:', err);
+            const errorMessage = err.response?.data?.message || err.message || 'Erro desconhecido ao excluir empresa.';
+            alert(`Falha ao excluir empresa: ${errorMessage}`);
+        }
+    }, [router, fetchCompanyQuotas, currentPage]);
+
+    const saveChanges = useCallback(async () => {
+        if (!editableCompanyData) return;
+
+        try {
+            const authToken = localStorage.getItem('token');
+            if (!authToken) {
+                alert('Sessão expirada. Faça login novamente.');
+                router.push('/');
+                return;
+            }
+            
+            await axios.put(
+                `http://localhost:8080/admin/company/${editableCompanyData.companyId}`,
+                editableCompanyData, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                }
+            );
+
+            alert('Alterações salvas com sucesso!');
+            setIsEditing(false);
+            fetchCompanyQuotas(currentPage);
+            closeModal();
+
+        } catch (err: any) {
+            console.error('[saveChanges] Erro:', err);
+            const errorMessage = err.response?.data?.message || err.message || 'Erro desconhecido ao salvar alterações.';
+            alert(`Falha ao salvar alterações: ${errorMessage}`);
+        }
+    }, [editableCompanyData, router, fetchCompanyQuotas, currentPage]);
+
+
+    // --- Funções de Controle de UI ---
 
     const openModal = (company: CompanyQuota) => {
         setSelectedCompanyQuota({ ...company });
@@ -166,269 +210,71 @@ export default function AdminDashboard() {
         setIsEditing(false);
     };
 
-    const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
-
     const updateEditableField = (field: keyof CompanyUpdatePayload, value: string) => {
-        setEditableCompanyData((prev: CompanyUpdatePayload | null) => {
-            if (!prev) return null;
-            return {
-                ...prev,
-                [field]: value,
-            };
-        });
+        setEditableCompanyData(prev => prev ? { ...prev, [field]: value } : null);
     };
 
-    const excluirEmpresa = () => {
-        setCompanies(
-            companies.filter(
-                (e) => e.companyId !== companySelecionada?.companyId,
-            ),
-        );
-        fecharModal();
+    const paginate = (page: number) => {
+        if (page >= 0 && page < totalServerPages) {
+            setCurrentPage(page);
+        }
     };
-
-    const salvarAlteracoes = () => {
-        setCompanies((prev) =>
-            prev.map((e) =>
-                e.companyId === companySelecionada?.companyId
-                    ? companySelecionada
-                    : e,
-            ),
-        );
-        setModoEdicao(false);
-    };
-
-
-        const confirmDelete = window.confirm('Tem certeza que deseja excluir esta empresa?');
-        console.log('[deleteCompany] confirmDelete:', confirmDelete);
-        if (!confirmDelete) {
-            console.log('[deleteCompany] usuário cancelou a exclusão');
-            return;
-        }
-
-        try {
-            console.log('[deleteCompany] enviando requisição DELETE para /admin/company/', companyId);
-            const response = await axios.delete(
-                `http://localhost:8080/admin/company/${companyId}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                    validateStatus: (status) => status >= 200 && status < 500,
-                }
-            );
-
-            console.log('[deleteCompany] resposta recebida:', {
-                status: response.status,
-                statusText: response.statusText,
-                data: response.data,
-            });
-
-            if (response.status === 204) {
-                console.info('[deleteCompany] 204 No Content — empresa excluída com sucesso');
-                alert('Empresa excluída com sucesso!');
-                fetchCompanyQuotas();
-                closeModal();
-                return;
-            }
-
-            if (response.status === 401) {
-                console.warn('[deleteCompany] 401 não autorizado — token inválido/expirado');
-                localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
-                router.push('/');
-                return;
-            }
-
-            if (response.status >= 400) {
-                console.error('[deleteCompany] erro HTTP:', response.status, response.data);
-                throw new Error(`Erro ao excluir empresa: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
-            }
-
-            console.info('[deleteCompany] status OK, processando corpo da resposta (inesperado para 204)');
-            alert(response.data?.message || 'Empresa excluída com sucesso!');
-            fetchCompanyQuotas();
-            closeModal();
-
-        } catch (err: any) {
-            console.error('[deleteCompany] exception capturada no catch:', err);
-            if (axios.isAxiosError(err) && err.response) {
-                 setError(err.response.data?.message || err.message);
-                 alert(`Falha ao excluir empresa: ${err.response.data?.message || err.message}`);
-            } else {
-                 setError(err.message || 'Erro desconhecido');
-                 alert(`Falha ao excluir empresa: ${err.message}`);
-            }
-        }
-    }, [router, fetchCompanyQuotas]);
-
-    const saveChanges = useCallback(async () => {
-        if (!editableCompanyData) return;
-
-        const authToken = localStorage.getItem('token');
-        if (!authToken) {
-            alert('Você não está autenticado.');
-            router.push('/');
-            return;
-        }
-
-        try {
-            console.log('[saveChanges] enviando requisição PUT para /admin/company/', editableCompanyData.companyId);
-            console.log('[saveChanges] payload:', editableCompanyData);
-
-            const response = await axios.put(
-                `http://localhost:8080/admin/company/${editableCompanyData.companyId}`,
-                editableCompanyData,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`,
-                    },
-                    validateStatus: (status) => status >= 200 && status < 500,
-                }
-            );
-
-            console.log('[saveChanges] resposta recebida:', {
-                status: response.status,
-                statusText: response.statusText,
-                data: response.data,
-            });
-
-            if (response.status >= 200 && response.status < 300) {
-                console.info('[saveChanges] alterações salvas com sucesso');
-                alert('Alterações salvas com sucesso!');
-                fetchCompanyQuotas();
-                setIsEditing(false);
-                setSelectedCompanyQuota(prev => prev ? { ...prev, ...editableCompanyData } : null);
-                return;
-            }
-
-            if (response.status === 401) {
-                console.warn('[saveChanges] 401 não autorizado — token inválido/expirado');
-                localStorage.removeItem('token');
-                alert('Sessão expirada ou não autorizada. Faça login novamente.');
-                router.push('/');
-                return;
-            }
-
-            if (response.status >= 400) {
-                console.error('[saveChanges] erro HTTP:', response.status, response.data);
-                throw new Error(`Erro ao salvar alterações: status ${response.status} – ${response.data?.message || JSON.stringify(response.data)}`);
-            }
-
-        } catch (err: any) {
-            console.error('[saveChanges] exception capturada no catch:', err);
-            if (axios.isAxiosError(err) && err.response) {
-                setError(err.response.data?.message || err.message);
-                alert(`Falha ao salvar alterações: ${err.response.data?.message || err.message}`);
-            } else {
-                setError(err.message || 'Erro desconhecido');
-                alert(`Falha ao salvar alterações: ${err.message}`);
-            }
-        }
-    }, [editableCompanyData, router, fetchCompanyQuotas]);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
             <div className="flex flex-1 transition-all duration-300">
                 {/* Sidebar */}
-                <aside
-                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all`}
-                >
-                    <button
-                        onClick={toggleSidebar}
-                        className="absolute top-4 right-4 hover:scale-110 transition"
-                    >
+                <aside className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all`}>
+                    <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} className="absolute top-4 right-4 hover:scale-110 transition">
                         <Menu size={28} />
                     </button>
                     {!sidebarCollapsed && (
                         <>
-                            <img
-                                src={
-                                    darkMode
-                                        ? '/img/logot2m(dark).png'
-                                        : '/img/logot2m(2).png'
-                                }
-                                alt="Logo"
-                                className="h-28 mb-6"
-                            />
-                            <h2 className="text-xl font-bold mb-2">
-                                Olá, administrador!
-                            </h2>
-                            <p className="mb-4">
-                                Seja bem-vindo ao ambiente virtual da T2M!
-                            </p>
-                            <p>
-                                Saiba mais sobre nossas ferramentas na página
-                                inicial.
-                            </p>
+                            <img src={darkMode ? '/img/logot2m(dark).png' : '/img/logot2m(2).png'} alt="Logo" className="h-28 mb-6" />
+                            <h2 className="text-xl font-bold mb-2 text-center">Olá, administrador!</h2>
+                            <p className="text-center">Seja bem-vindo ao ambiente virtual da T2M!</p>
                         </>
                     )}
                 </aside>
 
-                {/* Navbar */}
+                {/* Navbar e Conteúdo Principal */}
                 <main className="flex-1 bg-gray-200 dark:bg-gray-900 p-8 transition-all">
                     <div className="flex justify-between items-center gap-5 mb-8">
-                        <NavItem
-                            icon={<LayoutGrid />}
-                            label="Início"
-                            onClick={() => router.push('/admin-dashboard')}
-                        />
+                        <NavItem icon={<LayoutGrid />} label="Início" onClick={() => router.push('/admin-dashboard')} />
                         <NavItem icon={<User />} label="Perfil" />
-                        <NavItem
-                            icon={<Box />}
-                            label="Nossos espaços"
-                            onClick={() => router.push('/our-spaces')}
-                        />
+                        <NavItem icon={<Box />} label="Nossos espaços" onClick={() => router.push('/our-spaces')} />
                         <NavItem icon={<Settings />} label="Sistema" />
-                        <NavItem
-                            icon={<LogOut />}
-                            label="Sair"
-                            onClick={() => {
-                                localStorage.removeItem('token');
-                                router.push('/');
-                            }}
-                        />
+                        <NavItem icon={<LogOut />} label="Sair" onClick={() => {
+                            localStorage.removeItem('token');
+                            router.push('/');
+                        }} />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
-                        <h1 className="text-2xl font-bold mb-6 text-center">
-                            Empresas e Cotas de Horas
-                        </h1>
+                        <h1 className="text-2xl font-bold mb-6 text-center">Empresas e Cotas de Horas</h1>
 
                         {loading ? (
-                            <div className="text-center py-10">
-                                Carregando empresas...
-                            </div>
+                            <div className="text-center py-10">Carregando empresas...</div>
                         ) : error ? (
-                            <div className="text-center py-10 text-red-500">
-                                Erro ao carregar empresas: {error}
-                            </div>
+                            <div className="text-center py-10 text-red-500">Erro: {error}</div>
                         ) : companyQuotas.length === 0 ? (
-                            <div className="text-center py-10 text-gray-500 dark:text-gray-400">
-                                Nenhuma empresa encontrada.
-                            </div>
+                            <div className="text-center py-10 text-gray-500 dark:text-gray-400">Nenhuma empresa encontrada.</div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {companyQuotas.map((company) => (
                                     <div
                                         key={company.companyId}
                                         onClick={() => openModal(company)}
-                                        className={`rounded-2xl p-6 shadow-md bg-indigo-600 text-white cursor-pointer hover:scale-105 transition`}
+                                        className="rounded-2xl p-6 shadow-md bg-indigo-600 text-white cursor-pointer hover:scale-105 transition"
                                     >
                                         <div className="flex items-center gap-4">
                                             <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                                {empresa.name.charAt(0)}
+                                                {company.name.charAt(0)}
                                             </div>
                                             <div>
-                                                <h2 className="text-xl font-bold">
-                                                    {empresa.name}
-                                                </h2>
-                                                <p className="text-sm">
-                                                    {empresa.cnpj}
-                                                </p>
+                                                <h2 className="text-xl font-bold">{company.name}</h2>
+                                                <p className="text-sm">{company.cnpj}</p>
                                             </div>
-
                                         </div>
                                     </div>
                                 ))}
@@ -438,119 +284,59 @@ export default function AdminDashboard() {
                         {/* Controles de Paginação */}
                         {totalServerPages > 1 && (
                             <div className="flex justify-center mt-8 gap-4">
-                                <button
-                                    onClick={() => paginate(currentPage - 1)}
-                                    disabled={currentPage === 0 || loading}
-                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
-                                >
+                                <button onClick={() => paginate(currentPage - 1)} disabled={currentPage === 0 || loading} className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50">
                                     <ChevronLeft size={20} />
                                 </button>
-                                {Array.from(
-                                    { length: totalServerPages },
-                                    (_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => paginate(i)}
-                                            disabled={loading}
-                                            className={`px-4 py-2 rounded-full ${
-                                                currentPage === i
-                                                    ? 'bg-verde-t2m text-white'
-                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
-                                            }`}
-                                        >
-                                            {i + 1}
-                                        </button>
-                                    ),
-                                )}
-                                <button
-                                    onClick={() => paginate(currentPage + 1)}
-                                    disabled={
-                                        currentPage === totalServerPages - 1 ||
-                                        loading
-                                    }
-                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
-                                >
+                                <span className="self-center">Página {currentPage + 1} de {totalServerPages}</span>
+                                <button onClick={() => paginate(currentPage + 1)} disabled={currentPage === totalServerPages - 1 || loading} className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50">
                                     <ChevronRight size={20} />
                                 </button>
                             </div>
                         )}
-
                     </div>
                 </main>
             </div>
 
-            {/* Modal da Empresa e Cota de Horas */}
+            {/* Modal */}
             {selectedCompanyQuota && editableCompanyData && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-2xl relative overflow-y-auto max-h-[90vh]">
-                        <button
-                            className="absolute top-4 right-4"
-                            onClick={closeModal}
-                        >
-                            <X />
-                        </button>
-
+                        <button className="absolute top-4 right-4" onClick={closeModal}><X /></button>
+                        
                         <div className="flex flex-col items-center mb-4">
                             <div className="w-28 h-28 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-5xl font-bold text-black dark:text-white">
                                 {selectedCompanyQuota.name.charAt(0).toUpperCase()}
                             </div>
                         </div>
 
-                        <h2 className="text-2xl font-bold mb-4 text-center">
-                            {selectedCompanyQuota.name}
-                        </h2>
+                        <h2 className="text-2xl font-bold mb-4 text-center">{editableCompanyData.name}</h2>
 
                         <div className="space-y-3">
                             <div>
-                                <label className="block font-semibold mb-1 capitalize">
-                                    Nome:
-                                </label>
-                                <input
-                                    type="text"
-                                    value={companySelecionada.name}
-                                    onChange={(e) =>
-                                        atualizarCampo('name', e.target.value)
-                                    }
-                                    readOnly={!modoEdicao}
-                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
-                                />
+                                <label className="block font-semibold mb-1">Nome:</label>
+                                <input type="text" value={editableCompanyData.name} onChange={(e) => updateEditableField('name', e.target.value)} readOnly={!isEditing} className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 read-only:bg-gray-200 dark:read-only:bg-gray-600" />
                             </div>
                             <div>
-                                <label className="block font-semibold mb-1 capitalize">
-                                    CNPJ:
-                                </label>
-                                <input
-                                    type="text"
-                                    value={companySelecionada.cnpj}
-                                    onChange={(e) =>
-                                        atualizarCampo('cnpj', e.target.value)
-                                    }
-                                    readOnly={!modoEdicao}
-                                    className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700"
-                                />
+                                <label className="block font-semibold mb-1">CNPJ:</label>
+                                <input type="text" value={editableCompanyData.cnpj} onChange={(e) => updateEditableField('cnpj', e.target.value)} readOnly={!isEditing} className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 read-only:bg-gray-200 dark:read-only:bg-gray-600" />
+                            </div>
+                            <div>
+                                <label className="block font-semibold mb-1">E-mail:</label>
+                                <input type="email" value={editableCompanyData.email} onChange={(e) => updateEditableField('email', e.target.value)} readOnly={!isEditing} className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 read-only:bg-gray-200 dark:read-only:bg-gray-600" />
                             </div>
                         </div>
 
                         <div className="flex justify-between mt-6">
-                            <button
-                                onClick={() => deleteCompany(selectedCompanyQuota.companyId)}
-                                className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110"
-                            >
-                                Excluir Empresa
+                            <button onClick={() => deleteCompany(selectedCompanyQuota.companyId)} className="bg-red-600 text-white py-2 px-4 rounded-lg hover:brightness-110 flex items-center gap-2">
+                                <Trash2 size={16} /> Excluir
                             </button>
 
                             {isEditing ? (
-                                <button
-                                    onClick={saveChanges}
-                                    className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
-                                >
-                                    Salvar Alterações
+                                <button onClick={saveChanges} className="bg-green-600 text-white py-2 px-4 rounded-lg hover:brightness-110 flex items-center gap-2">
+                                    <Check size={16} /> Salvar
                                 </button>
                             ) : (
-                                <button
-                                    onClick={() => setIsEditing(true)}
-                                    className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110"
-                                >
+                                <button onClick={() => setIsEditing(true)} className="bg-verde-t2m text-white py-2 px-4 rounded-lg hover:brightness-110 flex items-center gap-2">
                                     <Pencil size={16} /> Editar
                                 </button>
                             )}
