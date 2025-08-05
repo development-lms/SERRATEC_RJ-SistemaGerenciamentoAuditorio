@@ -21,6 +21,9 @@ public record SchedulingRequestDTO(
         @NotNull(message = "Create at cannot be null.")
         LocalDateTime createdAt,
 
+        @NotNull(message = "Create by cannot be null.")
+        UUID createdBy,
+
         @NotNull(message = "Company ID cannot be null.")
         UUID companyId,
 

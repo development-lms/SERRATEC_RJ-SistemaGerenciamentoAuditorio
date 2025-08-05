@@ -11,6 +11,7 @@ import {
     UserCircle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotifications } from '@/contexts/NotificationContext';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -85,6 +86,7 @@ function UserAuthButton() {
 
 export default function Header() {
     const { hasRole } = useAuth();
+    const { pendingBookingsCount } = useNotifications();
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md">
@@ -126,9 +128,17 @@ export default function Header() {
                 </div>
                 <div className="flex items-center gap-4">
                     <div className="hidden md:flex items-center gap-2">
-                        <button className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
+                        <Link
+                            href="/pending-bookings"
+                            className="relative rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                        >
                             <Bell size={20} />
-                        </button>
+                            {pendingBookingsCount > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-medium text-white">
+                                    {pendingBookingsCount > 99 ? '99+' : pendingBookingsCount}
+                                </span>
+                            )}
+                        </Link>
                         <button className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
                             <Settings size={20} />
                         </button>

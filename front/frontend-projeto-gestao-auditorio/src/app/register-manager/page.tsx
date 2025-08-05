@@ -196,10 +196,11 @@ export default function RegisterManagerPage() {
                                 alt="T2M logo"
                                 className="h-28 mx-auto"
                             />
-                            <h2 className="text-xl font-bold mt-8 mb-2">
+                            <h2 className="text-xl font-bold mt-8 mb-2 text-white">
                                 Olá, administrador!
                             </h2>
-                            <p>Cadastro de Gestores.</p>
+                            <p className="mb-4 text-white">Seja bem-vindo ao ambiente virtual da T2M!</p>
+                            <p className='mb-4 text-white'>Saiba mais sobre nossas ferramentas e confira as novidades da página inicial.</p>
                         </div>
                     )}
                 </aside>
@@ -236,8 +237,8 @@ export default function RegisterManagerPage() {
 
                     {/* --- Formulário de Cadastro de Gestor --- */}
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md max-w-3xl mx-auto">
-                        <h1 className="text-2xl font-bold mb-6 text-center">
-                            Cadastro de Gestor
+                        <h1 className="text-2xl font-bold mb-6 text-center text-black">
+                            Cadastrar Gestor
                         </h1>
 
                         <FeedbackMessage feedback={feedback} />

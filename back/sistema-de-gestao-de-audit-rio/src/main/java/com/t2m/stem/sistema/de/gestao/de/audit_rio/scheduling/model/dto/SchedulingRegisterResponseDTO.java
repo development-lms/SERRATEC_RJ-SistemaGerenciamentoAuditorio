@@ -8,11 +8,13 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SchedulingRegisterResponseDTO(
+        UUID schedulingId,
         String name,
         String description,
         LocalDateTime startAt,
         LocalDateTime endAt,
         LocalDateTime createdAt,
+        UUID createdBy,
         UUID companyId,
         UUID venueId,
 //        UUID equipmentsId,
@@ -20,17 +22,18 @@ public record SchedulingRegisterResponseDTO(
         UUID decidedBy,
         LocalDateTime decidedAt,
         String rejectionReason,
-        BookingPeriod BookingPeriod,
-        LocalDateTime updateAt,
-        UUID subVenueId
+        BookingPeriod bookingPeriod,
+        LocalDateTime updateAt
 ) {
     public static SchedulingRegisterResponseDTO from(SchedulingRegisterRequest schedulingRegisterRequest){
         return new SchedulingRegisterResponseDTO(
+                schedulingRegisterRequest.getSchedulingId(),
                 schedulingRegisterRequest.getName(),
                 schedulingRegisterRequest.getDescription(),
                 schedulingRegisterRequest.getStartAt(),
                 schedulingRegisterRequest.getEndAt(),
                 schedulingRegisterRequest.getCreatedAt(),
+                schedulingRegisterRequest.getCreatedBy(),
                 schedulingRegisterRequest.getCompany().getCompanyId(),
                 schedulingRegisterRequest.getVenue().getVenueId(),
 //TODO: Voltar aqui.
@@ -40,8 +43,7 @@ public record SchedulingRegisterResponseDTO(
                 schedulingRegisterRequest.getDecidedAt(),
                 schedulingRegisterRequest.getRejectionReason(),
                 schedulingRegisterRequest.getBookingPeriod(),
-                schedulingRegisterRequest.getUpdateAt(),
-                schedulingRegisterRequest.getSubVenue().getSubVenueId()
+                schedulingRegisterRequest.getUpdateAt()
         );
     }
 }

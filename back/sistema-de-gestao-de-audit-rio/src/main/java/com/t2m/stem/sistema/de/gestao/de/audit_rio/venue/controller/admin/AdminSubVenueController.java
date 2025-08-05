@@ -2,7 +2,7 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.controller.admin;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.SubVenueRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.dto.SubVenueResponseDTO;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.SubVenueService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.service.admin.AdminSubVenueService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,7 +18,7 @@ import java.util.UUID;
 @RequestMapping("/admin")
 @AllArgsConstructor
 public class AdminSubVenueController {
-    private SubVenueService subVenueService;
+    private AdminSubVenueService adminSubVenueService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/sub-venue"})
@@ -26,14 +26,14 @@ public class AdminSubVenueController {
             @PageableDefault(
                     size = 20,
                     sort = "name") Pageable pageable){
-        var subVenue = subVenueService.getAllVenues(pageable);
+        var subVenue = adminSubVenueService.getAllVenues(pageable);
         return ResponseEntity.ok(subVenue);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"/sub-venue/{subVenueId}"})
     public ResponseEntity<SubVenueResponseDTO> getSubVenueById(@PathVariable UUID subVenueId) {
-        var subVenue = subVenueService.getSubVenueById(subVenueId);
+        var subVenue = adminSubVenueService.getSubVenueById(subVenueId);
         return ResponseEntity.ok(subVenue);
     }
 
@@ -41,7 +41,7 @@ public class AdminSubVenueController {
     @PutMapping({"/sub-venue/{subVenueId}"})
     public ResponseEntity<SubVenueResponseDTO> updateSubVenue(@Valid @PathVariable UUID subVenueId,
                                                               @RequestBody SubVenueRequestDTO subVenueRequest) {
-        var subVenue = subVenueService.updateSubVenue(subVenueId, subVenueRequest);
+        var subVenue = adminSubVenueService.updateSubVenue(subVenueId, subVenueRequest);
         return ResponseEntity.ok(subVenue);
     }
 }

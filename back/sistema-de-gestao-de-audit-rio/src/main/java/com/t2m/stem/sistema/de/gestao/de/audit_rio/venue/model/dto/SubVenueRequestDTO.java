@@ -10,8 +10,6 @@ public record SubVenueRequestDTO(
         String name,
         String capacity,
         Venue venue,
-        Integer maximumMonths,
-        LocalTime openingTime,
-        LocalTime closingTime
+        Integer maximumMonths
 ) {
 }

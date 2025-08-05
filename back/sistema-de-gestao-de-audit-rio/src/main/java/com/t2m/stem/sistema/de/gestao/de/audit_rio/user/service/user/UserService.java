@@ -30,36 +30,6 @@ public class UserService {
     private CompanyRepository companyRepository;
     private UserValidator userValidator;
 
-    public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable)
-                .map(UserResponseDTO::from);
-    }
-
-    public UserResponseDTO getUserById(UUID userId) {
-        return userRepository.findById(userId)
-                .map(UserResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("User not found."));
-    }
-
-    //TODO: Testar e verificar se esse é o melhor método para buscar o usuário pelo nome.
-    public List<UserResponseDTO> getUserByUsername(String username) {
-        return Collections.singletonList(userRepository.findByUsername(username)
-                .map(UserResponseDTO::from)
-                .orElseThrow(() -> new NotFoundException("User not found."))); // TODO após verificação estrutura melhor a entrega dessa informação para o usuário;
-    }
-
-    //TODO: Testar
-    //TODO: Verificar a saída de dados.
-    public List<UserRegistrationResponseDTO> getUserByStatus(RequestStatus status){
-        List<UserRegistrationRequest> userRegistrationRequests = userRegistrationRequestRepository.findByStatus(status)
-                .orElseThrow(() -> new NotFoundException("No user registration requests found with the specified status."));
-
-        return userRegistrationRequests.stream()
-                .map(UserRegistrationResponseDTO::from)
-                .toList();
-    }
-
-    //TODO: Testar.
     public UserRegistrationResponseDTO userRegistrationRequest(UserRegistrationRequestDTO userRegistrationRequestDTO){
         String encryptedPassword = passwordEncoder.encode(userRegistrationRequestDTO.password());
 
