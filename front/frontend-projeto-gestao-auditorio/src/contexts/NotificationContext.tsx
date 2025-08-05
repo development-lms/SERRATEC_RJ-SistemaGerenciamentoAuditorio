@@ -89,7 +89,6 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         fetchPendingRequests();
     }, [fetchPendingRequests]);
     
-    // Função genérica para aprovar/recusar
     const handleRequest = async (url: string, payload?: object): Promise<boolean> => {
         const authToken = localStorage.getItem('token');
         try {
@@ -105,7 +104,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         const url = `http://localhost:8080/manager/${type}/approve/${id}`;
         const success = await handleRequest(url);
         if (success) {
-            fetchPendingRequests(); // Atualiza os dados após o sucesso
+            fetchPendingRequests();
         }
         return success;
     };
@@ -118,7 +117,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         const payload = { rejectionReason: reason };
         const success = await handleRequest(url, payload);
         if (success) {
-            fetchPendingRequests(); // Atualiza os dados após o sucesso
+            fetchPendingRequests();
         }
         return success;
     };

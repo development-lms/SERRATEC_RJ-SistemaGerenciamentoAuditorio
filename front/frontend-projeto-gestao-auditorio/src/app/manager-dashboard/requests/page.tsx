@@ -76,7 +76,6 @@ export default function PendingRequestsPage() {
     const [loading, setLoading] = useState({ users: true, bookings: true });
     const [error, setError] = useState<string | null>(null);
     
-    // 2. Obtenha a função para atualizar as notificações do contexto
     const { fetchPendingRequests } = useNotifications();
 
     const formatDate = (isoString: string) => {
@@ -156,8 +155,8 @@ export default function PendingRequestsPage() {
         
         if (success) {
             alert(`Solicitação aprovada com sucesso!`);
-            fetchData(); // Atualiza a lista da página atual
-            fetchPendingRequests(); // 3. Atualiza o contador do sininho
+            fetchData();
+            fetchPendingRequests();
         }
     };
 
@@ -171,8 +170,8 @@ export default function PendingRequestsPage() {
 
         if (success) {
             alert(`Solicitação rejeitada com sucesso!`);
-            fetchData(); // Atualiza a lista da página atual
-            fetchPendingRequests(); // 3. Atualiza o contador do sininho
+            fetchData();
+            fetchPendingRequests();
         }
     };
 
