@@ -8,7 +8,7 @@ VALUES
         '12345654789098',
         'company@email.com',
         'company',
-     false
+     true
     );
 
 INSERT INTO companies (company_id, cnpj, email, name, deleted)
