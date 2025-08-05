@@ -422,8 +422,9 @@ export default function AppointmentCalendar() {
         }
         return weekDays;
     };
-    const timeSlots = Array.from({ length: (21 - 8) * 2 }, (_, i) => {
-        const totalMinutes = 8 * 60 + i * 30;
+
+    const timeSlots = Array.from({ length: 24 * 2 }, (_, i) => {
+        const totalMinutes = i * 30;
         const hour = Math.floor(totalMinutes / 60);
         const minute = totalMinutes % 60;
         return `${String(hour).padStart(2, '0')}:${String(minute).padStart(
@@ -431,6 +432,7 @@ export default function AppointmentCalendar() {
             '0',
         )}`;
     });
+
     const formatDateHeader = (date: Date) =>
         date.toLocaleDateString('pt-BR', {
             month: 'long',
@@ -572,9 +574,9 @@ export default function AppointmentCalendar() {
                         {timeSlots.map((time) => (
                             <div
                                 key={time}
-                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2"
+                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
                             >
-                                {time}
+                                <span>{time}</span>
                             </div>
                         ))}
                     </div>
@@ -608,14 +610,10 @@ export default function AppointmentCalendar() {
                                                 const end = parseApiDate(appointment.endAt);
 
                                                 const pixelsPerMinute = 64 / 30;
-                                                const gridStartInMinutes = 8 * 60;
-
                                                 const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
-                                                const minutesFromGridStart = startTimeInMinutes - gridStartInMinutes;
-                                                
                                                 const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
 
-                                                const top = minutesFromGridStart * pixelsPerMinute;
+                                                const top = startTimeInMinutes * pixelsPerMinute;
                                                 const height = durationInMinutes * pixelsPerMinute;
 
                                                 const totalInSlot = venueAppointments.length;
@@ -681,9 +679,9 @@ export default function AppointmentCalendar() {
                         {timeSlots.map((time) => (
                             <div
                                 key={time}
-                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2"
+                                className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
                             >
-                                {time}
+                                <span>{time}</span>
                             </div>
                         ))}
                     </div>
@@ -699,14 +697,10 @@ export default function AppointmentCalendar() {
                             const end = parseApiDate(appointment.endAt);
 
                             const pixelsPerMinute = 64 / 30;
-                            const gridStartInMinutes = 8 * 60;
-
                             const startTimeInMinutes = start.getHours() * 60 + start.getMinutes();
-                            const minutesFromGridStart = startTimeInMinutes - gridStartInMinutes;
-                            
                             const durationInMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
 
-                            const top = minutesFromGridStart * pixelsPerMinute;
+                            const top = startTimeInMinutes * pixelsPerMinute;
                             const height = durationInMinutes * pixelsPerMinute;
                             
                             const color = hasRole('ROLE_ADMIN')
