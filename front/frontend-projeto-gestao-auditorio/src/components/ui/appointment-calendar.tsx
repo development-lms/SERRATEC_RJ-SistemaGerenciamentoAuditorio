@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     CalendarIcon,
     ChevronLeft,
@@ -147,6 +147,8 @@ export default function AppointmentCalendar() {
     const [selectedDate, setSelectedDate] = useState(currentDate);
     const [view, setView] = useState('week');
 
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+
     const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
     const [venues, setVenues] = useState<Venue[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
@@ -167,6 +169,22 @@ export default function AppointmentCalendar() {
         : hasRole('ROLE_MANAGER')
           ? 'MANAGER'
           : null;
+
+    useEffect(() => {
+        if ((view === 'week' || view === 'day') && scrollContainerRef.current) {
+            const timeoutId = setTimeout(() => {
+                if (scrollContainerRef.current) {
+                    const startHourElement = scrollContainerRef.current.querySelector('#scroll-to-hour-07');
+                    if (startHourElement) {
+                        scrollContainerRef.current.scrollTop = (startHourElement as HTMLElement).offsetTop;
+                    }
+                }
+            }, 0); 
+    
+            return () => clearTimeout(timeoutId);
+        }
+    }, [view]);
+
 
     useEffect(() => {
         if (token) {
@@ -574,6 +592,7 @@ export default function AppointmentCalendar() {
                         {timeSlots.map((time) => (
                             <div
                                 key={time}
+                                id={time === '07:00' ? 'scroll-to-hour-07' : undefined}
                                 className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
                             >
                                 <span>{time}</span>
@@ -679,6 +698,7 @@ export default function AppointmentCalendar() {
                         {timeSlots.map((time) => (
                             <div
                                 key={time}
+                                id={time === '07:00' ? 'scroll-to-hour-07' : undefined}
                                 className="h-16 border-b last:border-b-0 px-2 text-xs text-gray-500 text-right pr-2 flex items-center justify-end"
                             >
                                 <span>{time}</span>
@@ -922,8 +942,8 @@ export default function AppointmentCalendar() {
                         </Tabs>
                     </div>
                 </div>
-                <div className="flex-1 p-4 overflow-auto">
-                    <Card className="border border-gray-200 rounded-lg overflow-hidden shadow-sm h-full">
+                <div ref={scrollContainerRef} className="flex-1 p-4 overflow-auto">
+                    <Card className="border border-gray-200 rounded-lg overflow-hidden shadow-sm min-h-full">
                         {view === 'day' && renderDayView()}
                         {view === 'week' && renderWeekView()}
                         {view === 'month' && renderMonthView()}
