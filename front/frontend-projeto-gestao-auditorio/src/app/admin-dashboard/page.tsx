@@ -285,8 +285,8 @@ function AdminDashboard() {
                                         {field === 'nome'
                                             ? 'Nome completo:'
                                             : field === 'endereco'
-                                              ? 'Residência:'
-                                              : field.charAt(0).toUpperCase() +
+                                            ? 'Residência:'
+                                            : field.charAt(0).toUpperCase() +
                                                 field.slice(1) +
                                                 ':'}
                                     </label>

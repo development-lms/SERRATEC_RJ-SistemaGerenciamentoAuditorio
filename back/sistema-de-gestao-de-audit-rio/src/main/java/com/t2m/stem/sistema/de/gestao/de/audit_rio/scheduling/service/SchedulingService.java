@@ -77,17 +77,17 @@ public class SchedulingService {
                 .orElseThrow(() -> new NotFoundException("Scheduling not found"));
     }
 
-    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
-        User currentUser = userValidator.getAuthenticatedUser();
-        Venue venue = venueService.findById(requestDTO.venueId());
-
-        schedulingValidator.validateForCreate(requestDTO, venue);
-
-        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
-        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
-
-        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
-    }
+//    public SchedulingRegisterResponseDTO schedulingRegistrationRequest(SchedulingRegisterRequestDTO requestDTO) {
+//        User currentUser = userValidator.getAuthenticatedUser();
+//        Venue venue = venueService.findById(requestDTO.venueId());
+//
+//        schedulingValidator.validateForCreate(requestDTO, venue);
+//
+//        SchedulingRegisterRequest scheduling = schedulingFactory.create(requestDTO, currentUser, venue);
+//        SchedulingRegisterRequest schedulingRegisterRequest = schedulingRegisterRequestRepository.save(scheduling);
+//
+//        return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
+//    }
 
     @Transactional
     public SchedulingRegisterResponseDTO schedulingUpdateRequest(UUID schedulingId, SchedulingUpdateDTO schedulingUpdateDTO) {
@@ -125,24 +125,24 @@ public class SchedulingService {
         return SchedulingRegisterResponseDTO.from(schedulingRegisterRequest);
     }
 
-    @Transactional
-    public void schedulingDeleteRequest (UUID schedulingId){
-        Scheduling scheduling = findBySchedulingId(schedulingId);
-        SchedulingRegisterRequest schedulingRegisterRequest = scheduling.getRegisterRequest();
-        Venue venue = scheduling.getVenue();
-        Company company = scheduling.getCompany();
-
-        schedulingValidator.validateForDelete(scheduling.getStartAt(), venue);
-
-        int durationHours = (int) ChronoUnit.HOURS.between(scheduling.getStartAt(), scheduling.getEndAt());
-        companyHoursQuotaService.releaseHours(company, durationHours);
-
-        schedulingRegisterRequest.setScheduling(null);
-        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
-        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
-
-        schedulingRepository.delete(scheduling);
-    }
+//    @Transactional
+//    public void schedulingDeleteRequest (UUID schedulingId){
+//        Scheduling scheduling = findBySchedulingId(schedulingId);
+//        SchedulingRegisterRequest schedulingRegisterRequest = scheduling.getRegisterRequest();
+//        Venue venue = scheduling.getVenue();
+//        Company company = scheduling.getCompany();
+//
+//        schedulingValidator.validateForDelete(scheduling.getStartAt(), venue);
+//
+//        int durationHours = (int) ChronoUnit.HOURS.between(scheduling.getStartAt(), scheduling.getEndAt());
+//        companyHoursQuotaService.releaseHours(company, durationHours);
+//
+//        schedulingRegisterRequest.setScheduling(null);
+//        schedulingRegisterRequest.setStatus(SchedulingRequestStatus.CANCELLED);
+//        schedulingRegisterRequestRepository.save(schedulingRegisterRequest);
+//
+//        schedulingRepository.delete(scheduling);
+//    }
 
     private Scheduling findBySchedulingId(UUID schedulingId) {
         return schedulingRepository.findById(schedulingId)

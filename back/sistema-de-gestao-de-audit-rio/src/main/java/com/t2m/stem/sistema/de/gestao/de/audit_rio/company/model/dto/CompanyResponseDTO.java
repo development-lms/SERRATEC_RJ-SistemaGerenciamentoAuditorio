@@ -9,13 +9,15 @@ public record CompanyResponseDTO(
         UUID companyId,
         @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters.")
         String name,
-        String cnpj
+        String cnpj,
+        String email
 ) {
         public static CompanyResponseDTO from(Company company) {
                 return new CompanyResponseDTO(
                         company.getCompanyId(),
                         company.getName(),
-                        company.getCnpj()
+                        company.getCnpj(),
+                        company.getEmail()
                 );
         }
 }

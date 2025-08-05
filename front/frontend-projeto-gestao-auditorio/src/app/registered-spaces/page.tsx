@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     Menu,
@@ -8,7 +8,6 @@ import {
     User,
     Settings,
     Building,
-    ScreenShare,
     Box,
     LogOut,
     X,
@@ -16,7 +15,51 @@ import {
     Trash2,
     Check,
     Plus,
+    ChevronLeft,
+    ChevronRight,
 } from 'lucide-react';
+import axios from 'axios';
+
+interface Venue {
+    venueId: string;
+    name: string;
+    capacity: string;
+    size: string;
+    image: string;
+    parking: boolean;
+    minimumHoursToCancel: number;
+}
+
+interface Pageable {
+    pageNumber: number;
+    pageSize: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    offset: number;
+    paged: boolean;
+    unpaged: boolean;
+}
+
+interface VenueResponse {
+    content: Venue[];
+    pageable: Pageable;
+    last: boolean;
+    totalElements: number;
+    totalPages: number;
+    size: number;
+    number: number;
+    sort: {
+        empty: boolean;
+        sorted: boolean;
+        unsorted: boolean;
+    };
+    first: boolean;
+    numberOfElements: number;
+    empty: boolean;
+}
 
 const NavItem = ({
     icon,
@@ -40,163 +83,286 @@ const NavItem = ({
     </div>
 );
 
+const venueFieldLabels: { [key: string]: string } = {
+    venueId: 'ID do Espaço',
+    name: 'Nome',
+    capacity: 'Capacidade',
+    size: 'Tamanho',
+    image: 'URL da Imagem',
+    parking: 'Estacionamento',
+    minimumHoursToCancel: 'Horas Mínimas para Cancelamento',
+};
+
 export default function AdminDashboard() {
     const router = useRouter();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-    const [filtro, setFiltro] = useState('Coworking');
-    const [espacos, setEspacos] = useState([
-        {
-            id: 1,
-            nome: 'Coworking A',
-            tipo: 'Coworking',
-            capacidade: 15,
-            localizacao: 'Andar X - Sala Y',
-            cor: 'bg-green-500',
-            horario: '08:00 - 18:00',
-            imagens: ['/img/coworking1.jpg', '/img/coworking2.jpg'],
-            equipamentos: ['Projetor', 'TV', 'Lousa'],
-            servicos: ['Café', 'Wi-Fi', 'Impressão'],
-            disponibilidade: 'Disponível de segunda a sexta',
-        },
-        {
-            id: 2,
-            nome: 'Auditório Master',
-            tipo: 'Auditório',
-            capacidade: 100,
-            localizacao: 'Térreo - Sala Y',
-            cor: 'bg-blue-500',
-            horario: '09:00 - 20:00',
-            imagens: ['/img/auditorio1.jpg', '/img/auditorio2.jpg'],
-            equipamentos: ['Projetor', 'Microfone'],
-            servicos: ['Café', 'Wi-Fi'],
-            disponibilidade: 'Disponível todos os dias',
-        },
-        {
-            id: 3,
-            nome: 'Sala Reunião Omega',
-            tipo: 'Sala de Reunião',
-            capacidade: 8,
-            localizacao: 'Andar X - Sala Y',
-            cor: 'bg-purple-600',
-            horario: '08:00 - 18:00',
-            imagens: ['/img/sala1.jpg', '/img/sala2.jpg'],
-            equipamentos: ['TV', 'Lousa'],
-            servicos: ['Wi-Fi', 'Impressão'],
-            disponibilidade: 'Disponível de segunda a sexta',
-        },
-        {
-            id: 4,
-            nome: 'Coworking Beta',
-            tipo: 'Coworking',
-            capacidade: 10,
-            localizacao: 'Andar X - Sala Y',
-            cor: 'bg-orange-500',
-            horario: '08:00 - 18:00',
-            imagens: ['/img/coworking3.jpg', '/img/coworking4.jpg'],
-            equipamentos: ['Projetor', 'Lousa'],
-            servicos: ['Café', 'Wi-Fi'],
-            disponibilidade: 'Disponível de segunda a sexta',
-        },
-        {
-            id: 5,
-            nome: 'Auditório Plus',
-            tipo: 'Auditório',
-            capacidade: 150,
-            localizacao: 'Subsolo - Sala B',
-            cor: 'bg-blue-800',
-            horario: '09:00 - 22:00',
-            imagens: ['/img/auditorio3.jpg', '/img/auditorio4.jpg'],
-            equipamentos: ['Projetor', 'Microfone', 'Palco'],
-            servicos: ['Café', 'Wi-Fi', 'Impressão'],
-            disponibilidade: 'Disponível todos os dias',
-        },
-        {
-            id: 6,
-            nome: 'Sala Reunião Delta',
-            tipo: 'Sala de Reunião',
-            capacidade: 6,
-            localizacao: 'Andar 2 - Sala 202',
-            cor: 'bg-pink-600',
-            horario: '08:00 - 18:00',
-            imagens: ['/img/sala3.jpg', '/img/sala4.jpg'],
-            equipamentos: ['TV', 'Lousa'],
-            servicos: ['Café', 'Wi-Fi'],
-            disponibilidade: 'Disponível de segunda a sexta',
-        },
-    ]);
+    const [darkMode, setDarkMode] = useState(false);
 
-    const [espacoSelecionado, setEspacoSelecionado] = useState<any>(null);
-    const [editando, setEditando] = useState(false);
-    const [dadosEditaveis, setDadosEditaveis] = useState<any>({});
+    const [venues, setVenues] = useState<Venue[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalServerPages, setTotalServerPages] = useState(1);
+    const [totalServerElements, setTotalServerElements] = useState(0);
+    const itemsPerPage = 5;
+
+    const [selectedVenue, setSelectedVenue] = useState<Venue | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editableVenueData, setEditableVenueData] = useState<Venue | null>(
+        null,
+    );
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', darkMode);
+    }, [darkMode]);
+
+    const fetchVenues = useCallback(
+        async (page: number, size: number) => {
+            try {
+                setLoading(true);
+                setError(null);
+                const authToken = localStorage.getItem('token');
+
+                if (!authToken) {
+                    console.error(
+                        'Token de autenticação não encontrado no localStorage.',
+                    );
+                    localStorage.removeItem('token');
+                    router.push('/');
+                    setError(
+                        'Token de autenticação não encontrado. Por favor, faça login.',
+                    );
+                    setLoading(false);
+                    return;
+                }
+
+                const response = await axios.get<VenueResponse>(
+                    `http://localhost:8080/admin/venue?page=${page}&size=${size}`,
+                    {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                    },
+                );
+
+                setVenues(response.data.content);
+                setCurrentPage(response.data.number);
+                setTotalServerPages(response.data.totalPages);
+                setTotalServerElements(response.data.totalElements);
+            } catch (err: any) {
+                if (axios.isAxiosError(err) && err.response) {
+                    if (err.response.status === 401) {
+                        console.error(
+                            'Erro 401: Não autorizado. Redirecionando para login.',
+                        );
+                        localStorage.removeItem('token');
+                        router.push('/');
+                        setError(
+                            'Sessão expirada ou não autorizada. Por favor, faça login novamente.',
+                        );
+                    } else {
+                        setError(
+                            `HTTP error! status: ${err.response.status} - ${err.response.data?.message || err.message}`,
+                        );
+                    }
+                } else {
+                    setError(
+                        err.message || 'Erro desconhecido ao carregar espaços.',
+                    );
+                }
+                setVenues([]);
+                setTotalServerPages(1);
+                setTotalServerElements(0);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [router],
+    );
+
+    useEffect(() => {
+        fetchVenues(currentPage, itemsPerPage);
+    }, [fetchVenues, currentPage, itemsPerPage]);
+
+    const openVenueModal = (venue: Venue) => {
+        setSelectedVenue({ ...venue });
+        setEditableVenueData({ ...venue });
+        setIsEditing(false);
+    };
+
+    const closeVenueModal = () => {
+        setSelectedVenue(null);
+        setEditableVenueData(null);
+        setIsEditing(false);
+    };
 
     const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
-    const espacosFiltrados = espacos.filter((espaco) => espaco.tipo === filtro);
-
-    const handleExcluir = (id: number) => {
-        setEspacos((prev) => prev.filter((espaco) => espaco.id !== id));
-        setEspacoSelecionado(null);
+    const updateEditableVenueField = (field: keyof Venue, value: any) => {
+        setEditableVenueData((prev: Venue | null) => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                [field]: value,
+            };
+        });
     };
 
-    const handleSalvarEdicao = () => {
-        setEspacos((prev) =>
-            prev.map((espaco) =>
-                espaco.id === dadosEditaveis.id ? dadosEditaveis : espaco,
-            ),
-        );
-        setEspacoSelecionado(dadosEditaveis);
-        setEditando(false);
-    };
+    const deleteVenue = useCallback(
+        async (venueId: string) => {
+            const authToken = localStorage.getItem('token');
+            if (!authToken) {
+                alert('Você não está autenticado.');
+                router.push('/');
+                return;
+            }
 
-    const handleEditarCampo = (campo: string, valor: any) => {
-        setDadosEditaveis({ ...dadosEditaveis, [campo]: valor });
-    };
+            const confirmDelete = window.confirm(
+                `Tem certeza que deseja excluir o espaço ${selectedVenue?.name}?`,
+            );
+            if (!confirmDelete) return;
 
-    const handleEditarLista = (campo: string, index: number, valor: string) => {
-        const novaLista = [...dadosEditaveis[campo]];
-        novaLista[index] = valor;
-        handleEditarCampo(campo, novaLista);
-    };
+            try {
+                const response = await axios.delete(
+                    `http://localhost:8080/admin/venue/${venueId}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${authToken}`,
+                        },
+                        validateStatus: (status) =>
+                            status >= 200 && status < 500,
+                    },
+                );
 
-    const handleAdicionarItem = (campo: string) => {
-        const novaLista = [...dadosEditaveis[campo], ''];
-        handleEditarCampo(campo, novaLista);
-    };
+                if (response.status === 204) {
+                    alert('Espaço excluído com sucesso!');
+                    fetchVenues(currentPage, itemsPerPage);
+                    closeVenueModal();
+                    return;
+                }
 
-    const handleRemoverItem = (campo: string, index: number) => {
-        const novaLista = [...dadosEditaveis[campo]];
-        novaLista.splice(index, 1);
-        handleEditarCampo(campo, novaLista);
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    alert(
+                        'Sessão expirada ou não autorizada. Faça login novamente.',
+                    );
+                    router.push('/');
+                    return;
+                }
+
+                if (response.status >= 400) {
+                    const errorData = response.data;
+                    throw new Error(
+                        `Erro ao excluir espaço: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`,
+                    );
+                }
+            } catch (err: any) {
+                console.error('Erro ao excluir espaço:', err);
+                if (axios.isAxiosError(err) && err.response) {
+                    setError(err.response.data?.message || err.message);
+                    alert(
+                        `Falha ao excluir espaço: ${err.response.data?.message || err.message}`,
+                    );
+                } else {
+                    setError(err.message || 'Erro desconhecido.');
+                    alert(`Falha ao excluir espaço: ${err.message}`);
+                }
+            }
+        },
+        [router, fetchVenues, currentPage, itemsPerPage, selectedVenue?.name],
+    );
+
+    const saveVenueChanges = useCallback(async () => {
+        if (!editableVenueData) return;
+
+        const authToken = localStorage.getItem('token');
+        if (!authToken) {
+            alert('Você não está autenticado.');
+            router.push('/');
+            return;
+        }
+
+        try {
+            const response = await axios.put(
+                `http://localhost:8080/admin/venue/${editableVenueData.venueId}`,
+                editableVenueData,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${authToken}`,
+                    },
+                    validateStatus: (status) => status >= 200 && status < 500,
+                },
+            );
+
+            if (response.status >= 200 && response.status < 300) {
+                alert('Alterações salvas com sucesso!');
+                fetchVenues(currentPage, itemsPerPage);
+                setIsEditing(false);
+                setSelectedVenue(editableVenueData);
+                return;
+            }
+
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                alert(
+                    'Sessão expirada ou não autorizada. Faça login novamente.',
+                );
+                router.push('/');
+                return;
+            }
+
+            if (response.status >= 400) {
+                const errorData = response.data;
+                throw new Error(
+                    `Erro ao salvar alterações: status ${response.status} – ${errorData?.message || JSON.stringify(errorData) || 'Erro desconhecido.'}`,
+                );
+            }
+        } catch (err: any) {
+            console.error('Erro ao salvar alterações:', err);
+            if (axios.isAxiosError(err) && err.response) {
+                setError(err.response.data?.message || err.message);
+                alert(
+                    `Falha ao salvar alterações: ${err.response.data?.message || err.message}`,
+                );
+            } else {
+                setError(err.message || 'Erro desconhecido.');
+                alert(`Falha ao salvar alterações: ${err.message}`);
+            }
+        }
+    }, [editableVenueData, router, fetchVenues, currentPage, itemsPerPage]);
+
+    const paginate = (pageNumber: number) => {
+        setCurrentPage(pageNumber);
+        fetchVenues(pageNumber, itemsPerPage);
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white">
-            <div className="flex flex-1">
+        <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
+            <div className="flex flex-1 transition-all duration-300">
                 {/* Sidebar */}
                 <aside
-                    className={`bg-verde-t2m dark:bg-gray-800 ${
-                        sidebarCollapsed ? 'w-16' : 'w-64'
-                    } p-6 flex flex-col items-center relative transition-all`}
+                    className={`bg-verde-t2m dark:bg-gray-800 ${sidebarCollapsed ? 'w-16' : 'w-64'} p-6 flex flex-col items-center relative transition-all`}
                 >
                     <button
                         onClick={toggleSidebar}
-                        className="absolute top-4 right-4 hover:scale-110"
+                        className="absolute top-4 right-4 hover:scale-110 transition"
                     >
                         <Menu size={28} />
                     </button>
-
-                    <div className="flex items-center mb-8">
-                        {!sidebarCollapsed && (
-                            <img
-                                src={'/img/logot2m(2).png'}
-                                alt="T2M logo"
-                                className="h-28"
-                            />
-                        )}
-                    </div>
-
                     {!sidebarCollapsed && (
                         <>
+                            <img
+                                src={
+                                    darkMode
+                                        ? '/img/logot2m(dark).png'
+                                        : '/img/logot2m(2).png'
+                                }
+                                alt="Logo"
+                                className="h-28 mb-6"
+                            />
                             <h2 className="text-xl font-bold mb-2">
                                 Olá, administrador!
                             </h2>
@@ -232,87 +398,142 @@ export default function AdminDashboard() {
                         <NavItem
                             icon={<LogOut size={24} />}
                             label="Sair"
-                            onClick={() => router.push('/')}
+                            onClick={() => {
+                                localStorage.removeItem('token');
+                                router.push('/');
+                            }}
                         />
                     </div>
 
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-md">
                         <h1 className="text-2xl font-bold mb-6 text-center">
-                            Espaços Cadastrados - {filtro}
+                            Espaços Cadastrados
                         </h1>
-
-                        <div className="flex justify-center gap-4 mb-6">
-                            {['Coworking', 'Auditório', 'Sala de Reunião'].map(
-                                (tipo) => (
-                                    <button
-                                        key={tipo}
-                                        onClick={() => setFiltro(tipo)}
-                                        className={`px-4 py-2 rounded-full border ${
-                                            filtro === tipo
-                                                ? 'bg-verde-t2m text-white'
-                                                : 'bg-white dark:bg-black text-black dark:text-white'
-                                        } hover:scale-105 transition`}
+                        {loading ? (
+                            <div className="text-center py-10">
+                                Carregando espaços...
+                            </div>
+                        ) : error ? (
+                            <div className="text-center py-10 text-red-500">
+                                Erro ao carregar espaços: {error}
+                            </div>
+                        ) : venues.length === 0 ? (
+                            <div className="text-center py-10 text-gray-500 dark:text-gray-400">
+                                Nenhum espaço encontrado.
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {venues.map((venue) => (
+                                    <div
+                                        key={venue.venueId}
+                                        onClick={() => openVenueModal(venue)}
+                                        className={`rounded-2xl p-6 shadow-md cursor-pointer hover:scale-105 bg-gray-600 text-white flex flex-col gap-4 transition-all`}
                                     >
-                                        {tipo}
-                                    </button>
-                                ),
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {espacosFiltrados.map((espaco) => (
-                                <div
-                                    key={espaco.id}
-                                    onClick={() => {
-                                        setEspacoSelecionado(espaco);
-                                        setDadosEditaveis(espaco);
-                                        setEditando(false);
-                                    }}
-                                    className={`rounded-2xl p-6 shadow-md cursor-pointer hover:scale-105 ${
-                                        espaco.cor
-                                    } text-white flex flex-col gap-4 transition-all`}
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
-                                            {espaco.tipo.charAt(0)}
+                                        <div className="flex items-center gap-4">
+                                            <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center text-black font-bold text-lg">
+                                                {venue.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <h2 className="text-xl font-bold">
+                                                    {venue.name}
+                                                </h2>
+                                                <p className="text-sm">
+                                                    {venueFieldLabels.size}:{' '}
+                                                    {venue.size}
+                                                </p>
+                                            </div>
                                         </div>
+
                                         <div>
-                                            <h2 className="text-xl font-bold">
-                                                {espaco.nome}
-                                            </h2>
-                                            <p className="text-sm">
-                                                {espaco.localizacao}
+                                            <p>
+                                                <span className="font-semibold">
+                                                    {venueFieldLabels.capacity}:
+                                                </span>{' '}
+                                                {venue.capacity} pessoas
+                                            </p>
+                                            <p>
+                                                <span className="font-semibold">
+                                                    {venueFieldLabels.parking}:
+                                                </span>{' '}
+                                                {venue.parking
+                                                    ? 'Disponível'
+                                                    : 'Não Disponível'}
+                                            </p>
+                                            <p>
+                                                <span className="font-semibold">
+                                                    {
+                                                        venueFieldLabels.minimumHoursToCancel
+                                                    }
+                                                    :
+                                                </span>{' '}
+                                                {venue.minimumHoursToCancel}{' '}
+                                                horas
                                             </p>
                                         </div>
+                                        {venue.image &&
+                                            venue.image !== 'string' && (
+                                                <img
+                                                    src={venue.image}
+                                                    alt={venue.name}
+                                                    className="w-full h-40 object-cover rounded-lg mt-2"
+                                                />
+                                            )}
                                     </div>
+                                ))}
+                            </div>
+                        )}
 
-                                    <div>
-                                        <p>
-                                            <span className="font-semibold">
-                                                Capacidade:
-                                            </span>{' '}
-                                            {espaco.capacidade} pessoas
-                                        </p>
-                                        <p>
-                                            <span className="font-semibold">
-                                                Tipo:
-                                            </span>{' '}
-                                            {espaco.tipo}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        {/* Controles de Paginação */}
+                        {totalServerPages > 1 && (
+                            <div className="flex justify-center mt-8 gap-4">
+                                <button
+                                    onClick={() => paginate(currentPage - 1)}
+                                    disabled={currentPage === 0 || loading}
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronLeft size={20} />
+                                </button>
+                                {Array.from(
+                                    { length: totalServerPages },
+                                    (_, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => paginate(i)}
+                                            disabled={loading}
+                                            className={`px-4 py-2 rounded-full ${
+                                                currentPage === i
+                                                    ? 'bg-verde-t2m text-white'
+                                                    : 'bg-gray-300 text-black dark:bg-gray-700 dark:text-white'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </button>
+                                    ),
+                                )}
+                                <button
+                                    onClick={() => paginate(currentPage + 1)}
+                                    disabled={
+                                        currentPage === totalServerPages - 1 ||
+                                        loading
+                                    }
+                                    className="p-2 rounded-full bg-verde-t2m text-white disabled:opacity-50"
+                                >
+                                    <ChevronRight size={20} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </main>
             </div>
 
-            {/* Modal */}
-            {espacoSelecionado && (
+            {/* Modal do Espaço */}
+            {selectedVenue && editableVenueData && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-3xl relative">
                         <button
-                            onClick={() => setEspacoSelecionado(null)}
+                            onClick={closeVenueModal}
                             className="absolute top-4 right-4 text-black dark:text-white hover:scale-110"
                         >
                             <X size={24} />
@@ -320,19 +541,19 @@ export default function AdminDashboard() {
 
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-2xl font-bold">
-                                {dadosEditaveis.nome}
+                                {selectedVenue.name}
                             </h2>
                             <div className="flex gap-2">
-                                {editando ? (
+                                {isEditing ? (
                                     <button
-                                        onClick={handleSalvarEdicao}
+                                        onClick={saveVenueChanges}
                                         className="p-2 rounded-full bg-verde-t2m hover:scale-110"
                                     >
                                         <Check size={20} />
                                     </button>
                                 ) : (
                                     <button
-                                        onClick={() => setEditando(true)}
+                                        onClick={() => setIsEditing(true)}
                                         className="p-2 rounded-full hover:bg-black/20 dark:hover:bg-white/20"
                                     >
                                         <Pencil size={20} />
@@ -340,7 +561,7 @@ export default function AdminDashboard() {
                                 )}
                                 <button
                                     onClick={() =>
-                                        handleExcluir(dadosEditaveis.id)
+                                        deleteVenue(selectedVenue.venueId)
                                     }
                                     className="p-2 rounded-full hover:bg-red-600/20"
                                 >
@@ -350,124 +571,157 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="space-y-2 mb-4">
-                            {[
-                                'nome',
-                                'capacidade',
-                                'localizacao',
-                                'horario',
-                                'disponibilidade',
-                            ].map((campo) => (
-                                <div key={campo}>
+                            {/* venueId - Sempre somente leitura */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.venueId}:
+                                </strong>{' '}
+                                <input
+                                    type="text"
+                                    value={selectedVenue.venueId}
+                                    readOnly
+                                    className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full cursor-not-allowed"
+                                />
+                            </div>
+
+                            {/* Nome */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.name}:
+                                </strong>{' '}
+                                {isEditing ? (
+                                    <input
+                                        type="text"
+                                        value={editableVenueData.name}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
+                                    />
+                                ) : (
+                                    <p className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full">
+                                        {selectedVenue.name}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Capacidade */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.capacity}:
+                                </strong>{' '}
+                                {isEditing ? (
+                                    <input
+                                        type="text"
+                                        value={editableVenueData.capacity}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'capacity',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
+                                    />
+                                ) : (
+                                    <p className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full">
+                                        {selectedVenue.capacity} pessoas
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Tamanho */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.size}:
+                                </strong>{' '}
+                                {isEditing ? (
+                                    <input
+                                        type="text"
+                                        value={editableVenueData.size}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'size',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
+                                    />
+                                ) : (
+                                    <p className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full">
+                                        {selectedVenue.size}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Estacionamento */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.parking}:
+                                </strong>{' '}
+                                {isEditing ? (
+                                    <input
+                                        type="checkbox"
+                                        checked={editableVenueData.parking}
+                                        onChange={(e) =>
+                                            updateEditableVenueField(
+                                                'parking',
+                                                e.target.checked,
+                                            )
+                                        }
+                                        className="ml-2 w-5 h-5"
+                                    />
+                                ) : (
+                                    <p className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full">
+                                        {selectedVenue.parking ? 'Sim' : 'Não'}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Horas Mínimas para Cancelamento - Não editável */}
+                            <div>
+                                <strong className="capitalize">
+                                    {venueFieldLabels.minimumHoursToCancel}:
+                                </strong>{' '}
+                                <input
+                                    type="text"
+                                    value={selectedVenue.minimumHoursToCancel}
+                                    readOnly
+                                    className="border rounded px-2 py-1 bg-gray-100 dark:bg-gray-700 w-full cursor-not-allowed"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Imagem do espaço */}
+                        {editableVenueData.image &&
+                            editableVenueData.image !== 'string' && (
+                                <div className="mb-4">
                                     <strong className="capitalize">
-                                        {campo}:
+                                        {venueFieldLabels.image}:
                                     </strong>{' '}
-                                    {editando ? (
+                                    {isEditing ? (
                                         <input
-                                            type={
-                                                campo === 'capacidade'
-                                                    ? 'number'
-                                                    : 'text'
-                                            }
-                                            value={dadosEditaveis[campo]}
+                                            type="text"
+                                            value={editableVenueData.image}
                                             onChange={(e) =>
-                                                handleEditarCampo(
-                                                    campo,
-                                                    campo === 'capacidade'
-                                                        ? Number(e.target.value)
-                                                        : e.target.value,
+                                                updateEditableVenueField(
+                                                    'image',
+                                                    e.target.value,
                                                 )
                                             }
-                                            className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
+                                            className="border rounded px-2 py-1 bg-white dark:bg-gray-700 w-full"
                                         />
                                     ) : (
-                                        dadosEditaveis[campo]
+                                        <img
+                                            src={selectedVenue.image}
+                                            alt={selectedVenue.name}
+                                            className="h-40 rounded-lg object-cover mt-2 w-full"
+                                        />
                                     )}
                                 </div>
-                            ))}
-                        </div>
-
-                        {/* Imagens */}
-                        <div className="flex gap-4 overflow-x-auto mb-4">
-                            {dadosEditaveis.imagens.map(
-                                (src: string, index: number) => (
-                                    <img
-                                        key={index}
-                                        src={src}
-                                        alt="Imagem do espaço"
-                                        className="h-32 rounded-lg object-cover"
-                                    />
-                                ),
                             )}
-                        </div>
-
-                        {/* Equipamentos e Serviços */}
-                        <div className="flex flex-col sm:flex-row gap-6">
-                            {['equipamentos', 'servicos'].map((campo) => (
-                                <div key={campo}>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <h3 className="font-semibold">
-                                            {campo === 'equipamentos'
-                                                ? 'Equipamentos'
-                                                : 'Serviços Disponíveis'}
-                                            :
-                                        </h3>
-                                        {editando && (
-                                            <button
-                                                onClick={() =>
-                                                    handleAdicionarItem(campo)
-                                                }
-                                                className="hover:scale-110"
-                                            >
-                                                <Plus size={18} />
-                                            </button>
-                                        )}
-                                    </div>
-                                    <ul className="list-disc ml-5 space-y-1">
-                                        {dadosEditaveis[campo].map(
-                                            (item: string, index: number) => (
-                                                <li
-                                                    key={index}
-                                                    className="flex items-center gap-2"
-                                                >
-                                                    {editando ? (
-                                                        <>
-                                                            <input
-                                                                type="text"
-                                                                value={item}
-                                                                onChange={(e) =>
-                                                                    handleEditarLista(
-                                                                        campo,
-                                                                        index,
-                                                                        e.target
-                                                                            .value,
-                                                                    )
-                                                                }
-                                                                className="border rounded px-2 py-1 bg-white dark:bg-gray-700"
-                                                            />
-                                                            <button
-                                                                onClick={() =>
-                                                                    handleRemoverItem(
-                                                                        campo,
-                                                                        index,
-                                                                    )
-                                                                }
-                                                                className="text-red-500 hover:scale-110"
-                                                            >
-                                                                <Trash2
-                                                                    size={16}
-                                                                />
-                                                            </button>
-                                                        </>
-                                                    ) : (
-                                                        item
-                                                    )}
-                                                </li>
-                                            ),
-                                        )}
-                                    </ul>
-                                </div>
-                            ))}
-                        </div>
                     </div>
                 </div>
             )}

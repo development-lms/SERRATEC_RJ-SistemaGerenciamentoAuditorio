@@ -5,9 +5,9 @@ import java.util.UUID;
 
 public record CompanyQuotaRequestDTO(
         UUID companyId,
-        int monthlyLimitHours,
-        int consumedHours,
-        int additionalHoursApproved,
+        double monthlyLimitHours,
+        double consumedHours,
+        double additionalHoursApproved,
         LocalDateTime updatedAt
 ) {
 }

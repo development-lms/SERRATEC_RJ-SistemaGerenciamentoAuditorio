@@ -2,7 +2,6 @@ package com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.validator;
 
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.SchedulingRegisterRequest;
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingRegisterRequestDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.model.dto.SchedulingUpdateDTO;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.scheduling.repository.SchedulingRegisterRequestRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
@@ -22,17 +21,18 @@ public class SchedulingValidator {
     private SchedulingCreatorValidator schedulingCreatorValidator;
     private SchedulingDeleteValidator schedulingDeleteValidator;
 
-    public void validateForCreate(SchedulingRegisterRequestDTO schedulingRegisterRequestDTO, Venue venue) {
-        schedulingCreatorValidator.validateStartAt(schedulingRegisterRequestDTO, venue);
-        schedulingCreatorValidator.validateEndAt(schedulingRegisterRequestDTO.startAt(), schedulingRegisterRequestDTO.endAt());
-        schedulingCreatorValidator.validateDate(schedulingRegisterRequestDTO, venue);
-        schedulingCreatorValidator.validateOperatingHours(schedulingRegisterRequestDTO, venue);
-        schedulingCreatorValidator.validateCompanyQuota(schedulingRegisterRequestDTO, venue, userValidator.getAuthenticatedUser().getCompany());
+    public void validateForCreate(SchedulingRegisterRequest schedulingRegisterRequest, Venue venue) {
+        schedulingCreatorValidator.validateCompanyIsActive();
+        schedulingCreatorValidator.validateStartAt(schedulingRegisterRequest.getStartAt(), venue);
+        schedulingCreatorValidator.validateEndAt(schedulingRegisterRequest.getStartAt(), schedulingRegisterRequest.getEndAt());
+        schedulingCreatorValidator.validateDate(schedulingRegisterRequest, venue);
+        schedulingCreatorValidator.validateOperatingHours(schedulingRegisterRequest, venue);
+        schedulingCreatorValidator.validateCompanyQuota(schedulingRegisterRequest, venue, userValidator.getAuthenticatedUser().getCompany());
 
-        if (schedulingRegisterRequestDTO.subVenueId() != null) {
-            schedulingCreatorValidator.validateSubVenueAvailability(schedulingRegisterRequestDTO, venue);
+        if (schedulingRegisterRequest.getSubVenue() != null) {
+            schedulingCreatorValidator.validateSubVenueAvailability(schedulingRegisterRequest, venue);
         } else {
-            schedulingCreatorValidator.validateVenueAvailability(schedulingRegisterRequestDTO, venue);
+            schedulingCreatorValidator.validateVenueAvailability(schedulingRegisterRequest, venue);
         }
     }
 

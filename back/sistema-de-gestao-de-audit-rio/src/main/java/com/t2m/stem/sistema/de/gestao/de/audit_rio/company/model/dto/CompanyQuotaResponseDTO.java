@@ -7,16 +7,14 @@ import java.util.UUID;
 
 public record CompanyQuotaResponseDTO(
         UUID companyId,
-        int monthlyLimitHours,
-        int consumedHours,
-        int additionalHoursApproved,
+        double monthlyLimitHours,
+        double additionalHoursApproved,
         LocalDateTime updatedAt
 ) {
     public static CompanyQuotaResponseDTO from(CompanyHoursQuota companyQuota) {
         return new CompanyQuotaResponseDTO(
                 companyQuota.getCompanyHoursQuotaId(),
                 companyQuota.getMonthlyLimitHours(),
-                companyQuota.getConsumedHours(),
                 companyQuota.getAdditionalHoursApproved(),
                 companyQuota.getUpdatedAt()
         );

@@ -46,7 +46,7 @@ public record SchedulingRegisterRequestDTO(
         Instant decidedAt,
 
         String rejectionReason,
-        BookingPeriod BookingPeriod,
+        BookingPeriod bookingPeriod,
         LocalDateTime updateAt,
         UUID subVenueId
 ) {

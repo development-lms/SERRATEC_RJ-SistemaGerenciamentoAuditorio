@@ -10,8 +10,10 @@ import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.Additional
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.repository.HoursApprovalHistoryRepository;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.AdditionalHoursRequestService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.CompanyHoursQuotaService;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.service.MonthlyUsageCompanyHoursService;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.company.validator.CompanyMembershipValidator;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.errors.NotFoundException;
+import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.model.User;
 import com.t2m.stem.sistema.de.gestao.de.audit_rio.user.validator.UserValidator;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -32,6 +34,7 @@ public class AdminHoursRequestService {
     private CompanyHoursQuotaService companyHoursQuotaService;
     private AdditionalHoursRequestService additionalHoursRequestService;
     private AdditionalHoursRequestRepository additionalHoursRequestRepository;
+    private MonthlyUsageCompanyHoursService monthlyUsageCompanyHoursService;
 
     public Page<AdditionalHoursResponseDTO> getAllAdditionalHoursRequest(Pageable pageable) {
         userValidator.validateAdminAccess();
@@ -91,31 +94,47 @@ public class AdminHoursRequestService {
 
     @Transactional
     public void adminReviewRequest(AdditionalHoursRequestDTO additionalHoursRequestDTO){
-        AdditionalHoursRequest additionalHoursRequest = additionalHoursRequestService.findById(additionalHoursRequestDTO.requesterId());
+        User adminUser = userValidator.getAuthenticatedUser();
+        companyMembershipValidator.validateAdmin(adminUser.getUserId());
 
-        companyMembershipValidator.validateAdmin(userValidator.getAuthenticatedUser().getUserId());
+        AdditionalHoursRequest additionalHoursRequest = additionalHoursRequestService
+                .findById(additionalHoursRequestDTO.requesterId());
 
         if (additionalHoursRequestDTO.isApproved()) {
-            companyHoursQuotaService.addAdditionalHours(additionalHoursRequest.getCompanyId(), additionalHoursRequest.getRequestedHours());
-            additionalHoursRequest.setStatus(AdditionalHoursRequestStatus.APPROVED);
-            additionalHoursRequest.setApproved(true);
+            approveAdditionalHoursRequest(additionalHoursRequest);
         } else {
-            additionalHoursRequest.setStatus(AdditionalHoursRequestStatus.REJECTED);
+            rejectAdditionalHoursRequest(additionalHoursRequest);
         }
 
+        createApprovalHistory(additionalHoursRequest, adminUser, additionalHoursRequestDTO);
+    }
+
+    private void approveAdditionalHoursRequest(AdditionalHoursRequest request) {
+        companyHoursQuotaService.addAdditionalHours(
+                request.getCompanyId(),
+                request.getRequestedHours()
+        );
+        request.setStatus(AdditionalHoursRequestStatus.APPROVED);
+        request.setApproved(true);
+    }
+
+    private void rejectAdditionalHoursRequest(AdditionalHoursRequest request) {
+        request.setStatus(AdditionalHoursRequestStatus.REJECTED);
+    }
+
+    private void createApprovalHistory(AdditionalHoursRequest request, User adminUser,
+                                       AdditionalHoursRequestDTO dto) {
         HoursApprovalHistory approvalHistory = new HoursApprovalHistory();
-
-        approvalHistory.setRequestId(additionalHoursRequest.getRequesterId());
-        approvalHistory.setApprovedBy(userValidator.getAuthenticatedUser().getUserId());
+        approvalHistory.setRequestId(request.getRequesterId());
+        approvalHistory.setApprovedBy(adminUser.getUserId());
         approvalHistory.setActionDate(LocalDateTime.now());
-        approvalHistory.setComments(additionalHoursRequestDTO.comments());
+        approvalHistory.setComments(dto.comments());
 
-        if (additionalHoursRequestDTO.isApproved()) {
+        if (dto.isApproved()) {
             approvalHistory.setAction(ApprovalAction.ADMIN_APPROVE);
         } else {
             approvalHistory.setAction(ApprovalAction.ADMIN_REJECT);
         }
-        approvalHistory.setComments(additionalHoursRequestDTO.justification());
 
         hoursApprovalHistoryRepository.save(approvalHistory);
     }

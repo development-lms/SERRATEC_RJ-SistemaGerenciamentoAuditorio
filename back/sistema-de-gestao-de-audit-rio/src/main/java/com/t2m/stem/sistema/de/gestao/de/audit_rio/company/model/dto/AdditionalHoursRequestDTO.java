@@ -7,7 +7,7 @@ import java.util.UUID;
 public record AdditionalHoursRequestDTO(
         UUID companyId,
         UUID requesterId,
-        int requestedHours,
+        double requestedHours,
         String justification,
         String comments,
         AdditionalHoursRequestStatus status,

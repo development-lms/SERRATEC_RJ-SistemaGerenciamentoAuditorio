@@ -4,8 +4,8 @@ public record CompanyWithQuotaRequestDTO(
         String name,
         String email,
         String cnpj,
-        Integer monthlyLimitHours,
-        Integer consumedHours,
-        Integer additionalHoursApproved
+        double monthlyLimitHours,
+        double consumedHours,
+        double additionalHoursApproved
 ) {
 }

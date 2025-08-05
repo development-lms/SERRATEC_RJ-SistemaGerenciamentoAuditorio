@@ -1,11 +1,9 @@
 package com.t2m.stem.sistema.de.gestao.de.audit_rio.company.model;
 
-import com.t2m.stem.sistema.de.gestao.de.audit_rio.venue.model.enums.VenueType;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.util.UUID;
 
 @Data
@@ -14,12 +12,13 @@ public class CompanyHoursQuota {
     @Id
     @GeneratedValue(generator = "UUID")
     private UUID companyHoursQuotaId;
-    private int monthlyLimitHours = 20;
-    private int maxMonthlyHoursAuditorium = 12;
-    private int maxMonthlyHoursMeetingRoom = 12;
-    private int maxMonthlyHoursCoworking = 12;
-    private int consumedHours;
-    private int additionalHoursApproved;
+    private double monthlyLimitHours = 20;
+    private double maxMonthlyHoursAuditorium = 12;
+    private double maxMonthlyHoursMeetingRoom = 12.0;
+    private double maxMonthlyHoursCoworking = 12;
+    private double consumedHours;
+
+    private double additionalHoursApproved;
     private LocalDateTime updatedAt;
 
     @ManyToOne

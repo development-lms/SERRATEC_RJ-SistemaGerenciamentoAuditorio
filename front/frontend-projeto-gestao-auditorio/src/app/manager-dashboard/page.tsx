@@ -37,15 +37,15 @@ const NavItem = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
     </div>
 );
 
-const Card = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-lg p-6 flex flex-col items-center justify-center cursor-pointer group transition">
+const Card = ({ icon, label, href }: { icon: React.ReactNode; label: string; href: string }) => (
+    <Link href={href} className="bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-lg p-6 flex flex-col items-center justify-center cursor-pointer group transition hover:-translate-y-1">
         <div className="text-5xl text-black dark:text-white group-hover:text-verde-t2m transition-colors mb-4">
             {icon}
         </div>
-        <div className="text-xl text-black dark:text-white group-hover:text-verde-t2m transition-colors">
+        <div className="text-xl text-center text-black dark:text-white group-hover:text-verde-t2m transition-colors">
             {label}
         </div>
-    </div>
+    </Link>
 );
 
 export default function AdminDashboard() {
@@ -118,18 +118,21 @@ export default function AdminDashboard() {
                     {/* Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                         <Card
+                            href="#"
                             icon={
                                 <UserPlus className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
                             }
                             label="Vincular colaborador"
                         />
                         <Card
+                            href="#"
                             icon={
                                 <Trash2Icon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
                             }
                             label="Excluir colaborador"
                         />
                         <Card
+                            href="/manager-dashboard/requests"
                             icon={
                                 <MailQuestionIcon className="w-10 h-10 text-black dark:text-white group-hover:text-verde-t2m transition-colors" />
                             }
